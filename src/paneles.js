@@ -1,0 +1,54 @@
+'use strict';
+/* Paneles de opciones y medallas, más los botones de los menús. */
+const panelAbierto=()=>!$('#panel').hidden;
+let volverA=null;
+function abrirPanel(tipo){
+ volverA=document.activeElement;
+ $('#panelTitulo').textContent=tipo==='medallas'?'MEDALLAS':'OPCIONES';
+ $('#panelCuerpo').innerHTML=tipo==='medallas'?htmlMedallas():htmlOpciones();
+ $('#panel').className=tipo;$('#panel').hidden=false;
+ if(tipo==='opciones')conectarOpciones();
+ $('#panelCerrar').focus();
+}
+function cerrarPanel(){$('#panel').hidden=true;if(volverA?.isConnected)volverA.focus()}
+const htmlMedallas=()=>'<ul>'+MEDALLAS.map(([id,n,d])=>'<li class="'+(ganadas.has(id)?'si':'')+'"><i aria-hidden="true">'+(ganadas.has(id)?'★':'')+'</i><div><b>'+n+'</b><small>'+d+(ganadas.has(id)?'':' <span class="oculto">Sin ganar.</span>')+'</small></div></li>').join('')+'</ul>';
+const DESLIZABLES=[['general','Volumen general'],['efectos','Efectos'],['musica','Música']];
+const LLAVES=[
+ ['marcha','Marcha de San Lorenzo','La música de C. A. Silva en los menús.'],
+ ['combate','Música durante el combate','La marcha sigue sonando mientras jugás.'],
+ ['movimiento','Movimiento reducido','Menos sacudida, destellos y giros de cámara.'],
+ ['asistencia','Ayuda de puntería','Solo con mando o pantalla táctil.'],
+ ['controles','Barra de controles','Las teclas al pie de la pantalla.']
+];
+const htmlOpciones=()=>DESLIZABLES.map(([k,n])=>'<label class="barra"><span>'+n+'</span><input type="range" min="0" max="100" step="5" data-k="'+k+'" value="'+opciones[k]+'"><output>'+opciones[k]+'</output></label>').join('')
+ +LLAVES.map(([k,n,d])=>'<button type="button" role="switch" data-k="'+k+'" aria-checked="'+opciones[k]+'"><span>'+n+'<small>'+d+'</small></span><i></i></button>').join('');
+function conectarOpciones(){
+ for(const r of document.querySelectorAll('#panelCuerpo input'))r.oninput=()=>{opciones[r.dataset.k]=+r.value;r.nextElementSibling.textContent=r.value;aplicarOpciones();if(r.dataset.k!=='musica')SFX.pickup()};
+ for(const b of document.querySelectorAll('#panelCuerpo [role=switch]'))b.onclick=()=>{
+  const k=b.dataset.k;opciones[k]=!opciones[k];b.setAttribute('aria-checked',opciones[k]);
+  aplicarOpciones();if(k==='marcha')musicStatus();if(k==='combate')musica();
+ };
+}
+// Lo que hace perder algo pide un segundo toque en el mismo botón.
+function confirmar(b,fn){
+ if(b.dataset.seguro){delete b.dataset.seguro;b.textContent=b.dataset.texto;fn();return}
+ b.dataset.texto=b.textContent;b.dataset.seguro=1;b.textContent='¿SEGURO? TOCÁ OTRA VEZ';
+ setTimeout(()=>{if(b.dataset.seguro){delete b.dataset.seguro;b.textContent=b.dataset.texto}},2600);
+}
+$('#panelCerrar').onclick=cerrarPanel;
+$('#panel').onclick=e=>{if(e.target===$('#panel'))cerrarPanel()};
+$('#panel').onkeydown=e=>{ // el foco no se escapa del panel
+ if(e.key!=='Tab')return;const f=[...$('#panel').querySelectorAll('button,input')],i=f.indexOf(document.activeElement);
+ e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();
+};
+for(const id of['#opciones','#opcionesPausa'])$(id).onclick=()=>abrirPanel('opciones');
+$('#medallas').onclick=()=>abrirPanel('medallas');
+$('#inicio').onclick=inicio;
+$('#nueva').onclick=e=>confirmar(e.currentTarget,()=>{borrarPartida();inicio()});
+$('#homeButton').onclick=e=>confirmar(e.currentTarget,inicio);
+$('#dificultad').onclick=()=>{
+ const ids=Object.keys(DIFICULTAD);opciones.dificultad=ids[(ids.indexOf(opciones.dificultad)+1)%ids.length];
+ aplicarOpciones();show('ready');
+};
+$('#version').textContent='v'+VERSION;$('#epilogo').textContent=EPILOGO;
+aplicarOpciones();label();pintarSonido();

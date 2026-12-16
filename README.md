@@ -1,0 +1,67 @@
+# CABRAL
+**Soldado heroico.** Shooter arcade de coberturas en una Buenos Aires tomada. Siete niveles, de la Estación Constitución al balcón del Cabildo.
+
+![Portada](arte/CABRAL-portada.jpg)
+
+## Jugar
+Cloná o descargá el repositorio y abrí `index.html` con doble clic. No se instala nada y funciona sin internet.
+
+Para compartirlo como un solo archivo, corré `npm run build` y pasá `dist/CABRAL.html`.
+
+| Acción | Teclado y mouse | Mando | Táctil |
+|---|---|---|---|
+| Moverse / correr | A D / Shift | Stick izquierdo (a fondo corre) | ◀ ▶ |
+| Apuntar / disparar | Mouse / clic | Stick derecho / RT | Tocar la pantalla |
+| Cubrirse | S o clic derecho | LT | Cubrir |
+| Rodar | Espacio | A | Rodar |
+| Granada, o devolver una | G | RB | Granada |
+| Recargar | R | X | Recarga |
+| Furia | Q | Y | Furia |
+| Apoyo aéreo | E | LB | Aviones |
+| Cambiar cámara | V | B o R3 | Vista |
+| Pausa | Esc | Start | Botón de pausa |
+
+**Modos:** Campaña (7 niveles, 21 oleadas, se guarda al empezar cada nivel), Balcón infinito y Desafío 32.
+**Dificultades:** Recluta, Soldado y Heroico. Cada una tiene su propio récord.
+
+## Desarrollar
+Hace falta Node 22 o superior, Python (solo para el servidor local) y Chrome. No hay dependencias que instalar.
+
+```
+npm run dev      # http://127.0.0.1:8123, sobre el código
+npm run build    # arma dist/CABRAL.html
+npm test         # arma y juega el juego entero en Chrome, sobre el código y sobre el archivo final
+```
+
+### Carpetas
+| | |
+|---|---|
+| `index.html`, `src/` | El juego |
+| `assets/` | Imágenes que carga el juego |
+| `arte/` | Originales en alta, portada y material sin usar |
+| `herramientas/` | Build, pruebas y generadores de arte |
+| `archivo/` | Versiones anteriores (fuera de git) |
+
+### Código
+Son scripts clásicos que comparten ámbito y se cargan en el orden de `index.html`. No son módulos ES a propósito: así `index.html` también abre con doble clic.
+
+| Archivo | Qué hace |
+|---|---|
+| `progreso.js` | Opciones, dificultad, partida guardada, récords y medallas |
+| `game.js` | Simulación: cámara, enemigos, disparos, estados y controles |
+| `campana.js` | Armas, escenarios, orden de los niveles y derrumbes |
+| `historia.js` | Textos de cada nivel, final y grados |
+| `render.js` | Dibujo de la escena y bucle principal |
+| `cielo.js`, `aviones.js`, `ambiente.js` | Tormenta, F-16 y clima |
+| `equipo.js`, `guante.js`, `premio.js` | Armas en primera persona y pantalla de premio |
+| `mando.js` | Mando, vibración y ayuda de puntería |
+| `paneles.js`, `portada.js` | Menús, opciones, medallas, logo y música |
+| `audio.js` | Todo el sonido, sintetizado |
+| `art.js` | Coordenadas de los sprites. Lo genera `empaquetar.py`: no editar a mano |
+
+**Agregar un nivel:** sumá el escenario en `SCENES`, su id en `routeIds`, un parte en `PARTES`, un número romano en `ROMANOS` y la cantidad de enemigos en `beginRound`.
+
+**Publicar una versión:** subí el número en `package.json` y en `VERSION` (`src/progreso.js`). El build avisa si no coinciden.
+
+## Música
+«Marcha de San Lorenzo», de Cayetano Alberto Silva, en versión sintetizada propia.

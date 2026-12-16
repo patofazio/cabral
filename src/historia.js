@@ -1,0 +1,38 @@
+'use strict';
+/* El relato de la campaña. Cada nivel abre con un parte: título, situación y lo nuevo que hay que saber. */
+const PARTES=[
+ ['Último tren','La Legión tomó la ciudad en una sola noche. El último tren llegó a Constitución con un único soldado a bordo: Cabral. Trae una pistola, tres granadas y una orden que nadie alcanzó a terminar de dictar.',
+  'Cubrite con {cubrir}, rodá con {rodar}. Si te cae una granada cerca, devolvela con {granada}.'],
+ ['Kilómetro cero','En la radio vuelve una voz: el Congreso todavía resiste. Para llegar hay que cruzar la avenida más ancha del mundo, y los tiradores de la Legión ya la tienen medida.',
+  'La línea verde es un tirador. Cuando se pone blanca, dispara: cubrite o rodá.'],
+ ['Luces en la avenida','Los cafés de Avenida de Mayo quedaron con las mesas puestas. Al fondo asoma la cúpula. En el medio espera un capitán que no piensa dejar pasar a nadie.',
+  'Los pesados aguantan mucho: tirales a la cabeza o usá los barriles.'],
+ ['Bajo la cúpula','Cien metros hasta las escalinatas. Adentro hay gente que no llegó a salir. Cabral carga la carabina y encara la plaza bajo la lluvia.',
+  'La ciudad se cae a pedazos: cuando veas la zona roja, salí de ahí.'],
+ ['El salón de los pasos perdidos','Se pelea columna por columna, entre los candelabros encendidos. Las paredes tapan la radio y los aviones no llegan hasta acá. Por primera vez en la noche, Cabral está solo.',
+  'Sin apoyo aéreo en este nivel. Guardá la furia para la última oleada.'],
+ ['La plaza de todos','El Congreso está a salvo. La Legión retrocede hacia el río y se hace fuerte en Plaza de Mayo, frente a una Casa Rosada con todas las luces prendidas.',
+  'Hay otro capitán entre ellos. Ya tenés la pesada: hacela valer.'],
+ ['El último balcón','Desde el Cabildo se ve todo: la plaza, las fogatas y al Comandante juntando lo que le queda. Es la última noche de la Legión. O la tuya.',
+  'El Comandante cierra la última oleada. Marcale los F-16 con {apoyo}.']
+];
+const EPILOGO='Amanece sobre el río. La plaza quedó en silencio y la bandera sigue arriba. Cuando le preguntaron el nombre, dio uno solo, que ya estaba en la historia: Cabral.';
+// Cada acción se nombra con el control que tenés en la mano.
+const BOTONES={teclado:{cubrir:'S',rodar:'ESPACIO',granada:'G',apoyo:'E',recargar:'R'},mando:{cubrir:'LT',rodar:'A',granada:'RB',apoyo:'LB',recargar:'X'},tactil:{cubrir:'CUBRIR',rodar:'RODAR',granada:'GRANADA',apoyo:'AVIONES',recargar:'RECARGA'}};
+const boton=a=>BOTONES[entrada][a];
+const ROMANOS=['I','II','III','IV','V','VI','VII'];
+function presentarParte(){
+ const [titulo,texto,dato]=PARTES[wave-1];
+ $('#parteCap').textContent='CAPÍTULO '+ROMANOS[wave-1]+'  ·  '+sc.name;
+ $('#parteTitulo').textContent=titulo;$('#parteTexto').textContent=texto;$('#parteDato').textContent=dato.replace(/\{(\w+)\}/g,(_,a)=>boton(a));
+ show('parte');
+}
+// Grado con el que termina la partida: pesa hasta dónde llegaste y cómo tiraste.
+const GRADOS=['RECLUTA','SOLDADO','CABO','SARGENTO','GRANADERO','SOLDADO HEROICO'];
+function grado(gano){
+ let n=gano?3:campaign?Math.floor(waveNumber()/(total()*roundsPerStage)*3):challenge?1:Math.min(3,Math.floor(wave/4));
+ if(stat.shots>30&&stat.hits/stat.shots>=.5)n++;
+ if(stat.kills>15&&stat.heads/stat.kills>=.3)n++;
+ if(gano&&!stat.reintentos)n++;
+ return GRADOS[Math.min(gano?5:4,n)];
+}
