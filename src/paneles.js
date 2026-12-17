@@ -4,19 +4,24 @@ const panelAbierto=()=>!$('#panel').hidden;
 let volverA=null;
 function abrirPanel(tipo){
  volverA=document.activeElement;
- $('#panelTitulo').textContent=tipo==='medallas'?'MEDALLAS':'OPCIONES';
- $('#panelCuerpo').innerHTML=tipo==='medallas'?htmlMedallas():htmlOpciones();
+ const [titulo,html]={medallas:['MEDALLAS',htmlMedallas],opciones:['OPCIONES',htmlOpciones],niveles:['NIVELES',htmlNiveles]}[tipo];
+ $('#panelTitulo').textContent=titulo;$('#panelCuerpo').innerHTML=html();
  $('#panel').className=tipo;$('#panel').hidden=false;
  if(tipo==='opciones')conectarOpciones();
+ if(tipo==='niveles')for(const b of document.querySelectorAll('#panelCuerpo button'))b.onclick=()=>{cerrarPanel();jugarNivel(+b.dataset.n,+b.dataset.o)};
  $('#panelCerrar').focus();
 }
 function cerrarPanel(){$('#panel').hidden=true;if(volverA?.isConnected)volverA.focus()}
 const htmlMedallas=()=>'<ul>'+MEDALLAS.map(([id,n,d])=>'<li class="'+(ganadas.has(id)?'si':'')+'"><i aria-hidden="true">'+(ganadas.has(id)?'★':'')+'</i><div><b>'+n+'</b><small>'+d+(ganadas.has(id)?'':' <span class="oculto">Sin ganar.</span>')+'</small></div></li>').join('')+'</ul>';
+const htmlNiveles=()=>'<p>Modo de prueba: no cambia la partida guardada, los récords ni las medallas.</p>'+routeIds.map((id,i)=>'<div class="nivel"><span>'+(i+1)+' · '+SCENES[id].name+'<small>'+weapon(i+1).name+'</small></span>'
+ +Array.from({length:roundsPerStage},(_,o)=>'<button type="button" data-n="'+(i+1)+'" data-o="'+(o+1)+'" aria-label="Nivel '+(i+1)+', oleada '+(o+1)+'">OLEADA '+(o+1)+'</button>').join('')+'</div>').join('');
 const DESLIZABLES=[['general','Volumen general'],['efectos','Efectos'],['musica','Música']];
 const LLAVES=[
- ['marcha','Marcha de San Lorenzo','La música de C. A. Silva en los menús.'],
+ ['marcha','Marcha de San Lorenzo','Activa la banda sonora de CABRAL, incluidos los temas opcionales.'],
  ['combate','Música durante el combate','La marcha sigue sonando mientras jugás.'],
+ ['musicaJefe','Música del comandante','Tema exclusivo durante el combate contra el Comandante.'],
  ['movimiento','Movimiento reducido','Menos sacudida, destellos y giros de cámara.'],
+ ['sangre','Sangre','Salpicaduras, charcos y manchas.'],
  ['asistencia','Ayuda de puntería','Solo con mando o pantalla táctil.'],
  ['controles','Barra de controles','Las teclas al pie de la pantalla.']
 ];
@@ -26,7 +31,7 @@ function conectarOpciones(){
  for(const r of document.querySelectorAll('#panelCuerpo input'))r.oninput=()=>{opciones[r.dataset.k]=+r.value;r.nextElementSibling.textContent=r.value;aplicarOpciones();if(r.dataset.k!=='musica')SFX.pickup()};
  for(const b of document.querySelectorAll('#panelCuerpo [role=switch]'))b.onclick=()=>{
   const k=b.dataset.k;opciones[k]=!opciones[k];b.setAttribute('aria-checked',opciones[k]);
-  aplicarOpciones();if(k==='marcha')musicStatus();if(k==='combate')musica();
+  aplicarOpciones();if(k==='marcha')musicStatus();if(k==='combate'||k==='musicaJefe')musica();
  };
 }
 // Lo que hace perder algo pide un segundo toque en el mismo botón.
@@ -43,6 +48,7 @@ $('#panel').onkeydown=e=>{ // el foco no se escapa del panel
 };
 for(const id of['#opciones','#opcionesPausa'])$(id).onclick=()=>abrirPanel('opciones');
 $('#medallas').onclick=()=>abrirPanel('medallas');
+$('#niveles').onclick=()=>abrirPanel('niveles');
 $('#inicio').onclick=inicio;
 $('#nueva').onclick=e=>confirmar(e.currentTarget,()=>{borrarPartida();inicio()});
 $('#homeButton').onclick=e=>confirmar(e.currentTarget,inicio);

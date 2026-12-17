@@ -1,5 +1,116 @@
 # Cambios
 
+## 1.8.0
+
+- Las armas automáticas se recalientan. El caño pasa de rojo a blanco, sale humo, el tiro suena más apagado y un medidor acompaña a la mira y a las balas. Si llegan al límite, se traban unos dos segundos y largan vapor hasta enfriarse.
+- A medida que se calientan pierden cadencia: al límite tiran casi a la mitad de velocidad.
+- Los derrumbes sobre la barricada avisan antes y mucho más claro: franjas amarillas y negras de techo a piso, flechas hacia la salida, alarma propia y golpes que se aceleran. El aviso tapa a cualquier otro.
+- Tirando en ráfagas cortas no se traban. Recargar las enfría más rápido, las pistolas no se recalientan y en furia el calor no cuenta.
+- Con el arma trabada, Cabral se esconde solo si estaba asomado, y los enemigos aprovechan.
+- El arma ya no se recarga sola entre oleadas: seguís con las balas que te quedaron. Solo un arma nueva viene llena.
+
+## 1.7.1
+
+- La furia tiene menos fuego: las llamas quedan en las esquinas y los enemigos se ven completos.
+- Los enemigos ya no aparecen flotando sobre la pared o los árboles del fondo. Cada nivel sabe hasta dónde llega su piso, y en Avenida de Mayo y el Salón del Congreso entran por los costados.
+- El hidrante moja a dos enemigos como mucho y les saca menos de la mitad que antes.
+- El capitán y el comandante tienen un 30 % más de vida.
+- En tercera persona, Cabral sostiene la radio contra la oreja, también agachado. Antes el brazo se veía suelto.
+
+## 1.7.0
+
+**El comandante**
+- Elige sus ataques según lo que hacés. Si te quedás cubierto, te saca; si recargás, embiste; si entrás en furia, levanta un escudo. No repite los dos últimos.
+- Suma pisotón con onda, cohetes que se pueden derribar, barrido con el visor, embestida que rompe las coberturas, escudo y orden de ataque. Salta, esquiva granadas y desde la tercera fase escapa de los aviones si no está agotado.
+- Agotado o aturdido, el núcleo queda expuesto y recibe un 50 % más de daño. Para aturdirlo, rompé el escudo, tirale mientras toma carrera o dejá un barril en su camino.
+- Pasa de 225 a 270 de vida base y deja un botiquín en cada cambio de fase.
+
+**Presentaciones**
+- El comandante cae frente a la Casa Rosada y el capitán entra dando la orden de ataque. Se saltean con Enter, Espacio o clic.
+- El Pesado y el Demoledor tienen una ficha la primera vez que aparecen en la partida.
+
+**Enemigos**
+- Anticipan hacia dónde corrés, se asoman del lado que no estás mirando, escapan de las granadas y aprovechan tu recarga. Si te quedás mucho tiempo escondido, te van a buscar.
+- El capitán tiene comportamiento propio: esquiva, barre con ráfagas y con el silbato hace atacar a todos juntos.
+
+**Derrumbes**
+- Caen bloques de mampostería que rebotan, se parten y dejan escombros y polvo. Se anuncian con crujidos, cascotes y una sombra que crece.
+- También se desprenden cornisas en la calle, que aplastan a los enemigos.
+- Las coberturas pierden pedazos antes de romperse. Por el hueco se ve y se puede tirar.
+
+**Cabral**
+- En furia recibe el 12 % del daño. La ciudad se apaga, los enemigos se ven al rojo aun detrás de las coberturas, el arma arde y los que caen se prenden fuego.
+- Para pedir el apoyo aéreo saca una radio, con estática y voces. Se puede seguir tirando mientras habla. Dentro del Congreso solo hay estática.
+
+## 1.6.1
+
+- La portada ya no muestra avisos del combate, como «Pulso · Movete», al abrir el juego o al volver de una partida.
+
+## 1.6.0
+
+- Se puede disparar agachado. Con el gatillo apretado, Cabral levanta el torso y apoya el arma sobre los sacos. Al soltarlo, se vuelve a esconder.
+- Asomado recibe la mitad del daño de las balas. Recargando, sin balas o sin disparar, la cobertura protege como siempre.
+- En primera persona la vista sube por encima de los sacos y el arma entra desde abajo. En tercera, queda con las rodillas flexionadas y el retroceso le mueve la espalda. Los tiros levantan tierra de los sacos.
+
+## 1.5.1
+
+- Se reemplazó la síntesis de disparos, recargas y gatillo vacío por un banco de 34 muestras CC0. Cada etapa del arsenal tiene su propia selección y alterna tomas sin repetir la anterior.
+- La recarga acompaña las mejoras de velocidad. El sonido de los enemigos cambia con su posición y distancia.
+- La prueba de audio comprueba los seis perfiles, el inicio de los disparos y la posición estéreo en Chrome.
+- La barricada se rompe saco por saco. Con un golpe, los sacos de arriba se vencen, se rasgan y pierden arena. Con dos, saltan en pedazos y queda un montón de arena, jirones y hollín.
+- El comandante vuelve a tener brazos, manos y arma a la vista: la coraza los tapaba. Las hombreras acompañan el movimiento de cada brazo.
+- El juego ya no se traba cuando aparece el comandante, al romperse los sacos ni con la primera sacudida de cámara.
+
+## 1.5.0
+
+- Desde la segunda oleada del Obelisco aparece el Demoledor, reconocible por sus hombreras amarillas. Dos pulsos rompen un sector de la barricada. Interrumpí la carga eliminándolo o salí del sector señalado.
+- Los cinco sectores conservan su daño entre oleadas del mismo nivel. El triángulo señala tu posición. El gris indica cobertura intacta, el ámbar indica daño y la barra tachada indica que ya no protege.
+- El comandante pasa de 98 a 225 de vida base y rompe un sector con un pulso. Recibe cuatro refuerzos en la fase II, tres en la III y cinco al volver.
+
+## 1.4.1
+
+- La mira distingue impactos, bajas, disparos a la cabeza y granadas devueltas o interceptadas. Se mantienen los puntos y las bonificaciones sin carteles flotantes.
+- Un único aviso central prioriza el peligro sobre los premios y la recarga. Las medallas aparecen a la izquierda.
+
+## 1.4.0
+
+- El comandante cierra la última oleada de campaña. Lleva armadura de grafito, visor y hombreras iluminadas. La barra es más grande y ya no muestra una tarjeta de acciones.
+- Al caer por primera vez, el núcleo se recarga durante 1,6 segundos. El comandante vuelve una sola vez con un 65 % de la vida inicial, luces rojas y tres refuerzos. Se desplaza durante las ráfagas y descansa después de tres ataques.
+- La segunda vida tiene su propio efecto de sonido y acelera la música opcional del duelo. El puntaje y la medalla se entregan al vencerlo definitivamente.
+
+## 1.3.0
+
+- El comandante tiene 98 puntos de vida base en lugar de 150. Cambia de fase al 65 % y al 30 %, pide refuerzos, esquiva y necesita descansar. La barra anuncia cada maniobra.
+- La marcha usa seis instrumentos grabados. El duelo tiene un tema opcional que cambia con cada fase. El HTML funciona sin conexión.
+- Nuevos sonidos de recarga, última bala, gatillo vacío, casquillos, impactos, sangre y viento. Desactivar la sangre también silencia su efecto.
+- Pruebas en Chrome para el duelo y el banco de sonido.
+
+## 1.2.4
+- El tiempo para agarrar premios al ganar una oleada baja a 2 segundos, sin cartel.
+
+## 1.2.3
+- Nuevo sonido de gatillo en seco: un clic metálico por gatillazo, distinto en pistola y fusil.
+
+## 1.2.2
+- La muerte de Cabral ya no hace zoom ni lo deja flotando: se desploma fuera de cuadro y funde a negro.
+
+## 1.2.1
+- Al ganar una oleada hay 6 segundos para dispararles a los premios que quedaron. Si los juntás antes, sigue enseguida.
+- Las granadas ganadas al cerrar un nivel pasan al siguiente. Antes se perdían.
+
+## 1.2.0
+- Camiones en los niveles de calle: el hidrante entra en la segunda oleada y saca a los enemigos de sus coberturas a chorro de agua; el blindado cruza la calle y atropella.
+- Sin balas el arma gatilla en seco y pide recargar. Ya no recarga sola.
+- Más sangre: chorros, charcos que crecen, manchas en las coberturas y salpicaduras en la cámara. Se puede apagar en Opciones.
+- Cabral tiene animación de muerte en las dos cámaras. Se saltea con Enter, Espacio o clic.
+- Los enemigos caen de rodillas, o hacia atrás si es un tiro a la cabeza, y los cuerpos quedan más tiempo.
+
+## 1.1.0
+- Cabral se agacha de verdad: flexiona las rodillas, encorva la espalda y mete la cabeza, con peso y rebote. Antes se achicaba entero.
+- La misma pose mejora la rodada (ahora se hace un ovillo) y la carrera.
+- En primera persona la vista cabecea al agacharse y el arma queda recogida en vez de desaparecer.
+- La furia se juega siempre en primera persona y al terminar vuelve la cámara que tenías.
+
 ## 1.0.0 · CABRAL
 Primera versión como proyecto. Antes se llamó «Última Guardia» (v1 a v4).
 

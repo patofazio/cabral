@@ -2,11 +2,11 @@
 /* El relato de la campaña. Cada nivel abre con un parte: título, situación y lo nuevo que hay que saber. */
 const PARTES=[
  ['Último tren','La Legión tomó la ciudad en una sola noche. El último tren llegó a Constitución con un único soldado a bordo: Cabral. Trae una pistola, tres granadas y una orden que nadie alcanzó a terminar de dictar.',
-  'Cubrite con {cubrir}, rodá con {rodar}. Si te cae una granada cerca, devolvela con {granada}.'],
+  'Cubrite con {cubrir}, rodá con {rodar}. Agachado también podés tirar, pero te asomás. Si te cae una granada cerca, devolvela con {granada}.'],
  ['Kilómetro cero','En la radio vuelve una voz: el Congreso todavía resiste. Para llegar hay que cruzar la avenida más ancha del mundo, y los tiradores de la Legión ya la tienen medida.',
-  'La línea verde es un tirador. Cuando se pone blanca, dispara: cubrite o rodá.'],
+  'Entre oleadas el arma no se carga sola: recargá con {recargar}. La línea verde es un tirador; cuando se pone blanca, dispara.'],
  ['Luces en la avenida','Los cafés de Avenida de Mayo quedaron con las mesas puestas. Al fondo asoma la cúpula. En el medio espera un capitán que no piensa dejar pasar a nadie.',
-  'Los pesados aguantan mucho: tirales a la cabeza o usá los barriles.'],
+  'Las automáticas se recalientan: tirá en ráfagas o se traban. A los pesados, en la cabeza.'],
  ['Bajo la cúpula','Cien metros hasta las escalinatas. Adentro hay gente que no llegó a salir. Cabral carga la carabina y encara la plaza bajo la lluvia.',
   'La ciudad se cae a pedazos: cuando veas la zona roja, salí de ahí.'],
  ['El salón de los pasos perdidos','Se pelea columna por columna, entre los candelabros encendidos. Las paredes tapan la radio y los aviones no llegan hasta acá. Por primera vez en la noche, Cabral está solo.',
@@ -14,7 +14,7 @@ const PARTES=[
  ['La plaza de todos','El Congreso está a salvo. La Legión retrocede hacia el río y se hace fuerte en Plaza de Mayo, frente a una Casa Rosada con todas las luces prendidas.',
   'Hay otro capitán entre ellos. Ya tenés la pesada: hacela valer.'],
  ['El último balcón','Desde el Cabildo se ve todo: la plaza, las fogatas y al Comandante juntando lo que le queda. Es la última noche de la Legión. O la tuya.',
-  'El Comandante cierra la última oleada. Marcale los F-16 con {apoyo}.']
+  'El Comandante aprende de vos: no te quedes quieto. Cuando se agote, marcale los F-16 con {apoyo}.']
 ];
 const EPILOGO='Amanece sobre el río. La plaza quedó en silencio y la bandera sigue arriba. Cuando le preguntaron el nombre, dio uno solo, que ya estaba en la historia: Cabral.';
 // Cada acción se nombra con el control que tenés en la mano.

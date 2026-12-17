@@ -19,7 +19,7 @@
 </div>
 <header>
 <div><b id="brand">CABRAL</b><div id="place"></div></div>
-<div class="wave"><b>OLEADA <em id="wave">01</em><span id="total"> / 06</span></b><div id="bars"></div><small id="left"></small><div id="boss" hidden><span id="bossName">COMANDANTE</span><div><i></i></div></div></div>
+<div class="wave"><b>OLEADA <em id="wave">01</em><span id="total"> / 06</span></b><div id="bars"></div><small id="left"></small><div id="boss" hidden><span id="bossName">COMANDANTE</span><div><i></i><b class="phase phase65" aria-hidden="true"></b><b class="phase phase30" aria-hidden="true"></b></div></div></div>
 <div class="row"><div style="text-align:right;margin-right:1cqw"><small>PUNTAJE</small><div id="score">000000</div></div>
 <button id="music" aria-label="Música (N)"><svg viewBox="0 0 24 24"><path d="M9 18V6L21 3V15M9 10l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.4"/><ellipse cx="18" cy="15" rx="3" ry="2.4"/></svg></button>
 <button id="sound" title="Sonido (M)"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="audioIcon" d="M15 8q4 4 0 8M18 5q7 7 0 14"/></svg></button>
@@ -30,7 +30,7 @@
 <div id="combo"><b id="mult">×1</b><small id="chain"></small><div><i id="comboT"></i></div></div>
 <footer>
 <div><small id="view"></small><div class="row"><span id="cross">✚</span><strong id="hp"></strong><div id="health"></div></div><div id="rolls"><small>RODAR</small><div><i></i></div><div><i></i></div><div><i></i></div></div><div id="fury"><small>FURIA</small><div><i></i></div><kbd>Q</kbd></div><div id="air"><small>APOYO</small><div><i></i></div><kbd>E</kbd></div></div>
-<div class="row"><div style="margin-right:1cqw"><small id="gun"></small><div id="ammo"></div></div><strong id="count"></strong><div style="border-left:1px solid #ffffff66;padding-left:1.4cqw;margin-left:.8cqw" class="row"><svg style="width:2cqw;height:2.3cqw" viewBox="0 0 24 28"><path d="M9 8V3h7v5M8 3h10l5 8M13 8a8 9 0 1 0 .1 0M5 14h16M5 20h16M13 9v16"/></svg><strong id="gren"></strong></div></div>
+<div class="row"><div style="margin-right:1cqw"><small id="gun"></small><div id="ammo"></div><div id="calor" role="meter" aria-label="Temperatura del arma" hidden><i></i></div></div><strong id="count"></strong><div style="border-left:1px solid #ffffff66;padding-left:1.4cqw;margin-left:.8cqw" class="row"><svg style="width:2cqw;height:2.3cqw" viewBox="0 0 24 28"><path d="M9 8V3h7v5M8 3h10l5 8M13 8a8 9 0 1 0 .1 0M5 14h16M5 20h16M13 9v16"/></svg><strong id="gren"></strong></div></div>
 </footer>
 <nav></nav>
 <div id="touch"></div>
@@ -44,6 +44,7 @@
  <button id="dificultad" class="linea" type="button" hidden></button>
  <button id="nueva" class="linea" type="button" hidden>EMPEZAR DE NUEVO</button>
  <div id="extras" hidden><button id="opciones" class="linea" type="button">OPCIONES</button><button id="medallas" class="linea" type="button">MEDALLAS</button></div>
+ <button id="niveles" class="linea" type="button" hidden>NIVELES · PRUEBA</button>
  <div id="pauseTools"><button id="opcionesPausa" type="button">OPCIONES</button><button id="homeButton" type="button">VOLVER AL INICIO</button><div id="help">A/D o ←/→ mover · Shift correr · S o clic derecho cubrirse · Espacio rodar · Clic disparar<br>G granada · R recargar · Q furia · E apoyo · V cámara · N música · M sonido · Esc pausa</div></div>
  <small id="best"></small>
 </section>
@@ -51,12 +52,32 @@
 <div id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitulo" hidden><div id="panelCaja"><header><h2 id="panelTitulo"></h2><button id="panelCerrar" type="button">CERRAR</button></header><div id="panelCuerpo"></div></div></div>
 </main>
 <script src="src/art.js"></script>
+<script src="src/muestras.js"></script>
+<script src="src/orquesta.js"></script>
+<script src="src/bancoFx.js"></script>
+<script src="src/grabaciones.js"></script>
+<script src="src/foley.js"></script>
 <script src="src/audio.js"></script>
 <script src="src/progreso.js"></script>
 <script src="src/game.js"></script>
 <script src="src/campana.js"></script>
 <script src="src/historia.js"></script>
+<script src="src/asedio.js"></script>
+<script src="src/asomo.js"></script>
+<script src="src/tactica.js"></script>
+<script src="src/comandante.js"></script>
+<script src="src/duelo.js"></script>
 <script src="src/render.js"></script>
+<script src="src/furia.js"></script>
+<script src="src/radio.js"></script>
+<script src="src/calor.js"></script>
+<script src="src/derrumbe.js"></script>
+<script src="src/maniobras.js"></script>
+<script src="src/presentacion.js"></script>
+<script src="src/barricada.js"></script>
+<script src="src/sangre.js"></script>
+<script src="src/camiones.js"></script>
+<script src="src/cabral.js"></script>
 <script src="src/cielo.js"></script>
 <script src="src/aviones.js"></script>
 <script src="src/ambiente.js"></script>

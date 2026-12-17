@@ -9,6 +9,11 @@ const pruebas={
  'portada limpia en la primera partida':async b=>{
   igual(await b.ev(`[$('#action').textContent,$('#nueva').hidden,$('#dificultad').hidden,document.title.startsWith('CABRAL')]`),['▶  INICIAR MISIÓN',true,false,true]);
  },
+ 'la portada no muestra avisos del combate, ni al cargar ni al volver de una partida':async b=>{
+  const aviso=`(async()=>{for(let i=0;i<3;i++)await new Promise(r=>requestAnimationFrame(r));return $('aside').textContent})()`;
+  igual(await b.ev(aviso),'');await b.ev(`reset();show('play');intro=0;ammo=0`);assert.ok((await b.ev(aviso)).startsWith('SIN BALAS'));
+  await b.ev('inicio()');igual(await b.ev(aviso),'');
+ },
  'los récords viejos se conservan':async b=>{
   await b.ev(`localStorage.setItem('ug4-camp','{"p":4321,"w":9}')`);await b.send('Page.reload');await b.sleep(400);await b.listo();
   igual(await b.ev(`store.get('cabral-record-campana')`),{p:4321,w:9});
@@ -26,7 +31,7 @@ const pruebas={
  },
  'la cadencia no depende de los cuadros por segundo':async b=>{
   const r=await b.ev(`(()=>{SFX.mute(true);const r=[];for(const fps of[30,50,60,75,90,120,144]){const fila=[];for(const nivel of[0,1]){reset();wave=6;nextWave();show('play');pk.cadencia=nivel;aim.x=700;aim.y=80;keys.add('fire');
-   for(let i=0;i<fps*3;i++){hp=100;tick(1/fps)}fila.push(stat.shots)}r.push(fila)}return r})()`);
+   for(let i=0;i<fps*3;i++){hp=100;enfriarDeGolpe();tick(1/fps)}fila.push(stat.shots)}r.push(fila)}return r})()`);
   for(const par of r)igual(par,[37,44]);
  },
  'campaña completa: 7 niveles, 21 oleadas, premios y final':async b=>{
@@ -52,9 +57,19 @@ const pruebas={
   for(const m of['bautismo','intacto','capitan','comandante','republica','desaque'])assert.ok(r.medallas.includes(m),'falta la medalla '+m);
  },
  'morir vuelve al comienzo del nivel, no de la campaña':async b=>{
-  const r=await b.ev(`(()=>{reset();wave=4;points=9000;pk.manos=2;nextWave();guardarPartida();show('play');points=15000;stat.kills=40;wound(9999,0);tick(1/60);
+  const r=await b.ev(`(()=>{reset();wave=4;points=9000;pk.manos=2;nextWave();guardarPartida();show('play');points=15000;stat.kills=40;wound(9999,0);tick(1/60);const cae=state==='play'&&muerte>0;for(let i=0;i<200;i++)tick(1/60);if(!cae)throw Error('No hubo animación de muerte');
    const perdio=[state,$('#action').textContent];start();return[perdio,state,wave,points,pk.manos,stat.kills,stat.reintentos]})()`);
   igual(r,[['lost','▶  REINTENTAR NIVEL 4'],'parte',4,9000,2,0,1]);
+ },
+ 'el selector de niveles entra a cada oleada sin tocar el progreso':async b=>{
+  const foto=`JSON.stringify([partida(),store.get('cabral-record-campana'),[...ganadas]])`,antes=await b.ev(foto);
+  await b.ev('inicio()');await b.clic('#niveles');await b.clic('[data-n="3"][data-o="2"]');
+  igual(await b.ev(`[panelAbierto(),state,wave,round,sc.img,weapon().name]`),[false,'play',3,2,'avenida','SUBFUSIL']);
+  const r=await b.ev(`(()=>{const o=[];for(let n=1;n<=7;n++)for(let k=1;k<=3;k++){jugarNivel(n,k);if(k===1)start();if(state!=='play'||wave!==n||round!==k||sc.img!==routeIds[n-1])o.push([n,k,state,wave,round]);for(let i=0;i<20;i++)tick(1/30);draw()}
+   points=999999;wound(9999,0);for(let i=0;i<200;i++)tick(1/60);o.push(state,$('#action').textContent);start();o.push(state,wave,round);
+   for(let i=0;i<9000&&state==='play';i++){hp=maxHp;tick(1/30);for(const f of foes)if(!f.dead&&f.age>.65)damage(f,1000,true)}o.push(state);return o})()`);
+  igual(r,['lost','▶  REINTENTAR NIVEL 7','play',7,3,'win']);
+  igual(await b.ev(foto),antes);await b.ev('inicio()');igual(await b.ev('[practica,$("#action").textContent]'),[false,'▶  CONTINUAR · NIVEL 4']);
  },
  'la partida sobrevive a cerrar el juego':async b=>{
   await b.send('Page.reload');await b.sleep(400);await b.listo();
@@ -72,9 +87,255 @@ const pruebas={
   igual(r,[[12,'cabral-record-campana-recluta'],[20,'cabral-record-campana'],[28,'cabral-record-campana-heroico']]);
  },
  'con mouse la bala va a la mira; con táctil ayuda':async b=>{
-  const r=await b.ev(`(()=>{reset();show('play');for(let i=0;i<60;i++)tick(1/30);const f=foes[0];f.st='peek';aim.x=f.pose.hx+30;aim.y=f.pose.hy;
+  const r=await b.ev(`(()=>{reset();show('play');for(let i=0;i<60;i++)tick(1/30);const f=foes[0];foes=[f];f.st='peek';aim.x=f.pose.hx+30;aim.y=f.pose.hy;
    entrada='teclado';const m=asistir()[0]===aim.x;entrada='tactil';const t=Math.abs(asistir()[0]-aim.x)>3;entrada='teclado';show('ready');return[m,t]})()`);
   igual(r,[true,true]);
+ },
+ 'la furia pasa a primera persona y después devuelve la cámara':async b=>{
+  const r=await b.ev(`(()=>{const o=[];for(const antes of[false,true]){reset();show('play');fpv=antes;fury=100;press('KeyQ');const dentro=fpv;press('KeyV');const fija=fpv;for(let i=0;i<600&&(furyT>0||roll>0);i++){hp=100;tick(1/30)}tick(1/30);o.push([dentro,fija,fpv])}
+   reset();show('play');fury=100;press('KeyQ');nextWave();o.push(fpv);reset();show('play');fury=100;press('KeyQ');reset();o.push(fpv,vistaPrevia);inicio();return o})()`);
+  igual(r,[[true,true,false],[true,true,true],false,false,null]);
+ },
+ 'agacharse llega a la pose sin pasarse y vuelve':async b=>{
+  for(const fps of[30,60,144]){const r=await b.ev(`(()=>{reset();show('play');let max=0,min=1;keys.add('KeyS');for(let i=0;i<${fps};i++){tick(1/${fps});max=Math.max(max,agache)}const abajo=agache;keys.delete('KeyS');for(let i=0;i<${fps};i++){tick(1/${fps});min=Math.min(min,agache)}const o=[abajo,max,agache,min];inicio();return o})()`);
+   assert.ok(Math.abs(r[0]-1)<.02&&r[1]<1.12&&Math.abs(r[2])<.02&&r[3]>-.12,fps+' fps: '+r)}
+ },
+ 'agachado dispara asomándose, y al soltar vuelve a cubrirse':async b=>{
+  for(const fps of[30,60,144])for(const vista of[false,true]){
+   const r=await b.ev(`(()=>{reset();wave=1;nextWave();show('play');intro=0;queue=[];foes=[];fpv=${vista};
+    const pasa=s=>{for(let i=0;i<${fps}*s;i++){hp=100;tick(1/${fps})}},bala=()=>{hp=100;calm=0;shots=[{X:0,Y:1,Z:10,target:x,t:.999,speed:1,dmg:20,gy:0}];tick(1/${fps});return 100-Math.round(hp)};
+    spawn=99;queue=['soldado'];keys.add('KeyS');pasa(.5);const o=[stat.shots,protegido()&&!asomado(),bala()];
+    keys.add('fire');pasa(.5);draw();o.push(stat.shots>0,agache>.9&&asomo>.9,asomado(),bala());
+    keys.delete('fire');pasa(.6);const n=stat.shots;o.push(asomo<.05,asomado(),bala());pasa(.2);o.push(stat.shots===n);
+    ammo=0;keys.add('fire');pasa(.5);o.push(asoma,stat.shots===n);keys.delete('fire');
+    ammo=5;keys.add('fire');pasa(.4);startReload();pasa(.3);o.push(reload>0&&!asomado());
+    keys.clear();pasa(.5);o.push(bala());inicio();return o})()`);
+   igual(r,[0,true,0,true,true,true,10,true,false,0,true,0,true,true,20],fps+' fps, '+(vista?'primera':'tercera')+' persona');
+  }
+ },
+ 'tirar parado o agachado no regala balas al pasar de una postura a la otra':async b=>{
+  const r=await b.ev(`(()=>{const o=[];for(const alterna of[false,true]){reset();wave=1;nextWave();show('play');intro=0;queue=['soldado'];foes=[];spawn=99;keys.add('fire');
+   for(let i=0;i<240;i++){hp=100;ammo=9;if(alterna&&i%20===0)keys.has('KeyS')?keys.delete('KeyS'):keys.add('KeyS');tick(1/60)}o.push(stat.shots)}inicio();return o})()`);
+  assert.ok(r[1]>0&&r[1]<=r[0],'tiros: '+r);
+ },
+ 'sin balas gatilla en seco y no recarga sola':async b=>{
+  const r=await b.ev(`(()=>{let clics=0;const g=SFX.gatillo;SFX.gatillo=()=>{clics++};reset();show('play');intro=0;ammo=2;keys.add('fire');for(let i=0;i<120;i++){hp=100;tick(1/60)}draw();
+   const uno=clics;keys.delete('fire');tick(1/60);keys.add('fire');tick(1/60);const o=[ammo,stat.shots,reload>0,uno===1&&clics===2,$('aside').textContent.startsWith('SIN BALAS')];keys.delete('fire');press('KeyR');for(let i=0;i<120;i++){hp=100;tick(1/60)}o.push(ammo===capacity());SFX.gatillo=g;inicio();return o})()`);
+  igual(r,[0,2,false,true,true,true]);
+ },
+ 'la mira distingue la cabeza y la granada tiene prioridad sobre los premios':async b=>{
+  const r=await b.ev(`(()=>{
+   reset();show('play');intro=0;const f=foes[0];damage(f,999,true);draw();
+   const o=[marca,points>0];say('Premio');nades=[{foe:true,st:'land',gx:x}];avisoCentral(true);
+   o.push($('aside').textContent.includes('Devolver'),!$('aside').textContent.includes('Premio'));
+   throwNade();o.push(marca);nades=[];avisoCentral(true);o.push($('aside').textContent);
+   inicio();return o
+  })()`);igual(r,['cabeza',true,true,true,'granada','Premio']);
+ },
+ 'el Demoledor abre huecos persistentes y el pulso del comandante rompe un sector':async b=>{
+  const r=await b.ev(`(()=>{
+   reset();wave=2;nextWave();reinforce();show('play');intro=0;
+   const r=[queue.includes('demoledor')];enlist('demoledor');const f=foes.at(-1);
+   x=800;cover=1;cargarPulso(f);x=400;const antes=hp;think(f,2.1);
+   r.push(hp===antes,sacos[2],protegido());x=800;cargarPulso(f);think(f,2.1);
+   r.push(sacos[2],protegido());reinforce();r.push(sacos[2]);nextWave();r.push(sacos[2]);
+   enlist('jefe');terminarCine();cargarPulso(boss);roll=.2;const vida=hp;think(boss,1.3);
+   r.push(hp===vida,sacos[2],KIND.jefe.hp===351&&KIND.capitan.hp===64);fpv=true;draw();fpv=false;draw();inicio();return r
+  })()`);igual(r,[true,true,1,true,0,false,0,2,true,0,true]);
+ },
+ 'la barricada se rompe saco por saco y vuelve entera en el nivel siguiente':async b=>{
+  const r=await b.ev(`(()=>{
+   reset();wave=2;nextWave();show('play');const o=[SACOS.filter(s=>s.sector>=0).length,[0,1,2,3,4].every(i=>SACOS.filter(s=>s.sector===i&&s.arriba).length===2&&SACOS.filter(s=>s.sector===i&&!s.arriba).length===2)];
+   // cuánto tapa la fila de arriba en el medio de cada sector
+   const tapa=()=>[0,1,2,3,4].map(i=>{const d=componer().getContext('2d').getImageData((i*320+100-BA.mundo)*BK|0,BA.aire,120,80).data;let n=0;for(let k=3;k<d.length;k+=4)n+=d[k]>128;return n/(120*80)});
+   const antes=tapa();sacos[1]=1;sacos[3]=0;const roto=tapa();
+   o.push(antes[1]>roto[1]&&roto[1]>roto[3]&&roto[3]<.35,[0,2,4].every(i=>Math.abs(antes[i]-roto[i])<.06));
+   fx=[];reventarSacos(3,1);o.push(fx.some(p=>p.k==='shard'));for(const v of[false,true]){fpv=v;draw()}fpv=false;
+   nextWave();o.push(sacos.every(v=>v===2));draw();inicio();return o})()`);
+  igual(r,[20,true,true,true,true,true]);
+ },
+ 'al comandante se le ven los brazos y el arma delante de la coraza, y la carga no deja restos del ensayo':async b=>{
+  const r=await b.ev(`(()=>{
+   const o=[$('#boss').hidden,$('#boss').style.opacity,$('aside').style.visibility,boss,sacos.join()];
+   reset();wave=7;nextWave();show('play');enlist('jefe');poseFoe(boss);
+   const orden=[],p=piece,k=coraza;piece=(n,m,t)=>{orden.push(n);p(n,m,t)};coraza=f=>{orden.push('coraza');k(f)};
+   for(const t of[-1,.5]){boss.thr=t;poseFoe(boss);orden.length=0;body(boss,false);o.push(['upL','foreL','gun'].every(n=>orden.indexOf(n)>orden.indexOf('coraza')))}
+   piece=p;coraza=k;inicio();return o})()`);
+  igual(r,[true,'','',null,'2,2,2,2,2',true,true]);
+ },
+ 'el comandante cambia de fase, descansa y deja de sonar al caer':async b=>{
+  const r=await b.ev(`(()=>{
+   reset();wave=7;nextWave();show('play');intro=0;queue=[];foes=[];for(const v of covers)v.foe=null;
+   const original=SFX.music,prev=opciones.musicaJefe;let pista;
+   SFX.music=(play,id,phase)=>{pista=play?id+phase:'silencio';original(play,id,phase)};
+   opciones.musicaJefe=false;enlist('jefe');const f=boss,r=[pista,f.phase];draw();terminarCine();
+   opciones.musicaJefe=true;musica();r.push(pista);
+   f.hp=f.max*.64;think(f,.02);r.push(f.phase,queue.length,pista);f.hp=f.max*.29;think(f,.02);r.push(f.phase,pista);
+   const acciones=new Set();
+   const todas=['rafaga','pulso','salto','arco','cohetes','escudo','barrido','embestida','retirada','descanso','flanco'];
+   for(let i=0;i<9000&&!todas.every(k=>acciones.has(k));i++){hp=100;cover=i%600<240?1:0;sacos.fill(2);f.recibido=f.max*.1;think(f,1/30);poseFoe(f);pasoManiobras(1/30);acciones.add(f.accion);if(i%40===0)draw()}
+   r.push(todas.filter(k=>!acciones.has(k)),queue.length);f.escudo=0;cover=0;hp=100;
+   const vida=f.max,bajas=stat.kills,puntos=points;
+   damage(f,999,false);damage(f,999,false);hud();draw();
+   r.push(pista,f.accion,boss===f,stat.kills===bajas,points===puntos,!document.querySelector('#bossStatus'));
+   for(let i=0;i<30;i++)think(f,1/30);
+   hud();const ancho=parseFloat($('#boss i').style.width);
+   r.push(ancho>0&&ancho<100,$('#boss').classList.contains('ira'));
+   for(let i=0;i<20;i++)think(f,1/30);
+   r.push(f.hp===Math.ceil(vida*.65),queue.slice(0,3));
+   let movil=false,descanso=false;
+   for(let i=0;i<6000&&!(movil&&descanso);i++){
+    const previo=f.X;hp=100;think(f,1/30);poseFoe(f);
+    if(f.accion==='rafaga'&&Math.abs(previo-f.X)>.02)movil=true;
+    if(f.exhausted)descanso=true;
+   }
+   r.push(movil,descanso);f.escudo=0;damage(f,9999,false);
+   r.push(stat.kills-bajas,boss===null,pista);SFX.music=original;opciones.musicaJefe=prev;inicio();return r
+  })()`);
+  igual(r,['silencio',1,'duelo1',2,4,'duelo2',3,'duelo3',[],7,'duelo4','retorno',true,true,true,true,true,true,true,['pesado','tirador','granadero'],true,true,1,true,'silencio']);
+ },
+ 'el comandante responde a lo que hacés: se cubre de la furia, castiga la recarga y te saca de la cobertura':async b=>{
+  const r=await b.ev(`(()=>{
+   const elige=(fase,antes)=>{const n={};for(let i=0;i<120;i++){reset();wave=7;nextWave();show('play');intro=0;queue=[];foes=[];enlist('jefe');terminarCine();boss.phase=fase;antes();preparar(boss);n[boss.previos[0]]=(n[boss.previos[0]]||0)+1}return n},mas=n=>Object.entries(n).sort((a,b)=>b[1]-a[1])[0][0];
+   const o=[mas(elige(3,()=>{furyT=5})),mas(elige(3,()=>{reload=1})),Object.keys(elige(1,()=>{})).every(k=>ATAQUES[k].f===1)];
+   const c=elige(1,()=>{cover=1});o.push(mas(c));
+   // sin repetir: en 60 elecciones seguidas casi nunca sale dos veces el mismo
+   reset();wave=7;nextWave();show('play');enlist('jefe');terminarCine();boss.phase=3;let rep=0,ult='';for(let i=0;i<60;i++){boss.escudoCd=0;preparar(boss);if(boss.previos[0]===ult)rep++;ult=boss.previos[0]}o.push(rep<3);
+   inicio();return o})()`);
+  igual(r,['escudo','embestida',true,'pulso',true]);
+ },
+ 'cada maniobra del comandante tiene su respuesta':async b=>{
+  const r=await b.ev(`(()=>{
+   const armar=(fase=3)=>{reset();wave=7;nextWave();show('play');intro=0;queue=[];spawn=99;foes=[];drums=[];covers.forEach(v=>{v.hp=0;v.foe=null});enlist('jefe');terminarCine();boss.phase=fase;boss.hp=boss.max*.29;hp=100;nextLight=99;alarm={wait:99};pedido=null},o=[];
+   const pasar=(fin,cada=()=>{})=>{for(let i=0;i<400&&!fin();i++){cada();think(boss,1/60);poseFoe(boss);pasoManiobras(1/60)}return 100-hp};
+   const prueba=(id,cada,fin)=>{armar();ATAQUES[id].ir(boss);return pasar(fin,cada)};
+   const barrido=()=>boss.accion!=='cargaLaser'&&boss.accion!=='barrido';
+   o.push(prueba('barrido',()=>{},barrido)>0,prueba('barrido',()=>{cover=1},barrido),prueba('barrido',()=>{roll=.2},barrido));roll=0;
+   const choque=()=>boss.accion==='retirada';o.push(prueba('embestida',()=>{},choque)>0,sacos[2],prueba('embestida',()=>{if(boss.accion==='embestida')x=1300},choque));
+   const salto=()=>boss.accion!=='agazapa'&&boss.accion!=='salto'&&boss.accion!=='cae'&&!ondas.length;o.push(prueba('salto',()=>{},salto)>0,prueba('salto',()=>{if(ondas.length)x=ondas[0].gx>800?300:1300},salto));
+   const caen=()=>boss.accion!=='cohetes'&&!cohetes.length;o.push(prueba('cohetes',()=>{},caen)>0);
+   armar();ATAQUES.cohetes.ir(boss);pasar(()=>cohetes.length>0&&puntoCohete(cohetes[0])?.[1]<200);const n=cohetes.length,[a,b_]=puntoCohete(cohetes[0]);o.push(derribarCohete(a,b_)&&cohetes.length===n-1);
+   // dispararle mientras toma carrera lo frena; romper el escudo, también
+   armar();ATAQUES.embestida.ir(boss);damage(boss,boss.max*.08,false);o.push(boss.accion,boss.exhausted);
+   armar();ATAQUES.escudo.ir(boss);const vida=boss.hp;damage(boss,5,false);o.push(boss.hp===vida);damage(boss,9999,false);o.push(boss.hp===vida,boss.accion);
+   damage(boss,10,false);o.push(Math.round(vida-boss.hp));
+   inicio();return o})()`);
+  igual(r,[true,0,0,true,1,0,true,0,true,true,'aturdido',true,true,true,'aturdido',15]);
+ },
+ 'los enemigos grandes se presentan, se puede saltear y nadie te lastima mientras tanto':async b=>{
+  const r=await b.ev(`(()=>{const o=[];
+   reset();wave=7;nextWave();show('play');intro=0;queue=[];foes=[];enlist('jefe');o.push(!!cine,document.body.dataset.cine);
+   shots=[{X:0,Y:1,Z:10,target:x,t:.9,speed:1,dmg:50,gy:0}];hp=100;for(let i=0;i<30;i++){tick(1/30);draw()}o.push(hp,shots.length);
+   press('Space');keys.clear();o.push(cine,boss.accion,boss.alto,document.body.dataset.cine===undefined,roll);
+   reset();wave=3;nextWave();show('play');intro=0;queue=[];foes=[];enlist('capitan');let t=0;while(cine&&t++<400){tick(1/30);if(t%9===0)draw()}o.push(t>60&&t<120,ordenT>0);
+   foes=[];enlist('capitan');o.push(cine);enlist('pesado');enlist('demoledor');enlist('pesado');o.push(fichas.length);draw();for(let i=0;i<400;i++){hp=100;tick(1/30)}o.push(fichas.length);
+   inicio();o.push(cine,vistos.size);return o})()`);
+  igual(r,[true,'1',100,1,null,'entrada',0,true,0,true,true,null,2,0,null,0]);
+ },
+ 'en furia los golpes casi no sacan vida':async b=>{
+  const r=await b.ev(`(()=>{reset();show('play');wound(50,0);const normal=100-hp;hp=100;fury=100;press('KeyQ');wound(50,0);const furia=100-hp;for(let i=0;i<40;i++){tick(1/60);draw()}const arde=ardor>.9;nextWave();const o=[normal,furia,arde,ardor];inicio();return o})()`);
+  igual(r,[50,6,true,0]);
+ },
+ 'el apoyo aéreo se pide por radio, y adentro del Congreso solo hay estática':async b=>{
+  const r=await b.ev(`(()=>{const o=[];
+   for(const v of[false,true]){reset();wave=4;nextWave();show('play');intro=0;pedido=null;fpv=v;air=100;keys.clear();press('KeyE');o.push(!!radio,!radio.sin,air);let max=0,avion=0;for(let i=0;i<60*6;i++){hp=100;tick(1/60);max=Math.max(max,alzaRadio());if(!avion&&strike?.jet)avion=i/60;if(i%15===0)draw()}o.push(max===1,avion>1.1&&avion<1.4,radio,strike)}
+   reset();wave=5;nextWave();show('play');intro=0;air=100;keys.clear();press('KeyE');o.push(radio.sin,air,strike);draw();inicio();return o})()`);
+  igual(r,[true,true,0,true,true,null,null,true,true,0,true,true,null,null,true,100,null]);
+ },
+ 'los derrumbes avisan, pegan solo en su zona y aplastan a los de la calle':async b=>{
+  const r=await b.ev(`(()=>{const o=[];
+   for(const huye of[false,true]){reset();wave=4;nextWave();show('play');intro=0;foes=[];alarm={wait:.001};pasoAlarma(.01);const aviso=alarm.t;cornisas=[];if(huye)x=1400;hp=100;let i=0;while(alarm.span&&i++<400){pasoAlarma(1/60);pasoRocas(1/60);if(i%12===0)draw()}o.push(aviso>2,hp<100,rocas.length>0)}
+   reset();wave=4;nextWave();show('play');intro=0;const f=foes[0];f.hp=f.max=20;desprender(0,f);const k=cornisas[0];k.X=f.X;k.Z=f.Z;k.t=0;for(let i=0;i<70;i++){pasoCornisas(1/60);if(i%12===0)draw()}o.push(f.dead>0,cornisas.length,restos.length);
+   inicio();return o})()`);
+  igual(r,[true,true,true,true,false,true,true,0,3]);
+ },
+ 'las coberturas pierden pedazos, y por el hueco se puede tirar':async b=>{
+  const r=await b.ev(`(()=>{reset();wave=4;nextWave();show('play');draw();const v=covers.find(v=>v.type==='bolsas'),o=[!v.huecos];
+   hurtCover(v,v.max*.35);o.push(v.huecos.length);const h=v.huecos[0],px=v.box.x+h.x/v.e.w*v.box.w,py=v.box.y+(h.y+h.r*.4)/v.e.h*v.box.h;o.push(inCover(v,px,py));v.huecos=null;o.push(inCover(v,px,py));
+   hurtCover(v,9999);draw();o.push(v.hp,fx.filter(p=>p.k==='shard').length>=40);nextWave();o.push(covers.every(v=>!v.huecos));inicio();return o})()`);
+  igual(r,[true,1,false,true,0,true,true]);
+ },
+ 'los seis perfiles de disparo, recarga y clic suenan desde el banco local':async b=>{
+  const r=await b.ev(`(async()=>{
+   const a=new OfflineAudioContext(2,32000*16,32000);
+   const banco=grabaciones(a,pan=>{const p=a.createStereoPanner();p.pan.value=pan;p.connect(a.destination);return p});
+   const tiempos=[];
+   for(let i=0;i<6;i++){
+    const t=i*2.5;banco.gun(i,t);banco.dry(i,t+.8);tiempos.push(t,t+.8);
+    for(let j=0;j<3;j++){const inicio=t+1.1+j*.42;banco.reload(j,i,1.45,inicio);tiempos.push(inicio)}
+   }
+   banco.foe(-.8,12,false,15);
+   const audio=await a.startRendering(),l=audio.getChannelData(0),r=audio.getChannelData(1);
+   const pico=(x,t,d)=>x.slice(Math.round(t*32000),Math.round((t+d)*32000)).reduce((m,v)=>Math.max(m,Math.abs(v)),0);
+   return [tiempos.every(t=>pico(l,t,.08)>.02),arsenal.every((_,i)=>pico(l,i*2.5,.006)>.05),
+    pico(l,15,.1)>pico(r,15,.1),l.every(Number.isFinite),Object.keys(BancoFx).length];
+  })()`);igual(r,[true,true,true,true,34]);
+ },
+ 'el banco orquestal genera sonido estéreo sin descargas':async b=>{
+  const r=await b.ev(`(async()=>{
+   const a=new OfflineAudioContext(2,44100,44100),ir=a.createBuffer(2,4410,44100);
+   const nota=orquesta(a,a.destination,ir);
+   Object.entries(Muestras).forEach(([id,[raiz]],i)=>nota(id,raiz,i*.15,.12,.6));
+   const audio=await a.startRendering(),L=audio.getChannelData(0),R=audio.getChannelData(1);
+   return Object.keys(Muestras).map((_,i)=>L.slice(i*6615,i*6615+5292).some((v,j)=>Math.abs(v)>.01&&Math.abs(R[i*6615+j])>.01))
+  })()`);igual(r,[true,true,true,true,true,true]);
+ },
+ 'los metales y el bajo entran a tiempo incluso al transponer':async b=>{
+  const tiempos=await b.ev(`(async()=>{
+   const a=new OfflineAudioContext(2,44100,44100),nota=orquesta(a,a.destination,a.createBuffer(2,4410,44100));
+   const notas=[['corno',59],['trompeta',71],['cello',38],['corno',71],['trompeta',83],['cello',59]];
+   notas.forEach(([id,n],i)=>nota(id,n,i*.15,.1,1));
+   const canal=(await a.startRendering()).getChannelData(0);
+   return notas.map((_,i)=>canal.slice(i*6615,i*6615+2205).findIndex(x=>Math.abs(x)>.13)/44.1);
+  })()`);
+  assert.ok(tiempos.every(t=>t>=0&&t<20),JSON.stringify(tiempos));
+ },
+ 'los camiones entran en los niveles de calle, ayudan y se van':async b=>{
+  const r=await b.ev(`(()=>{const o=[];let bajas=0;for(const [n,tipo] of[[1,'hidrante'],[6,'hidrante'],[4,'blindado']]){reset();wave=n;nextWave();show('play');for(let i=0;i<150;i++){hp=100;tick(1/30)}entrarCamion(tipo);let t=0;
+    while(camion&&t++<900){hp=100;tick(1/30);if(t%10===0)draw()}bajas+=stat.kills;o.push([tipo,camion===null&&t<900])}o.push(bajas>0);
+   for(const n of[5,7]){reset();wave=n;nextWave();round=2;pedirCamion();o.push(pedido)}
+   reset();wave=1;nextWave();round=2;pedirCamion();o.push(pedido.tipo);inicio();return o})()`);
+  igual(r,[['hidrante',true],['hidrante',true],['blindado',true],true,null,null,'hidrante']);
+ },
+ 'el hidrante moja a dos como mucho y no limpia la calle':async b=>{
+  const r=await b.ev(`(()=>{const max=[],bajas=[];for(let k=0;k<12;k++){reset();wave=3;nextWave();show('play');intro=0;pedido=null;queue=[];for(let i=0;i<4;i++)enlist('soldado');foes.forEach(f=>{f.hp=f.max=30;f.X=f.cv?f.cv.X:f.X;f.Z=f.cv?f.cv.Z+.5:12});const n=foes.length;alarm={wait:99};entrarCamion('hidrante');const m=camion;let t=0;while(camion&&t++<900){hp=100;tick(1/30)}
+   max.push(m.mojados.size);bajas.push(stat.kills)}inicio();return[Math.max(...max)<=2,Math.max(...max)>0,Math.max(...bajas)]})()`);
+  igual(r.slice(0,2),[true,true]);assert.ok(r[2]<=2,'bajas: '+r[2]);
+ },
+ 'sin coberturas, los enemigos siempre pisan el suelo pintado':async b=>{
+  const r=await b.ev(`(()=>{const mal=[];for(let n=1;n<=7;n++)for(let k=0;k<4;k++){reset();wave=n;nextWave();show('play');reinforce();intro=0;pedido=null;vistos.add('capitan');alarm={wait:99};covers.forEach(v=>{v.hp=0;v.foe=null});
+   for(let i=0;i<240;i++){hp=100;alarm={wait:99};tick(1/30);for(const f of foes)if(!f.alto&&f.Z>fondo()+.01)mal.push([n,f.kind,f.Z])}}inicio();return mal.slice(0,5)})()`);
+  igual(r,[]);
+ },
+ 'el arma no se recarga sola entre oleadas, y un arma nueva viene llena':async b=>{
+  const r=await b.ev(`(()=>{const o=[];reset();wave=3;nextWave();show('play');ammo=7;reinforce();o.push(ammo);startReload();const va=reload>0;reinforce();o.push(va&&reload>0);advance();o.push(ammo===capacity());
+   campaign=false;reset();wave=8;nextWave();ammo=11;advance();o.push(ammo);wave=3;nextWave();ammo=5;advance();o.push(ammo===capacity());campaign=true;inicio();return o})()`);
+  igual(r,[7,true,true,11,true]);
+ },
+ 'las automáticas se recalientan igual a cualquier velocidad, se traban, se enfrían y vuelven a tirar':async b=>{
+  for(const fps of[30,60,144]){const r=await b.ev(`(()=>{const o=[];
+   const armar=n=>{reset();wave=n;nextWave();show('play');intro=0;queue=['soldado'];spawn=1e9;foes=[];aim.y=60;keys.clear();keys.add('fire')},A=()=>{hp=100;alarm={wait:99};ammo=99;nextJet=99;pedido=null;spawn=1e9};
+   const hasta=(fin,max,cada=()=>{})=>{let i=0;for(;i<max*${fps}&&!fin();i++){A();cada(i/${fps});tick(1/${fps})}return i/${fps}};
+   armar(2);hasta(()=>recalentada,12);o.push(recalentada);
+   armar(6);const t=hasta(()=>recalentada,12);o.push(t>7&&t<9.5);draw();const n=stat.shots;hasta(()=>false,.8);o.push(stat.shots===n,$('#calor').className,$('aside').textContent.startsWith('ARMA RECALENTADA')||(draw(),$('aside').textContent.startsWith('ARMA RECALENTADA')));
+   const e=hasta(()=>!recalentada,5);o.push(e>.8&&e<1.8);hasta(()=>false,.5);o.push(stat.shots>n);
+   armar(6);hasta(()=>recalentada,25,s=>{s%1.4<.9?keys.add('fire'):keys.delete('fire')});o.push(recalentada);
+   const ritmo=h=>{armar(6);heat=h;const n=stat.shots;for(let i=0;i<${fps};i++){A();heat=h;tick(1/${fps})}return stat.shots-n},frio=ritmo(0),tibio=ritmo(.7),caliente=ritmo(.97);o.push(frio>tibio&&tibio>caliente&&caliente<frio*.65);
+   armar(6);furyT=20;fpv=true;hasta(()=>recalentada,9);o.push(heat);
+   armar(6);cover=1;keys.add('KeyS');hasta(()=>recalentada,12);hasta(()=>false,.4);o.push(asomado());inicio();return o})()`);
+   igual(r,[false,true,true,'trabada',true,true,true,false,true,0,false],fps+' fps');}
+ },
+ 'la sangre se puede apagar':async b=>{
+  const r=await b.ev(`(()=>{const o=[];for(const s of[true,false]){opciones.sangre=s;reset();show('play');for(let i=0;i<90;i++){hp=100;tick(1/30)}charcos=[];lente=[];fx=[];const f=foes.find(f=>!f.dead);bloodFx(f.X,1,f.Z,true);damage(f,99,true);wound(20,0);for(let i=0;i<60;i++){hp=100;tick(1/30)}o.push(charcos.length>0,lente.length>0||!s&&lente.length>0)}opciones.sangre=true;inicio();return o})()`);
+  igual(r,[true,true,false,false]);
+ },
+ 'al ganar la oleada se pueden agarrar los premios':async b=>{
+  const r=await b.ev(`(()=>{const o=[];const armar=(n,tipos)=>{reset();show('play');round=n;intro=0;queue=[];foes=[];pedido=null;drops=tipos.map((type,i)=>({X:i*2-1,Z:9,y:0,v:0,t:3,type,box:null}));tick(1/60);draw()};
+   armar(1,['granadas']);o.push(botin>1.9,transition);aim.x=drops[0].box.x+drops[0].box.w/2;aim.y=drops[0].box.y+drops[0].box.h/2;const antes=bombs;keys.add('fire');for(let i=0;i<40&&drops.length;i++)tick(1/60);keys.clear();tick(1/60);o.push(bombs-antes,drops.length,transition>0);
+   armar(1,['botiquin']);let t=0;while(!transition&&t<900){tick(1/60);t++}o.push(t>100&&t<140&&!drops.length);
+   armar(1,[]);o.push(transition>0);
+   armar(3,['granadas']);collect(drops[0]);nextWave();o.push(bombs);nextWave();o.push(bombs);inicio();return o})()`);
+  igual(r,[true,0,2,0,true,true,true,5,3]);
  },
  'las medallas de combate se ganan cuando corresponde':async b=>{
   const r=await b.ev(`(()=>{ganadas.clear();reset();show('play');for(let i=0;i<30;i++)tick(1/30);const o=[];
@@ -111,7 +372,7 @@ const pruebas={
     inicio();ver('inicio');reset();wave=3;nextWave();guardarPartida();inicio();ver('inicio con partida');
     for(let n=1;n<=7;n++){reset();wave=n;nextWave();presentarParte();ver('parte '+n)}
     reset();show('play');show('pause');ver('pausa');presentPrize();ver('premio');offer();ver('mejoras');show('lost');ver('derrota');show('win');ver('final');
-    for(const p of['opciones','medallas']){abrirPanel(p);ver(p);cerrarPanel()}borrarPartida();inicio();return mal})()`);
+    for(const p of['opciones','medallas','niveles']){abrirPanel(p);ver(p);cerrarPanel()}borrarPartida();inicio();return mal})()`);
    igual(mal,[],w+'×'+h);
   }
   await b.send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});

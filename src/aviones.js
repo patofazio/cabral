@@ -88,15 +88,15 @@ function drawJets(){
 
 // ───────── apoyo aéreo ─────────
 function callStrike(){
- if(inside()){say('APOYO DISPONIBLE AL SALIR','#a5d6ff');return}
- if(air<100||strike||transition){if(air<100)SFX.empty();return}
+ if(inside()){if(!transition&&!muerte&&usarRadio(true))say('Solo estática  ·  Las paredes tapan la radio');return}
+ if(air<100||strike||radio||transition||muerte>0){if(air<100)SFX.empty();return}
  const p=aimWorld();air=bajasAire=0;strike={X:clamp(p.X,-8,8),Z:clamp(p.Z,7.2,15),t:0,k:0,n:7+2*pk.enlace,jet:null};
- say('¡F-16 EN CAMINO!','#8fd6ff');SFX.radio();
+ announce={t:'«Halcón, acá Cabral. Fuego sobre mi marca»',life:1.2};usarRadio();
 }
 function tickStrike(dt){
  if(strike){
-  const s=strike,up=heavy(),first=up?1.15:1.05;s.t+=dt;
-  if(!s.jet&&s.t>.45){
+  const s=strike,up=heavy(),first=DEMORA_RADIO+(up?1.15:1.05);s.t+=dt;
+  if(!s.jet&&s.t>.45+DEMORA_RADIO){announce={t:'«Recibido, Cabral. Cuerpo a tierra»',life:1.3};
    const px=proj(s.X,0,s.Z).x-viewX,d=px<800?-1:1;
    s.jet=launch(up?'alto':'rasante',1,false,up?pick([-1,1]):d);
    if(up)Object.assign(s.jet,{size:1.05,y:rand(100,130),T:1.7});else Object.assign(s.jet,{strike:true,x0:lerp(800,px,1.15),vx:lerp(820+d*210,px,.45)});

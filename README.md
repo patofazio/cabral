@@ -13,10 +13,11 @@ Para compartirlo como un solo archivo, corré `npm run build` y pasá `dist/CABR
 | Moverse / correr | A D / Shift | Stick izquierdo (a fondo corre) | ◀ ▶ |
 | Apuntar / disparar | Mouse / clic | Stick derecho / RT | Tocar la pantalla |
 | Cubrirse | S o clic derecho | LT | Cubrir |
+| Tirar agachado | Cubrirse + disparar | LT + RT | Cubrir + tocar la pantalla |
 | Rodar | Espacio | A | Rodar |
 | Granada, o devolver una | G | RB | Granada |
 | Recargar | R | X | Recarga |
-| Furia | Q | Y | Furia |
+| Furia (en primera persona) | Q | Y | Furia |
 | Apoyo aéreo | E | LB | Aviones |
 | Cambiar cámara | V | B o R3 | Vista |
 | Pausa | Esc | Start | Botón de pausa |
@@ -53,15 +54,34 @@ Son scripts clásicos que comparten ámbito y se cargan en el orden de `index.ht
 | `historia.js` | Textos de cada nivel, final y grados |
 | `render.js` | Dibujo de la escena y bucle principal |
 | `cielo.js`, `aviones.js`, `ambiente.js` | Tormenta, F-16 y clima |
+| `camiones.js` | Hidrante y blindado |
+| `derrumbe.js` | Bloques que caen, cornisas y rotura de las coberturas |
+| `barricada.js` | Los sacos propios: cómo se ven enteros, dañados y reventados |
+| `asomo.js` | Tirar agachado: cuándo se asoma, cuánto se expone y cómo se mueve |
+| `sangre.js` | Salpicaduras, charcos y manchas |
+| `furia.js` | Cómo se ve la furia y cuánto daño deja pasar |
+| `calor.js` | Temperatura de las automáticas: cuánto aguantan, sonido, caño, mira y medidor |
+| `radio.js` | La radio del apoyo aéreo, en las dos cámaras |
+| `cabral.js` | Cabral en tercera persona: esqueleto, agachado, carrera y rodada |
 | `equipo.js`, `guante.js`, `premio.js` | Armas en primera persona y pantalla de premio |
 | `mando.js` | Mando, vibración y ayuda de puntería |
 | `paneles.js`, `portada.js` | Menús, opciones, medallas, logo y música |
-| `audio.js` | Todo el sonido, sintetizado |
+| `audio.js`, `foley.js` | Mezcla, secuenciador y efectos |
+| `bancoFx.js`, `grabaciones.js` | Grabaciones locales, variaciones y reproducción espacial |
+| `orquesta.js`, `muestras.js` | Instrumentos grabados y ambiente |
+| `asedio.js` | Demoledor, pulsos y estado de los sacos |
+| `tactica.js` | Lo que los enemigos entienden de vos, y el capitán |
+| `comandante.js`, `maniobras.js`, `duelo.js` | El jefe: decisiones, ataques que cruzan la calle y armadura |
+| `presentacion.js` | Entrada en escena de los enemigos grandes |
 | `art.js` | Coordenadas de los sprites. Lo genera `empaquetar.py`: no editar a mano |
 
-**Agregar un nivel:** sumá el escenario en `SCENES`, su id en `routeIds`, un parte en `PARTES`, un número romano en `ROMANOS` y la cantidad de enemigos en `beginRound`.
+**Agregar un nivel:** sumá el escenario en `SCENES` (con `suelo`, la altura en pantalla donde empieza el piso pintado), su id en `routeIds`, un parte en `PARTES`, un número romano en `ROMANOS` y la cantidad de enemigos en `beginRound`.
+
+**Agregar un ataque al comandante:** sumá una entrada en `ATAQUES` (`comandante.js`) con la fase, cuánto conviene y cómo empieza, su rama en `thinkCommander` y, si marca un lugar, su aviso en `avisoPeligro`.
 
 **Publicar una versión:** subí el número en `package.json` y en `VERSION` (`src/progreso.js`). El build avisa si no coinciden.
 
 ## Música
-«Marcha de San Lorenzo», de Cayetano Alberto Silva, en versión sintetizada propia.
+La «Marcha de San Lorenzo» de Cayetano Alberto Silva tiene un arreglo con instrumentos grabados. Consultá los [créditos de audio](CREDITOS-AUDIO.md).
+
+Por defecto, las oleadas se juegan sin música. En Opciones podés activar «Música del comandante» para escuchar el tema del duelo sin activar «Música durante el combate». La tecla N controla toda la música.

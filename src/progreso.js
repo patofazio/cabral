@@ -1,6 +1,9 @@
 'use strict';
 /* Todo lo que sobrevive al cerrar el juego: opciones, récords, partida guardada y medallas. */
-const VERSION='1.0.0';
+const VERSION='1.8.0';
+// Selector de niveles para depurar. Con false el botón desaparece del menú.
+const DEPURAR=true;
+let practica=false; // nivel elegido a mano: no toca partida guardada, récords ni medallas
 const store={
  get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},
  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},
@@ -16,8 +19,9 @@ const opciones=Object.assign({
  general:80,efectos:100,musica:100,mudo:false,
  marcha:store.get('cabral-music')!==false,   // la música en los menús
  combate:false,                              // y también durante el combate
+ musicaJefe:false,                           // tema exclusivo del comandante
  movimiento:store.get('ug-reduced-motion')===1||!!window.matchMedia?.('(prefers-reduced-motion:reduce)').matches,
- controles:true,asistencia:true,dificultad:'soldado'
+ controles:true,asistencia:true,sangre:true,dificultad:'soldado'
 },store.get('cabral-opciones'));
 function aplicarOpciones(){
  store.set('cabral-opciones',opciones);
@@ -46,7 +50,7 @@ function partida(){
  return p&&p.v===1&&p.wave>=1&&p.wave<=routeIds.length&&DIFICULTAD[p.dificultad]&&p.pk&&p.stat?p:null;
 }
 function guardarPartida(){
- if(campaign)store.set(PARTIDA,{v:1,wave,points,hp,maxHp,fury,air,bestCombo,pk,stat,dificultad:opciones.dificultad});
+ if(campaign&&!practica)store.set(PARTIDA,{v:1,wave,points,hp,maxHp,fury,air,bestCombo,pk,stat,dificultad:opciones.dificultad});
 }
 function cargarPartida(reintento){
  const p=partida();if(!p)return false;
@@ -57,7 +61,7 @@ function cargarPartida(reintento){
  hp=Math.max(p.hp,Math.round(maxHp*.6)); // volver a empezar un nivel casi muerto no es un desafío, es un castigo
  nextWave();guardarPartida();return true;
 }
-const borrarPartida=()=>store.del(PARTIDA);
+const borrarPartida=()=>{if(!practica)store.del(PARTIDA)};
 
 // ───────── medallas ─────────
 const MEDALLAS=[
@@ -80,7 +84,7 @@ const MEDALLAS=[
 const ganadas=new Set(store.get('cabral-medallas')||[]);
 const avisos=[];
 function medalla(id){
- if(ganadas.has(id))return;
+ if(practica||ganadas.has(id))return;
  ganadas.add(id);store.set('cabral-medallas',[...ganadas]);
  avisos.push(MEDALLAS.find(m=>m[0]===id));if(avisos.length===1)mostrarAviso();
 }

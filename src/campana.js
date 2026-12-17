@@ -18,7 +18,8 @@ const placesAR=[
 ];
 for(const [i,[name,hor,base,fires,types]] of placesAR.entries()){
  const id=routeIds[i===3?4:i];
- SCENES[id]={id,name,hor,base,fires,img:id,sky:i===3?null:id+'_cielo',camH:1.72,v:'l',edge:true,far:[-10,10,24],
+ SCENES[id]={id,name,hor,base,fires,suelo:[609,540,616,616][i],lados:[.65,.55,1,1][i], // sin una calle al fondo, entran por los costados
+  img:id,sky:i===3?null:id+'_cielo',camH:1.72,v:'l',edge:true,far:[-10,10,24],
  covers:SCENES.plaza.covers.map(([x,s],j)=>[x+(i%2?0:j%2?70:-45),s,types[j]]),
  drums:[[717,83],[1135,102],[430,109]]};
 }
@@ -37,34 +38,7 @@ function setupStage(){
 function advanceStage(dt){
  stageTime+=dt;healDelay-=dt;
  if(transition||(!queue.length&&!foes.some(f=>!f.dead))){alarm=null;return}
- // El derrumbe se anuncia, respeta la rodada y deja un corredor libre.
- if(!alarm&&stageTime>Math.max(1,6-1.7*pressure())&&wave>=4){
-  alarm={wait:Math.max(1.4,rand(2,5)-pressure()),at:0,span:0};
- }
- if(!alarm)return;
- const a=alarm;
- if(a.wait>0){
-  if((a.wait-=dt)>0)return;
-  a.at=x;a.span=Math.min(265,155+pressure()*30);a.t=a.max=Math.max(1.12,2.1-pressure()*.3);
-  SFX.radio();
- }
- if((a.t-=dt)<=0){
-  const off=a.at-x;
-  if(Math.abs(off)<a.span&&roll<=0)wound(26+pressure()*16,off);
-  else {points+=125;pop(800,590,'¡ESQUIVASTE! +125','#99defc',25)}
-  nearBoom(nearPx(a.at),735);SFX.boom(clamp(off/500,-1,1),.7);shake=.7;
-  alarm={wait:Math.max(2.75,rand(7,10)-pressure()*1.9),span:0};
- }
-}
-function drawAlarm(){
- if(!alarm?.span||state!=='play')return;
- const a=alarm,u=1-a.t/a.max,px=nearPx(a.at),safe=Math.abs(a.at-x)>=a.span;
- const color=safe?'#8bf4cc':'#ff6643';
- c.save();c.globalAlpha=.25+.1*Math.sin(time*13);
- const g=c.createLinearGradient(0,632,0,782);g.addColorStop(0,'#ff402000');g.addColorStop(1,'#ff4020');c.fillStyle=g;c.fillRect(px-a.span,632,a.span*2,150);
- c.globalAlpha=1;line(px-a.span,777,px+a.span,777,'#250c0b',8);line(px-a.span,777,px-a.span+2*a.span*u,777,color,5);
- rotulo(clamp(px,255,1345),705,safe?'FUERA DE PELIGRO':(a.at<800?'DERRUMBE  ·  MOVETE  ►':'◄  MOVETE  ·  DERRUMBE'),color,27,1);
- c.restore();
+ pasoAlarma(dt);
 }
 function scar(X,Z){
  const p=proj(X,0,Z);if(damageSites.length>=12)return;
