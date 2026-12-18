@@ -40,6 +40,32 @@ function presentPrize(){
  const next=wave+1,item=weapon(next);
  $('#prizeArt').innerHTML=prizeArt(next);
  $('#prizeTitle').textContent=item.name;
- $('#prizeInfo').textContent='CARGADOR   '+capacity()+'   →   '+Math.round(item.mag*(1+.4*pk.cargador));
+ const dato=(nombre,a,b)=>'<span>'+nombre+'<strong>'+a+' <i>→</i> '+b+'</strong></span>';
+ $('#prizeInfo').innerHTML=dato('CARGADOR',capacity(),Math.round(item.mag*(1+.4*pk.cargador)))
+  +dato('TIROS / MIN',...[weapon(),item].map(w=>Math.round(60*(1+.18*pk.cadencia)/w.interval)));
  show('prize');SFX.reward();
+}
+
+// Estampas a dos tintas. Cada objeto se dibuja en una plancha de 160 × 100.
+const estampas={
+ perfora:['Munición','<g transform="rotate(-31 80 50)"><path d="M18 38H91L99 42V58L91 62H18Z"/><path class="sombra" d="M24 54H96L91 62H24Z"/><path d="M99 42Q128 42 143 50Q128 58 99 58ZM26 38V62M33 38V62M86 38V62M39 45H78"/></g><path d="M110 30L113 9M123 37L146 31M37 54L15 52"/>'],
+ cargador:['Munición','<g transform="rotate(-19 80 50)"><path d="M57 19V9H70L80 17H95V27H57Z"/><path d="M48 22H104Q105 58 121 80L72 96Q49 69 48 22Z"/><path class="sombra" d="M90 23H104Q105 58 121 80L106 85Q90 55 90 23Z"/><path d="M48 30H104M68 89L117 74M63 40L74 70M76 40L87 70"/></g>'],
+ manos:['Maniobra','<path d="M53 33A35 35 0 1 1 52 68L65 61A21 21 0 1 0 66 39L78 45L41 52L43 24Z"/><path class="sombra" d="M89 30L70 56H83L76 73L100 45H87Z"/><path d="M12 61H43M23 71H40M9 41H31"/>'],
+ chaleco:['Defensa','<path d="M42 18L63 9Q80 35 97 9L118 18L111 43L123 54L116 88H44L37 54L49 43Z"/><path class="sombra" d="M55 17L68 35H92L106 17L110 44L102 53H58L50 44Z"/><path d="M48 57H112V78H48ZM64 57V78M80 57V78M96 57V78M72 42H88"/>'],
+ granadas:['Explosivos','<g transform="rotate(24 80 50)"><circle cx="48" cy="23" r="13"/><path d="M64 30V13H91L113 32V74H105L100 38L89 30Z"/><rect x="51" y="27" width="51" height="63" rx="21"/><path d="M55 40H98M51 57H102M55 74H98M68 30Q58 58 68 87M85 30Q95 58 85 87"/></g>'],
+ vida:['Sanidad','<path d="M59 33V11H101V33H92V19H68V33Z"/><rect x="32" y="27" width="96" height="60" rx="7"/><path class="sombra" d="M73 38H87V50H100V64H87V77H73V64H60V50H73Z"/><path d="M45 27V87M115 27V87"/>'],
+ sangre:['Sanidad','<path d="M80 5C71 27 48 43 48 61A32 32 0 0 0 112 61C112 43 89 27 80 5Z"/><path class="sombra" d="M57 56H71L77 41L86 72L91 58H104V62H94L85 81L76 52L73 60H57Z"/>'],
+ cadencia:['Mecanismo','<g transform="rotate(-26 80 50)"><path d="M15 38H134V63H15ZM28 38V63M105 38V63M113 38V63M124 38V63M37 46H97V55H37Z"/><path d="M40 46L48 55M54 46L62 55M68 46L76 55M82 46L90 55"/><path class="sombra" d="M113 43H139V55H113Z"/></g><path d="M15 44H43M9 34H65M30 24H80"/>'],
+ furia:['Combate','<path d="M82 5C112 24 87 45 109 51Q118 44 116 33C142 76 98 97 79 92C40 93 31 54 53 32Q54 47 63 50C77 45 62 20 82 5Z"/><path class="sombra" d="M79 40L62 69H79L74 87L98 56H80L88 40Z"/>'],
+ combo:['Puntaje','<g transform="rotate(-32 80 50)"><rect x="14" y="31" width="72" height="38" rx="19"/><rect class="sombra" x="25" y="43" width="48" height="14" rx="7"/><rect x="74" y="31" width="72" height="38" rx="19"/><rect class="sombra" x="87" y="43" width="48" height="14" rx="7"/><rect x="53" y="44" width="54" height="12" rx="6"/></g><path d="M50 26L42 12M59 22L57 8M112 78L120 89M104 81L106 95"/>'],
+ enlace:['Apoyo','<g transform="rotate(-21 80 50)"><path d="M146 50L127 44L99 43L55 9H44L63 41L35 43L19 27H10L18 50L10 73H19L35 57L63 59L44 91H55L99 57L127 56Z"/><path class="sombra" d="M94 50Q108 41 121 50Q108 59 94 50Z"/><path d="M40 50H82M64 22L72 17M64 78L72 83"/></g>'],
+ pulso:['Precisión','<circle cx="80" cy="50" r="37"/><circle class="sombra" cx="80" cy="50" r="28"/><path d="M80 3V37M80 63V97M33 50H67M93 50H127"/><circle cx="80" cy="50" r="5"/>']
+};
+function tarjetaMejora([id,nombre,texto],i){
+ const [tipo,arte]=estampas[id],nivel=pk[id]+1;
+ const marcas=[1,2,3].map(n=>'<i class="'+(n<nivel?'previo':n===nivel?'nuevo':'')+'"></i>').join('');
+ return '<button type="button" data-i="'+i+'"><span class="grabado"><kbd>'+(i+1)+'</kbd>'+
+  '<svg viewBox="0 0 160 100" aria-hidden="true">'+arte+'</svg></span>'+
+  '<span class="rubro">'+tipo+'</span><b>'+nombre+'</b><small>'+texto+'</small>'+
+  '<span class="grado">NIVEL '+nivel+' / 3 <span aria-hidden="true">'+marcas+'</span></span></button>';
 }

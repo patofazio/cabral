@@ -45,7 +45,7 @@ const PERKS=[
  ['cargador','Cargador ampliado','+40% de munición por cargador.'],
  ['manos','Manos rápidas','Recargás un 35% más rápido.'],
  ['chaleco','Chaleco reforzado','Recibís 20% menos de daño.'],
- ['granadas','Bandolera','+2 granadas por oleada y más radio.'],
+ ['granadas','Bandolera','+2 granadas al iniciar cada nivel y +15% de radio.'],
  ['vida','Botiquín de campaña','+25 de vida máxima y te curás 50.'],
  ['sangre','Sangre fría','Recuperás hasta 4 de vida por baja a la cabeza.'],
  ['cadencia','Cerrojo aceitado','+18% de cadencia de fuego.'],
@@ -137,6 +137,7 @@ function cambiarVista(v,furia){
 }
 function soltarVista(){if(vistaPrevia===null)return;const v=vistaPrevia;vistaPrevia=null;cambiarVista(v,true)}
 function beginRound(){
+ iniciarImpacto();
  golpes=0;const n=campaign?[6,8,10,12,14,15,16][wave-1]+(round-1)*(1+Math.ceil(wave/2)):Math.min(10+Math.round(wave*3.1),48);
  queue=[];
  for(let i=0;i<n;i++){
@@ -152,7 +153,7 @@ function beginRound(){
  if(campaign?wave===total()&&!hasNextRound():wave%5===0)queue.splice(campaign?queue.length:6,0,'jefe');
  spawn=0;intro=2.2;announce=null;botin=-1;pedirCamion();
  for(let i=0;i<3;i++)if(enlist(queue[0],round===1))queue.shift();
- $('#place').innerHTML='<i class="flag"></i>'+(campaign?'NIVEL '+wave+'/'+total()+' · ':'')+sc.name;
+ $('#place').innerHTML='<i class="flag"></i>'+(practica?'ENTRENAMIENTO · ':campaign?'NIVEL '+wave+'/'+total()+' · ':'')+sc.name;
  $('#wave').textContent=String(campaign?round:wave).padStart(2,'0');$('#total').textContent=campaign?' / 03':'  ∞';
  const bars=campaign?roundsPerStage:5;$('#bars').innerHTML='<i></i>'.repeat(bars);
  [...$('#bars').children].forEach((b,i)=>b.style.background=i<=((campaign?round:wave)-1)%bars?'#ffce4c':'');
@@ -221,7 +222,8 @@ function think(f,dt){
  else{
  if(f.cv&&f.cv.hp<=0){release(f);leave(f);f.thr=-1;f.lock=0;if(!relocate(f)){f.st='open';f.tm=.5}}
  const cv=f.cv;
- if(f.st==='run'){
+ if(f.st==='avance')({H,L,gun}=avanzarSoldado(f,dt));
+ else if(f.st==='run'){
   const w=f.way[0];
   if(!w){f.st=big?'plant':cv?'hide':'open';f.tm=.5}
   else if(camionTapa(f)){go(f,f.X,f.Z,0,dt)}
@@ -236,7 +238,8 @@ function think(f,dt){
    const most=1+(wave>3)+(wave>7);
    if(f.nadeCd<=0&&nades.filter(n=>n.foe).length<most&&(f.kind==='granadero'||wave>1)&&take(f)){
     f.st='throw';f.thr=0;f.did=0;f.up=0;f.nadeCd=f.kind==='granadero'?rand(4.5,7.5)/(1+.2*pressure()):rand(13,22)/(1+.28*pressure());f.pk=peekFrom(cv,cv.d.peek.filter(p=>!p[2]));
-   }else if(f.peeks>=2&&Math.random()<.4&&relocate(f)){/* cambia de cobertura */}
+   }else if(intentarAvance(f)){/* sale a pie */}
+   else if(f.peeks>=2&&Math.random()<.4&&relocate(f)){/* cambia de cobertura */}
    else if(take(f)){
     f.st='peek';f.pk=peekFrom(cv,cv.d.peek);f.up=0;f.next=0;f.after=.4;f.aimX=x;f.fe=rand(0,Math.min(.8,.1+wave*.09))*torpeza();
     f.tm=f.kind==='tirador'?1.5:(Math.max(.34,.68-wave*.035)+rand(0,.22))*dif().reaccion;
@@ -342,7 +345,8 @@ function damage(f,n,head,from){
  if(f.escudo>0){golpeEscudo(f,n*(from?2.4:1));return} // las explosiones lo castigan más
  if(f.kind==='jefe'){if(f.exhausted)n*=NUCLEO_EXPUESTO;f.recibido+=n;if(f.aguante>0&&(f.aguante-=n)<=0)aturdir(f)}
  const big=f.k.big;f.hp-=n;f.flash=.07;f.bar=2.2;if(!from)stat.hits++;hit=.14;marca=head?'cabeza':'impacto';
- f.leanV+=rand(-1,1)*(big?.5:3.4);if(!big)f.stag=Math.max(f.stag,.2);
+ if(from)f.leanV+=rand(-1,1)*(big?.5:3.4);
+ if(!big)f.stag=Math.max(f.stag,.2);
  if(f.hp>0){head?SFX.head():big?SFX.armor():SFX.hit();return}
  if(f.kind==='jefe'&&f.phase<4){retorno(f);return}
  f.ahogado=f.agua;desangrar(f,head);die(f,from,head);kill(f,head,from);
@@ -363,7 +367,7 @@ function kill(f,head,from){
  if(Math.random()<(f.k.big?1:.13)&&drops.length<2)
   drops.push({X:clamp(f.X,-5,5),Z:Math.max(6.6,f.Z-1.1),y:2.4,v:0,t:9.5,type:hp<45?'botiquin':pick(['botiquin','municion','granadas']),box:null});
  if(f.kind==='jefe'){slow=1.3;shake=1;for(let i=0;i<3;i++)late.push({t:.12+i*.2,fn:()=>explode(f.X+rand(-.6,.6),rand(.5,1.5),f.Z,1)})}
- if(!queue.length&&!foes.some(o=>!o.dead))slow=Math.max(slow,.85);
+ if(!queue.length&&!foes.some(o=>!o.dead))ultimaBaja(f);
 }
 let late=[];
 const comboMax=()=>3.4+1.5*pk.combo;
@@ -478,6 +482,7 @@ function shoot(){
    if(!head&&!body&&!leg)continue;
    if(o.escudo>0){golpeEscudo(o,dm*power,X,Y);stat.hits++;return}
    if(o.accion==='retorno'){hitFx('metal',X,Y,o.Z-.2);SFX.armor();return}
+   sacudir(o,px,leg,head);
    impactoFurioso(X,Y,o.Z-.25);bloodFx(X,Y,o.Z-.2,head,o.k.big);damage(o,(head?(o.k.big?2.5:4):leg?.7:1)*dm*power,head);return;
   }
   const b=o.box;if(!b)continue;
@@ -496,7 +501,6 @@ function collect(o){
  if(o.type==='botiquin'){const gain=Math.round(35*sustain());hp=Math.min(maxHp,hp+gain);t='+'+gain+' VIDA'}else if(o.type==='municion'){ammo=capacity();reload=0;charge(25);t='MUNICIÓN + FURIA'}else{bombs+=2;if(botin>0&&!hasNextRound())reserva+=2;t='+2 GRANADAS'}
  say(t);
 }
-function startReload(){if(reload<=0&&ammo<capacity()){reload=reload0=1.45/(1+.35*pk.manos);reloadStep=0}}
 function wound(n,from){
  if(muerte>0)return;
  const furioso=furyT>0;if(cine)return;
@@ -518,7 +522,8 @@ function hud(){
  $('#fury i').style.width=(furyT>0?furyT/furyDuration()*100:fury)+'%';$('#fury').className=furyT>0?'on':fury>=100?'full':'';
  const rs=[...rolls].sort((a,b)=>a-b);[...$('#rolls').children].slice(1).forEach((e,i)=>{e.className=rs[i]<=0?'ok':'';e.firstChild.style.width=(1-rs[i]/ROLL_CD)*100+'%'});$('#rolls').className=rollNo>0?'no':'';
  document.body.classList.toggle('furia',furyT>0);$('#air i').style.width=air+'%';$('#air').className=air>=100?'full':'';
- q('#left',queue.length+foes.filter(f=>!f.dead).length+' ENEMIGOS');
+ const quedan=queue.length+foes.filter(f=>!f.dead).length;
+ q('#left',quedan+(quedan===1?' ENEMIGO':' ENEMIGOS'));
  $('#boss').hidden=!boss;if(boss){
   $('#boss').classList.toggle('ira',boss.phase===4);
   const vida=boss.accion==='retorno'?cargaNucleo(boss):boss.hp/boss.max;
@@ -538,17 +543,22 @@ function show(s){
  $('section').hidden=s==='play';$('#mode').hidden=s!=='ready';$('#cards').hidden=s!=='perk';$('#action').hidden=s==='perk';$('#stats').hidden=!fin;
  const old=store.get(recordKey());
  $('#message').hidden=s==='ready'||s==='prize'||s==='parte';$('#message').textContent={pause:'PAUSA',perk:'ELEGÍ UNA MEJORA',win:'REPÚBLICA DEFENDIDA',lost:'CAÍSTE EN COMBATE'}[s]||'';
- $('#epilogo').hidden=s!=='win';
+ $('#epilogo').hidden=s!=='win'||practica;
+ if(practica&&fin)$('#message').textContent=s==='win'?'OLEADA SUPERADA':'INTENTALO DE NUEVO';
  $('#best').hidden=s!=='ready';$('#best').textContent=old?'RÉCORD  '+old.p+' PTS  ·  OLEADA '+old.w:challenge?'MG  ·  31 MEJORAS  ·  RÉCORD INDEPENDIENTE':campaign?total()*roundsPerStage+' OLEADAS  ·  EL PROGRESO SE GUARDA SOLO':'DE PISTOLA A MG  ·  SOBREVIVÍ A LAS OLEADAS';
  if(fin){
   const rec=!practica&&points>(old?.p||0);if(rec)store.set(recordKey(),{p:points,w:waveNumber()});
   const ac=stat.shots?Math.round(Math.min(1,stat.hits/stat.shots)*100):0,u=(v,l)=>'<u>'+v+'<small>'+l+'</small></u>';
-  $('#stats').innerHTML='<p>GRADO  <em>'+grado(s==='win')+'</em>  ·  '+(rec?'<em>★ NUEVO RÉCORD ★</em>':'RÉCORD '+(old?.p||0))+'</p><div>'+u(points,'PUNTOS')+u(stat.kills,'BAJAS')+u(stat.heads,'CABEZAS')+u(ac+'%','PUNTERÍA')+u(bestCombo,'MEJOR RACHA')+u(stat.shot,'GRANADAS DERRIBADAS')+'</div>';
+  const titulo=practica?'ENTRENAMIENTO  ·  '+sc.name+'  /  OLEADA '+round:'GRADO  <em>'+grado(s==='win')+'</em>  ·  '+(rec?'<em>★ NUEVO RÉCORD ★</em>':'RÉCORD '+(old?.p||0));
+  $('#stats').innerHTML='<p>'+titulo+'</p><div>'+u(points,'PUNTOS')+u(stat.kills,'BAJAS')+u(stat.heads,'CABEZAS')+u(ac+'%','PUNTERÍA')+u(bestCombo,'MEJOR RACHA')+u(stat.shot,'GRANADAS DERRIBADAS')+'</div>';
  }
  $('#action').textContent='▶  '+({ready:guardada?'CONTINUAR · NIVEL '+guardada.wave:'INICIAR MISIÓN',prize:'EQUIPAR',parte:'A LA CARGA',pause:'CONTINUAR',win:'VOLVER A JUGAR',lost:guardada?'REINTENTAR NIVEL '+guardada.wave:'REVANCHA'}[s]||'');
  // Con una campaña en curso, la dificultad ya está elegida: en su lugar se ofrece empezar de nuevo.
  $('#dificultad').hidden=s!=='ready'||!!guardada||challenge;$('#dificultad').textContent='DIFICULTAD  ·  '+dif().name;
- $('#nueva').hidden=s!=='ready'||!guardada;$('#inicio').hidden=!fin;$('#extras').hidden=s!=='ready';$('#niveles').hidden=s!=='ready'||!DEPURAR;
+ if(practica&&fin)$('#action').textContent='▶  REPETIR OLEADA '+round;
+ $('#nueva').hidden=s!=='ready'||!guardada;$('#inicio').hidden=!fin;$('#extras').hidden=s!=='ready';
+ $('#niveles').hidden=s!=='ready'&&!(practica&&fin);
+ $('#niveles').textContent=s==='ready'?'ENTRENAMIENTO':'ELEGIR OTRA OLEADA';
  $('#medallas').textContent='MEDALLAS  '+ganadas.size+'/'+MEDALLAS.length;
  $('#pause').disabled=s!=='play'&&s!=='pause';musica();
 }
@@ -556,7 +566,7 @@ function start(){
  if($('#action').disabled||state==='play'||state==='perk')return;
  SFX.resume();
  if(state==='prize')return offer();
- if(state==='pause')return show('play');
+ if(state==='pause'){ayudaT=4;return show('play')}
  if(state==='parte'){SFX.wave();return show('play')}
  if(practica)return jugarNivel(wave,round);
  if(!(campaign&&state!=='win'&&cargarPartida(state==='lost')))reset();
@@ -567,13 +577,18 @@ function entrar(){if(campaign)presentarParte();else{show('play');SFX.wave()}}
 function jugarNivel(n,oleada=1){
  practica=campaign=true;challenge=false;label();SFX.resume();
  reset();wave=n;nextWave();
- if(oleada>1){round=oleada-1;reinforce();show('play')}else entrar();
+ if(oleada>1){round=oleada-1;reinforce()}else SFX.wave();
+ show('play');
 }
 function inicio(){practica=false;reset();show('ready')}
 function offer(){
  cards=PERKS.filter(p=>pk[p[0]]<3).map(p=>[Math.random(),p]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(p=>p[1]);
- $('#cards').innerHTML=cards.map((p,i)=>'<button data-i="'+i+'"><kbd>'+(i+1)+'</kbd><b>'+p[1]+'</b><small>'+p[2]+'</small><i>'+'●'.repeat(pk[p[0]])+'○'.repeat(3-pk[p[0]])+'</i></button>').join('');
- $('#cards').querySelectorAll('button').forEach(b=>b.onclick=()=>choose(+b.dataset.i));$('#reward').textContent='+'+recovery()+' VIDA\n'+(campaign?'PRÓXIMO DESTINO  ·  '+SCENES[routeIds[wave]].name:'BALCÓN  ·  OLEADA '+(wave+1));show('perk');
+ $('#cards').innerHTML=cards.map(tarjetaMejora).join('');
+ $('#cards').querySelectorAll('button').forEach(b=>b.onclick=()=>choose(+b.dataset.i));
+ const destino=campaign?SCENES[routeIds[wave]].name:'BALCÓN  ·  OLEADA '+(wave+1);
+ const ganancia=Math.min(maxHp-Math.ceil(hp),recovery());
+ $('#reward').innerHTML='<span>'+(ganancia?'+'+ganancia+' VIDA':'VIDA COMPLETA')+'</span> '+(campaign?'PRÓXIMO DESTINO · ':'')+destino;
+ show('perk');
  if(!cards.length)advance();
 }
 function choose(i){
@@ -603,9 +618,9 @@ function press(k){
  else if(k==='Space'&&!rollsLeft()){rollNo=.45;SFX.empty()}
  if(k==='KeyS'||k==='ArrowDown')SFX.cover();
  if(k==='KeyR')startReload();
- if(k==='KeyG'&&roll<=0&&!transition)throwNade();
- if(k==='KeyE')callStrike();
- if(k==='KeyQ'&&!transition&&fury>=100&&furyT<=0){furyT=furyDuration();vistaPrevia=fpv;cambiarVista(true,true);fury=0;reload=0;ammo=capacity();slow=.35;encenderFuria();SFX.fury();announce=null}
+ if(k==='KeyG'&&roll<=0&&!transition&&!cierre)throwNade();
+ if(k==='KeyE'&&!cierre)callStrike();
+ if(k==='KeyQ'&&!transition&&!cierre&&fury>=100&&furyT<=0){furyT=furyDuration();vistaPrevia=fpv;cambiarVista(true,true);fury=0;reload=0;ammo=capacity();slow=.35;encenderFuria();SFX.fury();announce=null}
 }
 $('#action').onclick=start;$('#pause').onclick=pause;
 const label=()=>{$('#mode').textContent=challenge?'‹  DESAFÍO 32 · BALCÓN  ›':campaign?'‹  CAMPAÑA · '+total()+' NIVELES  ›':'‹  BALCÓN · INFINITO  ›'};
@@ -648,6 +663,7 @@ function tick(rdt){
  if(state==='win'){time+=rdt;camera(rdt);tickJets(rdt);stepFx(rdt);return}
  if(state!=='play')return;
  if(cine){pasoCine(rdt);return}
+ pasoImpacto(rdt);
  freeze-=rdt;slow-=rdt;const dt=rdt*(freeze>0?.04:slow>0||muerte>0?.32:1);time+=dt;
  advanceStage(dt);camera(rdt);pasoFuria(rdt);pasoRadio(rdt);pasoFichas(rdt);intro=Math.max(0,intro-dt);if(announce&&(announce.life-=rdt)<=0)announce=null;
  // jugador
@@ -675,7 +691,7 @@ function tick(rdt){
  if(calm>4.5&&hp<regen&&!muerte)hp=Math.min(regen,hp+7*dt*sustain());
  if(hp<30&&!muerte&&(heartT-=rdt)<0){heartT=.85;SFX.heart()}
  const seco=(ammo<=0||recalentada)&&furyT<=0; // en seco no hace falta asomarse
- if(keys.has('fire')&&roll<=0&&(cover<.3&&!down||asoma>ASOMA_TIRA||seco)&&reload<=0&&!transition){
+ if(keys.has('fire')&&roll<=0&&(cover<.3&&!down||asoma>ASOMA_TIRA||seco)&&reload<=0&&!transition&&!cierre){
   if(fire<=0)furyT>0||ammo>0&&!recalentada?shoot():recalentada&&ammo>0?gatilloTrabado():gatilloSeco();
  }else fire=Math.max(fire,0);
  // enemigos
@@ -713,13 +729,14 @@ function tick(rdt){
   if(!muerte)caer();
   if((muerte+=rdt)>2.15){finEn=performance.now();show('lost')}
  }
- else if(!transition&&!queue.length&&!foes.some(f=>!f.dead)&&!shots.length&&!nades.some(n=>n.foe)&&!late.length&&!strike&&!cornisas.length){
+ else if(!transition&&!cierre&&!queue.length&&!foes.some(f=>!f.dead)&&!shots.length&&!nades.some(n=>n.foe)&&!late.length&&!strike&&!cornisas.length){
   const won=wave>=total()&&!hasNextRound();
-  if(botin<0)botin=drops.length&&!won?BOTIN:0;
+  if(botin<0)botin=drops.length&&!won&&!practica?BOTIN:0;
   if(botin>0&&drops.length){botin=Math.max(0,botin-rdt);for(const d of drops)d.t=botin<.7?botin+.1:3;return} // titilan justo antes de irse
   botin=0;drops=[];transition=2.3;announce=null;points+=wave*250;SFX.win();medallasDeOleada(won);if(won){flights=[];launch(heavy()?'alto':'cruce',3,true);nextJet=3.5}
  }else if(transition>0&&(transition-=rdt)<=0){transition=0;
-  if(hasNextRound())reinforce();
+  if(practica)show('win');
+  else if(hasNextRound())reinforce();
   else if(wave>=total()){borrarPartida();show('win')}
   else if(wave<arsenal.length)presentPrize();
   else offer()}

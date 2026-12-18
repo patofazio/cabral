@@ -1,8 +1,6 @@
 'use strict';
 /* Todo lo que sobrevive al cerrar el juego: opciones, récords, partida guardada y medallas. */
-const VERSION='1.8.0';
-// Selector de niveles para depurar. Con false el botón desaparece del menú.
-const DEPURAR=true;
+const VERSION='1.9.0';
 let practica=false; // nivel elegido a mano: no toca partida guardada, récords ni medallas
 const store={
  get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},

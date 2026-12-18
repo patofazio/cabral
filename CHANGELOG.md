@@ -1,5 +1,14 @@
 # Cambios
 
+## 1.9.0 · Impacto
+
+- Entrenamiento reemplaza al selector de prueba. Elegí una oleada y repetila sin modificar la partida guardada, las medallas ni los récords.
+- La recarga perfecta llena el cargador y enfría el arma. Pulsá otra vez al llegar al tramo verde. Si fallás, sigue la recarga normal.
+- A partir de la segunda oleada, un soldado puede rodear su cobertura, acercarse, disparar tres veces y volver. Los impactos en las piernas lo hacen trastabillar y los del torso y la cabeza inclinan el cuerpo según el lado del golpe.
+- Nuevos detalles de las armas en primera persona. Los fogonazos y las vainas cambian según el arma. La barra de controles se desvanece y vuelve al pausar o apuntar abajo.
+- La cámara se acerca en la última baja si no hay peligro inmediato y está permitido el movimiento. El tiempo para recoger premios empieza después del acercamiento. El cartel de cierre resume bajas, puntos y si saliste ileso.
+- Las doce tarjetas de mejora tienen ilustraciones y muestran el nivel que vas a obtener. Al desbloquear un arma se comparan cargador y cadencia.
+
 ## 1.8.0
 
 - Las armas automáticas se recalientan. El caño pasa de rojo a blanco, sale humo, el tiro suena más apagado y un medidor acompaña a la mira y a las balas. Si llegan al límite, se traban unos dos segundos y largan vapor hasta enfriarse.

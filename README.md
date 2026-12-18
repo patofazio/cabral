@@ -25,6 +25,14 @@ Para compartirlo como un solo archivo, corré `npm run build` y pasá `dist/CABR
 **Modos:** Campaña (7 niveles, 21 oleadas, se guarda al empezar cada nivel), Balcón infinito y Desafío 32.
 **Dificultades:** Recluta, Soldado y Heroico. Cada una tiene su propio récord.
 
+**Entrenamiento.** Elegí cualquiera de las 21 oleadas desde la portada. Empezás con el arma del nivel sin mejoras y al final podés repetir o elegir otra. No afecta la campaña, los récords ni las medallas.
+
+**Recarga perfecta.** Volvé a pulsar R, X en el mando o Recarga en pantalla cuando la marca de la mira pase por el tramo verde. Completás el cargador y enfriás el arma de inmediato. Hay un intento por recarga. Si lo dejás pasar o le errás, la recarga termina normalmente.
+
+La barra de teclado se desvanece durante la partida. Para volver a verla, llevá la mira al borde inferior o pausá. En las tarjetas de mejora, el segmento rojo indica el nivel que vas a obtener. Elegí con 1, 2 o 3, con clic, tocando la tarjeta o con el mando.
+
+Las ideas para las próximas versiones están en la [hoja de ruta](HOJA-DE-RUTA.md).
+
 ## Desarrollar
 Hace falta Node 22 o superior, Python (solo para el servidor local) y Chrome. No hay dependencias que instalar.
 
@@ -53,6 +61,7 @@ Son scripts clásicos que comparten ámbito y se cargan en el orden de `index.ht
 | `campana.js` | Armas, escenarios, orden de los niveles y derrumbes |
 | `historia.js` | Textos de cada nivel, final y grados |
 | `render.js` | Dibujo de la escena y bucle principal |
+| `impacto.js` | Recarga perfecta, reacción al impacto, barra de controles y cámara de cierre |
 | `cielo.js`, `aviones.js`, `ambiente.js` | Tormenta, F-16 y clima |
 | `camiones.js` | Hidrante y blindado |
 | `derrumbe.js` | Bloques que caen, cornisas y rotura de las coberturas |

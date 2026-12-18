@@ -61,14 +61,18 @@ const pruebas={
    const perdio=[state,$('#action').textContent];start();return[perdio,state,wave,points,pk.manos,stat.kills,stat.reintentos]})()`);
   igual(r,[['lost','▶  REINTENTAR NIVEL 4'],'parte',4,9000,2,0,1]);
  },
- 'el selector de niveles entra a cada oleada sin tocar el progreso':async b=>{
+ 'entrenamiento permite repetir una oleada sin tocar el progreso':async b=>{
   const foto=`JSON.stringify([partida(),store.get('cabral-record-campana'),[...ganadas]])`,antes=await b.ev(foto);
   await b.ev('inicio()');await b.clic('#niveles');await b.clic('[data-n="3"][data-o="2"]');
   igual(await b.ev(`[panelAbierto(),state,wave,round,sc.img,weapon().name]`),[false,'play',3,2,'avenida','SUBFUSIL']);
-  const r=await b.ev(`(()=>{const o=[];for(let n=1;n<=7;n++)for(let k=1;k<=3;k++){jugarNivel(n,k);if(k===1)start();if(state!=='play'||wave!==n||round!==k||sc.img!==routeIds[n-1])o.push([n,k,state,wave,round]);for(let i=0;i<20;i++)tick(1/30);draw()}
+  const r=await b.ev(`(()=>{const o=[];for(let n=1;n<=7;n++)for(let k=1;k<=3;k++){jugarNivel(n,k);if(state!=='play'||wave!==n||round!==k||sc.img!==routeIds[n-1])o.push([n,k,state,wave,round]);for(let i=0;i<20;i++)tick(1/30);draw()}
    points=999999;wound(9999,0);for(let i=0;i<200;i++)tick(1/60);o.push(state,$('#action').textContent);start();o.push(state,wave,round);
    for(let i=0;i<9000&&state==='play';i++){hp=maxHp;tick(1/30);for(const f of foes)if(!f.dead&&f.age>.65)damage(f,1000,true)}o.push(state);return o})()`);
-  igual(r,['lost','▶  REINTENTAR NIVEL 7','play',7,3,'win']);
+  igual(r,['lost','▶  REPETIR OLEADA 3','play',7,3,'win']);
+  igual(await b.ev("[$('#epilogo').hidden,$('#niveles').hidden,$('#action').textContent]"),[true,false,'▶  REPETIR OLEADA 3']);
+  await b.clic('#niveles');await b.clic('[data-n="1"][data-o="1"]');
+  igual(await b.ev(`(()=>{for(let i=0;i<900&&state==='play';i++){hp=100;tick(1/30);for(const f of foes)if(!f.dead)damage(f,999,true)}
+   const r=[state,wave,round];start();return [...r,state,wave,round]})()`),['win',1,1,'play',1,1]);
   igual(await b.ev(foto),antes);await b.ev('inicio()');igual(await b.ev('[practica,$("#action").textContent]'),[false,'▶  CONTINUAR · NIVEL 4']);
  },
  'la partida sobrevive a cerrar el juego':async b=>{
@@ -122,6 +126,43 @@ const pruebas={
   const r=await b.ev(`(()=>{let clics=0;const g=SFX.gatillo;SFX.gatillo=()=>{clics++};reset();show('play');intro=0;ammo=2;keys.add('fire');for(let i=0;i<120;i++){hp=100;tick(1/60)}draw();
    const uno=clics;keys.delete('fire');tick(1/60);keys.add('fire');tick(1/60);const o=[ammo,stat.shots,reload>0,uno===1&&clics===2,$('aside').textContent.startsWith('SIN BALAS')];keys.delete('fire');press('KeyR');for(let i=0;i<120;i++){hp=100;tick(1/60)}o.push(ammo===capacity());SFX.gatillo=g;inicio();return o})()`);
   igual(r,[0,2,false,true,true,true]);
+ },
+ 'recarga perfecta con los tres controles, un intento y sin penalización':async b=>{
+  for(const fps of [30,60,144])igual(await b.ev(`(()=>{
+   reset();show('play');const o=[];
+   for(const e of ['teclado','mando','tactil']){
+    entrada=e;pk.manos=o.length/3;ammo=2;startReload();const t=reload0;
+    for(let i=0;i<Math.round(t*.6*${fps});i++)tick(1/${fps});
+    draw();o.push($('aside').textContent.startsWith(boton('recargar')),enVerde());
+    startReload();o.push(reload===0&&ammo===capacity());
+   }
+   entrada='teclado';ammo=0;startReload();startReload();reload=reload0*.4;startReload();
+   o.push(ammo===0&&reload===reload0*.4);
+   for(let i=0;i<${fps};i++)tick(1/${fps});o.push(ammo===capacity());inicio();return o
+  })()`),Array(11).fill(true));
+ },
+ 'el cierre respeta los peligros, el botín y el movimiento reducido':async b=>{
+  igual(await b.ev(`(()=>{
+   const previo=window.reducedMotion;window.reducedMotion=false;
+   reset();show('play');intro=0;queue=[];const f=foes[0];foes=[f];f.X=1;
+   shots=[{}];ultimaBaja(f);const o=[!cierre];shots=[];window.reducedMotion=true;ultimaBaja(f);o.push(!cierre);
+   window.reducedMotion=false;damage(f,999,false);drops=[{type:'municion',X:1,Z:8,v:0,y:0,t:9}];
+   tick(.02);draw();o.push(!!cierre&&botin<0);for(let i=0;i<50;i++)tick(1/60);
+   o.push(!cierre&&botin>1.8);ayudaT=.01;aim.y=400;pasoImpacto(.1);o.push($('nav').classList.contains('oculta'));
+   aim.y=860;pasoImpacto(.1);o.push(!$('nav').classList.contains('oculta'));aim.y=450;
+   window.reducedMotion=previo;inicio();return o
+  })()`),Array(6).fill(true));
+ },
+ 'el soldado se acerca, tira tres veces y regresa sin retener el turno':async b=>{
+  igual(await b.ev(`(()=>{
+   reset();show('play');intro=0;const f=foes[0];f.peeks=1;
+   const o=[!intentarAvance(f)];round=2;covers=[f.cv];f.cv.X=2;f.cv.Z=10;f.X=2;f.Z=10.5;
+   o.push(intentarAvance(f),!intentarAvance(foes[1]));let cerca=20;
+   for(let i=0;i<360&&f.st!=='hide';i++){think(f,1/60);poseFoe(f);cerca=Math.min(cerca,f.Z)}
+   o.push(cerca<6.3,shots.length===3,f.st==='hide'&&!f.tok&&!tokens);
+   const h=f.h;sacudir(f,f.pose.px-3,true,false);o.push(f.h<h&&f.stag>0&&f.leanV<0);
+   inicio();return o
+  })()`),Array(7).fill(true));
  },
  'la mira distingue la cabeza y la granada tiene prioridad sobre los premios':async b=>{
   const r=await b.ev(`(()=>{
@@ -364,6 +405,29 @@ const pruebas={
   const r=await b.ev(`(()=>{const i=[state,wave,hp,Object.values(pk).reduce((a,b)=>a+b),recordKey()];keys.add('KeyS');for(let n=0;n<3600&&state==='play';n++)tick(1/30);return[i,state]})()`);
   igual(r,[['play',32,175,31,'cabral-record-desafio32'],'lost']);
   await b.clic('#action');igual(await b.ev(`[state,wave,hp]`),['play',32,175]);await b.ev(`while(!campaign)$('#mode').click()`);
+ },
+ 'las doce tarjetas muestran el nivel que se obtiene y se eligen con clic o número':async b=>{
+  await b.ev("inicio();offer()");
+  const elegir=async i=>{
+   const [id,n]=await b.ev(`[cards[${i}][0],pk[cards[${i}][0]]]`);
+   if(i===0)await b.clic('#cards button[data-i="0"]');else await b.tecla('Digit'+(i+1));
+   igual(await b.ev(`[state,pk['${id}']]`),['parte',n+1]);
+  };
+  await elegir(0);await b.ev('offer()');await elegir(2);
+  for(const [width,height] of [[1280,720],[844,390],[640,360]]){
+   await b.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<900});
+   const mal=await b.ev(`(()=>{
+    const mal=[];show('perk');
+    for(const p of PERKS){
+     pk[p[0]]=2;$('#cards').innerHTML=tarjetaMejora(p,0);
+     const e=$('#cards button');
+     if(!e.querySelector('svg path')||e.querySelectorAll('.previo').length!==2||!e.textContent.includes('NIVEL 3 / 3')||
+       e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1||e.querySelector('.grabado').offsetHeight<e.offsetHeight*.31)mal.push(p[0]);
+    }return mal
+   })()`);
+   igual(mal,[],width+' px');
+  }
+  await b.ev('borrarPartida();inicio()');
  },
  'ningún menú se sale de la pantalla':async b=>{
   for(const [w,h] of[[1366,768],[1920,1080],[2560,1080],[1024,768],[844,390]]){

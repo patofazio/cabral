@@ -2,7 +2,44 @@
 /* Lo que el enemigo entiende de vos: si estás quieto, escondido, recargando o corriendo. Con eso eligen cobertura,
    por dónde asomarse, cuándo esquivar y a dónde apuntar. También está acá el capitán, que los coordina. */
 let velX=0,quietud=0,escondido=0,xAntes=800,recargaba=false,ordenT=0;
-function limpiarTactica(){velX=quietud=escondido=ordenT=0;xAntes=x;recargaba=false}
+let avanceDisponible=true;
+function limpiarTactica(){velX=quietud=escondido=ordenT=0;xAntes=x;recargaba=false;avanceDisponible=true}
+
+// Un soldado por oleada, después de su primera ráfaga. Sale por un costado
+// de su cobertura y se acerca a pie. Conserva su puesto para la retirada.
+function intentarAvance(f){
+ if(!avanceDisponible||wave===1&&round===1||boss||camion||f.kind!=='soldado'||!f.peeks)return false;
+ const v=f.cv,lado=v.X>0?-1:1;
+ const salida=v.X+lado*(v.d.w/2+.38),z=sc.img==='alto'?8.5:6;
+ if(Math.abs(salida)>5.6||v.Z<z+.6)return false;
+ // Con la cámara centrada queda entre los medidores de vida y munición.
+ const destino=clamp(salida,-2.35,2.35);
+ // Descartar recorridos cortados por otra barricada.
+ if(covers.some(o=>{
+  if(o===v||o.hp<=0||o.Z>v.Z||o.Z<z)return false;
+  const paso=lerp(destino,salida,(o.Z-z)/(v.Z-z));
+  return Math.abs(paso-o.X)<o.d.w/2+.2;
+ }))return false;
+ avanceDisponible=false;
+ f.st='avance';f.way=[[salida,v.Z+.5],[salida,v.Z-.4],[destino,z]];
+ f.vuelta=[[salida,v.Z-.4],[salida,v.Z+.5],[v.X+v.d.hide[0],v.Z+.55]];
+ f.tm=.62*dif().reaccion;f.burst=3;f.next=0;
+ return true;
+}
+function avanzarSoldado(f,dt){
+ const w=f.way[0];
+ if(w){
+  if(camionTapa(f))go(f,f.X,f.Z,0,dt);
+  else if(go(f,...w,f.k.speed,dt)<.24)f.way.shift();
+  return {H:.8,L:clamp(f.vx*.05,-.2,.2),gun:.42};
+ }
+ go(f,f.X,f.Z,0,dt);
+ if(!waiting()&&f.stag<=0&&take(f)&&(f.tm-=dt)<=0&&(f.next-=dt)<=0){
+  shootAt(f,x+rand(-95,95),foeDmg());f.next=.15;
+  if(!--f.burst){release(f);f.peeks=0;f.st='run';f.way=f.vuelta}
+ }
+ return {H:.72,L:0,gun:0};
+}
 const torpeza=()=>dif().reaccion>1?.5:1; // en Recluta piensan la mitad de rápido
 const estaApuntado=f=>{const p=f.pose;return!!p&&keys.has('fire')&&Math.abs(aim.x-p.px)<p.r*1.25&&aim.y>p.hy-p.hr*1.4&&aim.y<p.gy};
 // Adónde vas a estar cuando llegue la bala. Cada ráfaga adivina solo una parte del recorrido.

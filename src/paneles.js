@@ -4,7 +4,7 @@ const panelAbierto=()=>!$('#panel').hidden;
 let volverA=null;
 function abrirPanel(tipo){
  volverA=document.activeElement;
- const [titulo,html]={medallas:['MEDALLAS',htmlMedallas],opciones:['OPCIONES',htmlOpciones],niveles:['NIVELES',htmlNiveles]}[tipo];
+ const [titulo,html]={medallas:['MEDALLAS',htmlMedallas],opciones:['OPCIONES',htmlOpciones],niveles:['ENTRENAMIENTO',htmlNiveles]}[tipo];
  $('#panelTitulo').textContent=titulo;$('#panelCuerpo').innerHTML=html();
  $('#panel').className=tipo;$('#panel').hidden=false;
  if(tipo==='opciones')conectarOpciones();
@@ -13,7 +13,7 @@ function abrirPanel(tipo){
 }
 function cerrarPanel(){$('#panel').hidden=true;if(volverA?.isConnected)volverA.focus()}
 const htmlMedallas=()=>'<ul>'+MEDALLAS.map(([id,n,d])=>'<li class="'+(ganadas.has(id)?'si':'')+'"><i aria-hidden="true">'+(ganadas.has(id)?'★':'')+'</i><div><b>'+n+'</b><small>'+d+(ganadas.has(id)?'':' <span class="oculto">Sin ganar.</span>')+'</small></div></li>').join('')+'</ul>';
-const htmlNiveles=()=>'<p>Modo de prueba: no cambia la partida guardada, los récords ni las medallas.</p>'+routeIds.map((id,i)=>'<div class="nivel"><span>'+(i+1)+' · '+SCENES[id].name+'<small>'+weapon(i+1).name+'</small></span>'
+const htmlNiveles=()=>'<p>Elegí una oleada para practicar con el arma del nivel, sin mejoras. Tu partida, récords y medallas quedan intactos.</p>'+routeIds.map((id,i)=>'<div class="nivel"><span>'+ROMANOS[i]+' · '+SCENES[id].name+'<small>'+weapon(i+1).name+'</small></span>'
  +Array.from({length:roundsPerStage},(_,o)=>'<button type="button" data-n="'+(i+1)+'" data-o="'+(o+1)+'" aria-label="Nivel '+(i+1)+', oleada '+(o+1)+'">OLEADA '+(o+1)+'</button>').join('')+'</div>').join('');
 const DESLIZABLES=[['general','Volumen general'],['efectos','Efectos'],['musica','Música']];
 const LLAVES=[
@@ -23,7 +23,7 @@ const LLAVES=[
  ['movimiento','Movimiento reducido','Menos sacudida, destellos y giros de cámara.'],
  ['sangre','Sangre','Salpicaduras, charcos y manchas.'],
  ['asistencia','Ayuda de puntería','Solo con mando o pantalla táctil.'],
- ['controles','Barra de controles','Las teclas al pie de la pantalla.']
+ ['controles','Barra de controles','Se desvanece al jugar. Mové la mira al borde inferior o pausá para verla.']
 ];
 const htmlOpciones=()=>DESLIZABLES.map(([k,n])=>'<label class="barra"><span>'+n+'</span><input type="range" min="0" max="100" step="5" data-k="'+k+'" value="'+opciones[k]+'"><output>'+opciones[k]+'</output></label>').join('')
  +LLAVES.map(([k,n,d])=>'<button type="button" role="switch" data-k="'+k+'" aria-checked="'+opciones[k]+'"><span>'+n+'<small>'+d+'</small></span><i></i></button>').join('');
