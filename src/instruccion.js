@@ -28,9 +28,9 @@ const Instruccion=(()=>{
   {id:'furia',titulo:()=>furyT>0?'¡FURIA!':'FURIA',chips:[['furia','Furia']],
    texto:()=>furyT>0?'Balas infinitas y el doble de daño. Volteá los blancos antes de que se apague.'
     :'La barra de FURIA se llena con cada baja. Cuando está llena, apretá '+boton('furia')+': por unos segundos pasás a primera persona, con balas infinitas, el doble de daño y casi sin recibir golpes. Ya la tenés llena: probala.'},
-  {id:'apoyo',titulo:'APOYO AÉREO',chips:[['apuntar','Marcar'],['apoyo','Pedir apoyo']],
-   texto:()=>strike?'«Recibido, Cabral.» Los F-16 bombardean donde marcaste.'
-    :'La barra de APOYO se llena con tus aciertos. Llena, apuntá a una zona y apretá '+boton('apoyo')+': Cabral pide por radio a los F-16, que bombardean donde marcaste. Adentro del Congreso no hay señal. Marcá los blancos del fondo.'},
+  {id:'apoyo',titulo:'APOYO AÉREO',chips:[['apuntar','Apuntar'],['apoyo','Pedir apoyo']],
+   texto:()=>strike?'«Recibido, Cabral.» Los F-16 bombardean donde apuntaste.'
+    :'La barra de APOYO se llena con tus aciertos. Cuando está llena, apuntá a los blancos marcados y apretá '+boton('apoyo')+': los F-16 bombardean donde apuntaste.'},
   {id:'camara',titulo:()=>fpv?'VOLVÉ A TERCERA PERSONA':'CAMBIÁ LA CÁMARA',chips:[['camara','Cámara']],
    texto:()=>fpv?'Así se ve en primera persona. Apretá '+boton('camara')+' otra vez para volver a tercera: es la vista principal, la que mejor muestra las coberturas.'
     :'Podés pelear en tercera o en primera persona. Apretá '+boton('camara')+' para probar la primera persona.'},
@@ -38,12 +38,12 @@ const Instruccion=(()=>{
  ];
  const LECCIONES={
   furia:{titulo:'FURIA LISTA',texto:'Primera persona, balas infinitas y el doble de daño. Mientras dura, casi no te lastiman.',chips:[['furia','Furia']]},
-  apoyo:{titulo:'APOYO AÉREO',texto:'Apuntá donde querés el bombardeo y pedilo por radio. Adentro del Congreso no hay señal.',chips:[['apoyo','Apoyo aéreo']]},
+  apoyo:{titulo:'APOYO AÉREO',texto:'Apuntá donde querés el bombardeo y pedilo por radio: los F-16 bombardean donde apuntaste.',chips:[['apoyo','Apoyo aéreo']]},
   calor:{titulo:'ARMA RECALENTADA',texto:'Las automáticas se traban si no soltás el gatillo. Tirá en ráfagas cortas: recargar la enfría más rápido.',chips:[['recargar','Recargar']]},
   tirador:{titulo:'TIRADOR',texto:'La línea verde es su puntería. Cuando se pone blanca, dispara: cubrite antes.',chips:[['cubrir','Cubrirse']]}
  };
  // Blancos de cartón: posición en metros sobre el andén.
- const LUGARES={tirar:[[-5.2,14],[3.7,10.5],[8,14.5]],asomar:[[1.9,9.6]],furia:[[-5.2,14],[-2.6,11],[3.7,10.5],[8,14.5]],apoyo:[[-1.6,14.5],[1.4,15.5]]};
+ const LUGARES={tirar:[[-5.2,14],[3.7,10.5],[8,14.5]],asomar:[[1.9,9.6]],furia:[[-5.2,14],[-2.6,11],[3.7,10.5],[8,14.5]],apoyo:[[-1.8,13],[1.6,13.5]]};
  let paso=-1,t=0,espera=0,visto=false,blancos=[],cubierto=0,perfecta=false,recargas=0,recargaAntes=0,granada=null,vista=null,guardado=null,leccion=null,boton$=null;
 
  // ───────── blanco de cartón ─────────
