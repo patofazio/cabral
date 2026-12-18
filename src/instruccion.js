@@ -25,6 +25,9 @@ const Instruccion=(()=>{
    texto:()=>'Con '+boton('rodar')+' Cabral rueda hacia donde te movés y esquiva las balas. Tenés tres cargas que se recuperan solas.'},
   {id:'granada',titulo:'DEVOLVÉ LA GRANADA',chips:[['granada','Devolver']],
    texto:()=>'¡Te cayó una granada de práctica! Antes de que explote, apretá '+boton('granada')+' y Cabral la devuelve hacia donde apuntes.'},
+  {id:'barril',titulo:'BARRILES EXPLOSIVOS',chips:[['apuntar','Apuntar'],['disparar','Disparar']],
+   texto:()=>barril?'Los barriles con franjas amarillas explotan después de unos tiros y voltean todo lo que tienen cerca. Disparale al barril marcado.'
+    :'¡Así! Usalos cuando los enemigos se cubran al lado de uno.'},
   {id:'furia',titulo:()=>furyT>0?'¡FURIA!':'FURIA',chips:[['furia','Furia']],
    texto:()=>furyT>0?'Balas infinitas y el doble de daño. Volteá los blancos antes de que se apague.'
     :'La barra de FURIA se llena con cada baja. Cuando está llena, apretá '+boton('furia')+': por unos segundos pasás a primera persona, con balas infinitas, el doble de daño y casi sin recibir golpes. Ya la tenés llena: probala.'},
@@ -43,8 +46,8 @@ const Instruccion=(()=>{
   tirador:{titulo:'TIRADOR',texto:'La línea verde es su puntería. Cuando se pone blanca, dispara: cubrite antes.',chips:[['cubrir','Cubrirse']]}
  };
  // Blancos de cartón: posición en metros sobre el andén.
- const LUGARES={tirar:[[-5.2,14],[3.7,10.5],[8,14.5]],asomar:[[1.9,9.6]],furia:[[-5.2,14],[-2.6,11],[3.7,10.5],[8,14.5]],apoyo:[[-1.8,13],[1.6,13.5]]};
- let paso=-1,t=0,espera=0,visto=false,blancos=[],cubierto=0,perfecta=false,recargas=0,recargaAntes=0,granada=null,vista=null,guardado=null,leccion=null,boton$=null;
+ const LUGARES={tirar:[[-5.2,14],[3.7,10.5],[8,14.5]],asomar:[[1.9,9.6]],barril:[[-5.4,12.6],[-2.6,11]],furia:[[-5.2,14],[-2.6,11],[3.7,10.5],[8,14.5]],apoyo:[[-1.8,13],[1.6,13.5]]};
+ let paso=-1,t=0,espera=0,visto=false,barril=null,blancos=[],cubierto=0,perfecta=false,recargas=0,recargaAntes=0,granada=null,vista=null,guardado=null,leccion=null,boton$=null;
 
  // ───────── blanco de cartón ─────────
  let carton;
@@ -98,6 +101,7 @@ const Instruccion=(()=>{
   if(id==='recargar'){perfecta=false;recargas=0;reload=0;ammo=Math.max(1,Math.floor(capacity()/3))}
   if(id==='rodar')rolls=[0,0,0];
   if(id==='granada')lanzarGranada();
+  barril=id==='barril'?{X:-3.9,Z:12,hp:3,e:ART.props['explosivo_'+sc.v],box:null}:null;
   if(id==='furia'){fury=100;aprendido.furia=true;guardar()}
   if(id==='apoyo'){air=100;aprendido.apoyo=true;guardar()}
   SFX.radio();
@@ -118,7 +122,7 @@ const Instruccion=(()=>{
  }
  function terminar(){
   if(paso<0)return;
-  paso=-1;blancos=[];granada=null;mostrarBoton(false);
+  paso=-1;blancos=[];granada=null;barril=null;mostrarBoton(false);
   for(const n of nades)if(n.practica)n.dead=true;
   if(guardado){points=guardado.points;stat=guardado.stat;bombs=guardado.bombs;guardado=null}
   hp=maxHp;ammo=capacity();reload=0;rolls=[0,0,0];fury=air=0;strike=null;bombas=[];
@@ -128,15 +132,24 @@ const Instruccion=(()=>{
   SFX.wave();
  }
  const saltear=()=>{if(paso>=0){terminar();return true}return false};
- function cancelar(){if(paso>=0){paso=-1;blancos=[];granada=null;guardado=null;mostrarBoton(false)}leccion=null}
+ function cancelar(){if(paso>=0){paso=-1;blancos=[];granada=null;barril=null;guardado=null;mostrarBoton(false)}leccion=null}
  const activa=()=>paso>=0;
 
  function impacto(px,py){
   if(paso<0)return false;
+  const q=barril&&boxOf(barril.e,proj(barril.X,0,barril.Z));
+  if(barril&&barril.hp>0&&px>q.x&&px<q.x+q.w&&py>q.y&&py<q.y+q.h){
+   // Como los barriles del juego: unos tiros, brilla y explota.
+   const X=worldX(px,barril.Z),Y=worldY(py,barril.Z);
+   barril.hp--;hitFx('metal',X,Y,barril.Z-.3);SFX.impact('metal',panOf(X));hit=.1;marca='impacto';
+   if(!barril.hp)barril.boom=.1;
+   return true;
+  }
   for(const b of blancos){
    if(b.tumbado)continue;
    const {p,w,h}=caja(b);
    if(px<p.x-w*.47||px>p.x+w*.47||py<p.y-h||py>p.y-h*.33)continue;
+   if(actual().id==='barril'){b.golpe=stageTime;SFX.impact('madera',panOf(b.X));say('Al barril');return true}
    if(actual().id==='asomar'&&!(keys.has('KeyS')||keys.has('ArrowDown'))){
     b.golpe=stageTime;SFX.impact('madera',panOf(b.X));say('Desde la cobertura');return true;
    }
@@ -168,6 +181,11 @@ const Instruccion=(()=>{
   }
   if(id==='correr'){if(direction()&&(entrada==='tactil'||keys.has('ShiftLeft')||keys.has('ShiftRight')))cubierto+=dt;if(cubierto>=.8)siguiente();return}
   if(id==='rodar'){if(roll>0)cubierto=1;if(cubierto&&roll<=0)siguiente();return}
+  if(id==='barril'){
+   if(barril?.boom!==undefined&&(barril.boom-=dt)<=0){const {X,Z}=barril;barril=null;explode(X,.5,Z,1.2)}
+   if(!barril){espera+=dt;if(espera>1.6)siguiente()}
+   return;
+  }
   if(id==='furia'){
    if(furyT>0)visto=true;
    if(visto&&furyT<=0){espera+=dt;if(espera>.8)siguiente()}
@@ -254,9 +272,9 @@ const Instruccion=(()=>{
  // Flecha de historieta sobre cada blanco pendiente. Va por encima de todo para que nada la tape.
  function flechas(){
   const sube=window.reducedMotion?0:Math.abs(Math.sin(stageTime*4.2))*14;
-  for(const b of blancos){
-   if(b.tumbado)continue;
-   const q=proj(b.X,1.68,b.Z),k=clamp(q.s/60,.7,1.25),y=q.y-22*k-sube;
+  const marcas=barril?[{X:barril.X,Z:barril.Z,alto:1.05}]:blancos.filter(b=>!b.tumbado).map(b=>({X:b.X,Z:b.Z,alto:1.68}));
+  for(const b of marcas){
+   const q=proj(b.X,b.alto,b.Z),k=clamp(q.s/60,.7,1.25),y=q.y-22*k-sube;
    c.save();c.translate(q.x,y);c.scale(k,k);
    const punta=new Path2D('M0 0L-19 -24H-8V-50H8V-24H19Z');
    c.translate(4,4);c.fillStyle='#070e19';c.fill(punta);c.translate(-4,-4);
@@ -265,7 +283,7 @@ const Instruccion=(()=>{
    c.restore();
   }
  }
- const objetos=()=>paso>=0?blancos.map(b=>[b.Z,dibujarBlanco,b]):[];
+ const objetos=()=>paso<0?[]:[...blancos.map(b=>[b.Z,dibujarBlanco,b]),...(barril?[[barril.Z,drawDrum,barril]]:[])];
 
  // Botón para saltear con el mouse o la pantalla táctil.
  function mostrarBoton(si){
