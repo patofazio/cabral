@@ -10,9 +10,9 @@ Para compartirlo como un solo archivo, corré `npm run build` y pasá `dist/CABR
 
 ### 1.9.2 · Constitución bajo fuego
 
-Entrá a **Entrenamiento → Estación Constitución → Oleada 1** con **Escenarios en 2.5D** activado. Mirá detrás de las rejas cuando escuches la bocina. Probá dispararles a los dos faroles suspendidos, al reloj y a la vidriera del arco. Un disparo a las ventanas laterales puede adelantar el apagón de ese sector.
+Entrá a **Entrenamiento → Estación Constitución → Oleada 1** con **Escenarios en 2.5D** activado. Mirá detrás de las rejas cuando escuches la bocina. Probá dispararles a los dos faroles suspendidos, al reloj y a la vidriera del arco.
 
-En **Campaña** el daño dura las tres oleadas de la misión. En la segunda falla el ala izquierda y en la tercera, la derecha. Reiniciar el nivel restaura el edificio. Entrenamiento termina al completar la oleada elegida. Con movimiento reducido se conservan las roturas y el sonido, se omiten el paso visible del tren, las esquirlas y las chispas.
+En **Campaña** el daño dura las tres oleadas de la misión. Reiniciar el nivel restaura el edificio. Entrenamiento termina al completar la oleada elegida. Con movimiento reducido se conservan las roturas y el sonido, se omiten el paso visible del tren, las esquirlas y las chispas.
 
 ### Escenarios en 2.5D
 

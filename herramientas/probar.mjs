@@ -201,7 +201,7 @@ const pruebas={
     reinforce();advanceStage(2.5);draw();
     if(vidrio(1305,409)||vidrio(307,412)||vidrio(807,303))mal.push('tercera oleada');
     jugarNivel(1);window.reducedMotion=true;camera(1);
-    if(!vidrio(667,309)||!vidrio(807,303)||!vidrio(307,412)||fx.length)mal.push('reinicio o movimiento reducido');
+    if(!vidrio(667,309)||!vidrio(807,303)||vidrio(307,412)||fx.length)mal.push('reinicio o movimiento reducido');
     const f=proj(5.35,4.15,6.6);
     explode(5.35,3.8,6.6);if(golpear(f.x,f.y))mal.push('onda expansiva');
     jugarNivel(2);if(golpear(807,303))mal.push('otro escenario');
@@ -210,7 +210,7 @@ const pruebas={
   })()`);
   igual(errores,[]);
  },
- 'el tren y los cortocircuitos se oyen una vez por evento y se detienen en pausa':async b=>{
+ 'el tren respeta la pausa y la fachada no genera cortocircuitos':async b=>{
   igual(await b.ev(`(()=>{
    const tren=SFX.tren,corto=SFX.corto;let bocinas=0,cortes=0;
    try{
@@ -223,7 +223,7 @@ const pruebas={
     }
     return [quieto,bocinas,cortes]
    }finally{SFX.tren=tren;SFX.corto=corto;inicio()}
-  })()`),[true,1,2]);
+  })()`),[true,1,0]);
  },
  'el soldado se acerca, tira tres veces y regresa sin retener el turno':async b=>{
   igual(await b.ev(`(()=>{

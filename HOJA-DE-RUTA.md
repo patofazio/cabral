@@ -18,7 +18,7 @@ La prioridad es que cada lugar de Buenos Aires se reconozca por lo que pasa dura
 
 ## 1.9.2 · Buenos Aires bajo fuego
 
-- [x] Constitución como prueba. Tren tras las rejas, iluminación reactiva, ventanales y faroles rompibles, apagones por sector y daños persistentes entre las tres oleadas.
+- [x] Constitución como prueba. Tren tras las rejas, vidriera central, reloj y faroles de primer plano rompibles, con daños persistentes entre las tres oleadas.
 - [ ] Evaluar el contraste, los sonidos y cuánto se distingue el paso del tren durante una partida antes de extenderlo.
 - [ ] Probar tránsito y semáforos que caen en la 9 de Julio, vidrieras y carteles en Avenida de Mayo, columnas y banderas en el Congreso, arañas y vitrales en el Salón, fuentes en Plaza de Mayo y daños de bombardeos desde el Cabildo.
 

@@ -26,19 +26,6 @@ function crearRoturas(){
   g.beginPath();for(const p of anillos[0])g.lineTo(...p);g.closePath();
   g.fillStyle='#040709';g.fill();g.strokeStyle='#ecffff';g.stroke();
  });
- const carbon=mk(320,294,g=>{
-  g.translate(160,161);
-  for(let i=0;i<220;i++){
-   const a=azar(0,TAU),r=azar(0,102),s=azar(8,77);
-   g.globalAlpha=azar(.2,.81);g.drawImage(GLOW.negro,Math.cos(a)*r-s*.5,Math.sin(a)*r-s*.6,s,s*1.2);
-  }
-  g.globalAlpha=.91;
-  for(let i=0;i<35;i++){
-   const x=azar(-65,65),y=azar(-42,40);
-   g.fillStyle=i%3?'#080b10':'#211b1b';g.fillRect(x,y,azar(7,31),azar(6,24));
-   g.fillStyle=i%4?'#483733':'#c04e23';g.fillRect(x,y,azar(3,19),1.5);
-  }
- });
  const esquirlas=mk(96,32,g=>{
   for(let i=0;i<3;i++){
    g.save();g.translate(i*32,0);g.beginPath();g.moveTo(2,2);g.lineTo(29,8+i*4);g.lineTo(10+i*5,30);g.closePath();
@@ -61,5 +48,5 @@ function crearRoturas(){
     vx:azar(-1,1)*Z*.24,vy:azar(-2,2),vz:azar(-1.5,.4),rot:azar(0,TAU),vr:azar(-17,17),life,max:life});
   }
  }
- return {grieta,carbon,romper};
+ return {grieta,romper};
 }

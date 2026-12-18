@@ -3,8 +3,7 @@
 ## 1.9.2 · Constitución bajo fuego
 
 - El tren cruza detrás de las rejas de la estación en la primera oleada. Se escucha la bocina y el paso de las ruedas. La luz de los coches se refleja en el piso.
-- Se pueden romper los faroles suspendidos, la vidriera, el reloj y las ventanas de los circuitos laterales. Las explosiones cercanas también pueden apagar faroles y dañar las alas.
-- Los cortocircuitos de la segunda y tercera oleada dejan ventanas quemadas, humo y cables sueltos. El daño se conserva entre oleadas y se limpia al reintentar.
+- Se pueden romper los faroles suspendidos de primer plano, la vidriera central y el reloj. Los laterales de la fachada conservan su iluminación original. El daño se conserva entre oleadas y se limpia al reintentar.
 - Prueba limitada a Constitución en 2.5D. La vista clásica sigue disponible con B y los blancos del juego tienen prioridad sobre el decorado.
 
 ## 1.9.1 · Buenos Aires en 2.5D
