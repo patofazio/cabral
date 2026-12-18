@@ -2,8 +2,9 @@
 
 ## Sin publicar · Instrucción
 
-- Antes de la primera oleada de la campaña, el sargento enseña por radio lo básico en el andén de Constitución: tirar, cubrirse, asomarse, recargar con la recarga perfecta, rodar, devolver una granada y cambiar la cámara. Cada paso avanza cuando lo hacés. Se ofrece una sola vez y se saltea con Enter, Back o el botón de pantalla.
-- La furia, el apoyo aéreo, el recalentamiento y los tiradores se explican la primera vez que aparecen en combate.
+- Antes de la primera oleada de la campaña, el sargento enseña por radio en el andén de Constitución: disparar a blancos de cartón marcados con una flecha, cubrirse, disparar desde la cobertura, la recarga perfecta, correr, rodar, devolver una granada, la furia, el apoyo aéreo y el cambio de cámara, que termina de vuelta en tercera persona. Cada paso avanza cuando lo hacés. Se ofrece una sola vez y se saltea con Enter, Back o el botón de pantalla.
+- Durante la instrucción no se rompen coberturas, barriles ni decorado.
+- Si salteaste la instrucción, la furia y el apoyo aéreo se explican la primera vez que están listos. El recalentamiento y los tiradores, la primera vez que aparecen.
 - Todo se nombra con el control que estás usando. La instrucción se puede repetir desde Entrenamiento y no da puntos ni medallas.
 - Los objetos rompibles de los seis niveles toman la luz de cada pintura: semáforo, nomenclador y taxi en la 9 de Julio, cartel del café, hidrantes, jacarandá, arañas y reflectores.
 

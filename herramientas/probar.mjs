@@ -575,14 +575,17 @@ const pruebas={
    keys.add('KeyS');correr(50);keys.delete('KeyS');correr(15);anota();
    tirarA(1.9,9.6,false);const sinCubrir=Instruccion.etapa();tirarA(1.9,9.6,true);correr(30);anota();
    tecla('KeyR');for(let i=0;i<120;i++){tick(1/60);if(enVerde()){tecla('KeyR');break}}correr(5);anota();
+   keys.add('ShiftLeft');keys.add('KeyD');correr(30);keys.delete('ShiftLeft');keys.delete('KeyD');correr(5);anota();
    tecla('Space');correr(110);anota();
    const barriles=drums.length,sacos=covers.map(v=>v.hp).join();
    hp=1;tecla('KeyG');correr(70);anota();
-   if(drums.length!==barriles||covers.map(v=>v.hp).join()!==sacos)throw Error('La granada de práctica rompió el decorado');
-   tecla('KeyV');correr(30);anota();correr(130);
-   return [o,sinCubrir,Instruccion.activa(),foes.length>0,points,hp===maxHp,ganadas.size===medallas];
+   tecla('KeyQ');correr(10);for(const [X,Z] of [[-5.2,14],[-2.6,11],[3.7,10.5],[8,14.5]])tirarA(X,Z);correr(400);anota();
+   const tras=fpv;const p=proj(0,0,15);aim.x=p.x;aim.y=p.y;tecla('KeyE');correr(180);anota();
+   if(drums.length!==barriles||covers.map(v=>v.hp).join()!==sacos)throw Error('La instrucción rompió el decorado');
+   tecla('KeyV');correr(20);const primera=[fpv,Instruccion.etapa()];tecla('KeyV');correr(30);anota();correr(140);
+   return [o,sinCubrir,tras,primera,fpv,Instruccion.activa(),foes.length>0,points,hp===maxHp,ganadas.size===medallas];
   })()`);
-  igual(r,[['tirar','cubrir','asomar','recargar','rodar','granada','camara','fin'],'asomar',false,true,0,true,true]);
+  igual(r,[['tirar','cubrir','asomar','recargar','correr','rodar','granada','furia','apoyo','camara','fin'],'asomar',false,[true,'camara'],false,false,true,0,true,true]);
  },
  'la instrucción se ofrece una vez al empezar la campaña y se saltea con Enter':async b=>{
   igual(await b.ev(`(()=>{

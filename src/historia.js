@@ -19,9 +19,9 @@ const PARTES=[
 const EPILOGO='Amanece sobre el río. La plaza quedó en silencio y la bandera sigue arriba. Cuando le preguntaron el nombre, dio uno solo, que ya estaba en la historia: Cabral.';
 // Cada acción se nombra con el control que tenés en la mano.
 const BOTONES={
- teclado:{cubrir:'S',rodar:'ESPACIO',granada:'G',apoyo:'E',recargar:'R',disparar:'CLIC',apuntar:'MOUSE',mover:'A D',camara:'V',furia:'Q',saltear:'ENTER'},
- mando:{cubrir:'LT',rodar:'A',granada:'RB',apoyo:'LB',recargar:'X',disparar:'RT',apuntar:'STICK DER.',mover:'STICK IZQ.',camara:'B',furia:'Y',saltear:'BACK'},
- tactil:{cubrir:'CUBRIR',rodar:'RODAR',granada:'GRANADA',apoyo:'AVIONES',recargar:'RECARGA',disparar:'TOCÁ',apuntar:'DEDO',mover:'◀ ▶',camara:'VISTA',furia:'FURIA',saltear:'SALTEAR'}
+ teclado:{cubrir:'S',rodar:'ESPACIO',granada:'G',apoyo:'E',recargar:'R',disparar:'CLIC',apuntar:'MOUSE',mover:'A D',correr:'SHIFT',camara:'V',furia:'Q',saltear:'ENTER'},
+ mando:{cubrir:'LT',rodar:'A',granada:'RB',apoyo:'LB',recargar:'X',disparar:'RT',apuntar:'STICK DER.',mover:'STICK IZQ.',correr:'STICK A FONDO',camara:'B',furia:'Y',saltear:'BACK'},
+ tactil:{cubrir:'CUBRIR',rodar:'RODAR',granada:'GRANADA',apoyo:'AVIONES',recargar:'RECARGA',disparar:'TOCÁ',apuntar:'DEDO',mover:'◀ ▶',correr:'◀ ▶',camara:'VISTA',furia:'FURIA',saltear:'SALTEAR'}
 };
 const boton=a=>BOTONES[entrada][a];
 const ROMANOS=['I','II','III','IV','V','VI','VII'];

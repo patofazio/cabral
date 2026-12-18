@@ -425,6 +425,7 @@ function blastPlayer(n){
 }
 function explode(X,Y,Z,size=1){
  const R0=3.1*size;SFX.boom(panOf(X),1);shake=Math.max(shake,clamp(9/Z,.35,.9));boomFx(X,Y,Z,size);decals.push({X,Z,r:1.5*size,t:14});
+ if(Instruccion.activa()){Instruccion.onda(X,Z,R0);return} // en la instrucción no se rompe nada
  Profundidad.onda(X,Y,Z,R0);
  for(const f of foes)if(!f.dead){const d=Math.hypot(f.X-X,(f.Z-Z)*.75);if(d<R0)damage(f,f.k.big?15:14*(1.35-d/R0),false,{X,Z})}
  for(const v of covers)if(v.hp>0){const d=Math.hypot(Math.max(0,Math.abs(v.X-X)-v.d.w/2),(v.Z-Z)*.8);if(d<R0*.8)hurtCover(v,110*size*(1-d/R0))}
@@ -438,7 +439,7 @@ function inCover(v,px,py){ // la máscara de alfa permite tirar a través de las
  const col=u*48|0;return (parseInt(v.e.mask[w*24|0][col>>2],16)>>(3-(col&3))&1)===1;
 }
 function hurtCover(v,n){
- if(v.hp<=0)return;const era=v.hp/v.max;v.hp-=n;v.jolt=Math.min(1,v.jolt+n*.06);const va=v.hp/v.max;
+ if(v.hp<=0||Instruccion.activa())return;const era=v.hp/v.max;v.hp-=n;v.jolt=Math.min(1,v.jolt+n*.06);const va=v.hp/v.max;
  if(va>0)for(const m of[.7,.42,.2])if(era>m&&va<=m){morder(v);break}
  if(v.hp<=0){
   v.hp=0;scar(v.X,v.Z);wreck(v);SFX.boom(panOf(v.X),.4);points+=50;
@@ -492,7 +493,7 @@ function shoot(){
   const b=o.box;if(!b)continue;
   if(o.e&&o.hp!==undefined){ // barril explosivo
    if(px<b.x||px>b.x+b.w||py<b.y||py>b.y+b.h)continue;
-   o.hp-=dm;stat.hits++;hit=.1;marca='impacto';SFX.impact('metal',panOf(X));hitFx('metal',X,Y,o.Z-.3);if(o.hp<=0)o.boom=.05;return;
+   if(!Instruccion.activa())o.hp-=dm;stat.hits++;hit=.1;marca='impacto';SFX.impact('metal',panOf(X));hitFx('metal',X,Y,o.Z-.3);if(o.hp<=0)o.boom=.05;return;
   }
   if(px>b.x-12&&px<b.x+b.w+12&&py>b.y-12&&py<b.y+b.h+12){collect(o);stat.hits++;return}
  }

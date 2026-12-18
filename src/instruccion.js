@@ -7,15 +7,34 @@ const Instruccion=(()=>{
  const CLAVE='cabral-aprendido';
  const aprendido=Object.assign({},store.get(CLAVE));
  const guardar=()=>store.set(CLAVE,aprendido);
+ // Los textos pueden depender del estado: nombran el control en uso y lo que falta.
+ const quedan=()=>{const n=blancos.filter(b=>!b.tumbado).length;return n===1?'Queda uno.':'Quedan '+n+'.'};
  const PASOS=[
-  {id:'tirar',titulo:'APUNTÁ Y TIRÁ',texto:'Hay tres blancos de cartón en el andén. Derribalos.',chips:[['apuntar','Apuntar'],['disparar','Tirar']]},
-  {id:'cubrir',titulo:'CUBRITE',texto:'Mantené apretado y Cabral se agacha detrás de los sacos. Ahí las balas no te alcanzan.',chips:[['cubrir','Cubrirse']]},
-  {id:'asomar',titulo:'ASOMATE Y TIRÁ',texto:'Sin soltar la cobertura, apretá el gatillo: Cabral se asoma, tira y vuelve a bajar.',chips:[['cubrir','Mantener'],['disparar','Tirar']]},
-  {id:'recargar',titulo:'RECARGÁ',texto:'Apretá una vez para recargar. Si volvés a apretar justo cuando la aguja cruza la franja verde, la recarga es inmediata.',chips:[['recargar','Recargar']]},
-  {id:'rodar',titulo:'RODÁ',texto:'Rodando cambiás de posición y esquivás las balas. Tenés tres cargas que se recuperan solas.',chips:[['mover','Moverse'],['rodar','Rodar']]},
-  {id:'granada',titulo:'DEVOLVÉ LA GRANADA',texto:'Te cayó una granada de práctica. Antes de que explote, devolvela con un solo botón.',chips:[['granada','Devolver']]},
-  {id:'camara',titulo:'CAMBIÁ LA CÁMARA',texto:'Podés pelear en tercera o en primera persona. Probá el cambio.',chips:[['camara','Cámara']]},
-  {id:'fin',titulo:'LISTO, SOLDADO',texto:'La Legión viene por las vías. La furia y el apoyo aéreo te los explico cuando estén listos. ¡A la carga!',chips:[]}
+  {id:'tirar',titulo:'DISPARÁ A LOS BLANCOS',chips:[['apuntar','Apuntar'],['disparar','Disparar']],
+   texto:()=>'Poné la mira sobre cada blanco de cartón marcado con la flecha y disparale hasta voltearlo. '+quedan()},
+  {id:'cubrir',titulo:'CUBRITE',chips:[['cubrir','Cubrirse']],
+   texto:()=>'Mantené apretado '+boton('cubrir')+' y Cabral se agacha detrás de los sacos. Ahí las balas no te alcanzan.'},
+  {id:'asomar',titulo:'DISPARÁ DESDE LA COBERTURA',chips:[['cubrir','Mantener'],['disparar','Disparar']],
+   texto:()=>'Mantené '+boton('cubrir')+' apretado y, sin soltarlo, apuntá al blanco marcado y disparale. Cabral se asoma, tira y vuelve a bajar solo.'},
+  {id:'recargar',titulo:'RECARGÁ',chips:[['recargar','Recargar']],
+   texto:()=>'Apretá '+boton('recargar')+' para recargar. Si lo volvés a apretar justo cuando la aguja cruza la franja verde, la recarga es inmediata.'},
+  {id:'correr',titulo:'MOVETE Y CORRÉ',chips:[['mover','Moverse'],['correr','Correr']],
+   texto:()=>entrada==='tactil'?'Con '+boton('mover')+' Cabral corre por detrás de los sacos. Corriendo cambiás de cobertura rápido, pero quedás expuesto.'
+    :'Movete con '+boton('mover')+'. Si además mantenés '+boton('correr')+', corrés de una cobertura a otra más rápido, pero quedás expuesto. Corré un tramo.'},
+  {id:'rodar',titulo:'RODÁ',chips:[['mover','Dirección'],['rodar','Rodar']],
+   texto:()=>'Con '+boton('rodar')+' Cabral rueda hacia donde te movés y esquiva las balas. Tenés tres cargas que se recuperan solas.'},
+  {id:'granada',titulo:'DEVOLVÉ LA GRANADA',chips:[['granada','Devolver']],
+   texto:()=>'¡Te cayó una granada de práctica! Antes de que explote, apretá '+boton('granada')+' y Cabral la devuelve hacia donde apuntes.'},
+  {id:'furia',titulo:()=>furyT>0?'¡FURIA!':'FURIA',chips:[['furia','Furia']],
+   texto:()=>furyT>0?'Balas infinitas y el doble de daño. Volteá los blancos antes de que se apague.'
+    :'La barra de FURIA se llena con cada baja. Cuando está llena, apretá '+boton('furia')+': por unos segundos pasás a primera persona, con balas infinitas, el doble de daño y casi sin recibir golpes. Ya la tenés llena: probala.'},
+  {id:'apoyo',titulo:'APOYO AÉREO',chips:[['apuntar','Marcar'],['apoyo','Pedir apoyo']],
+   texto:()=>strike?'«Recibido, Cabral.» Los F-16 bombardean donde marcaste.'
+    :'La barra de APOYO se llena con tus aciertos. Llena, apuntá a una zona y apretá '+boton('apoyo')+': Cabral pide por radio a los F-16, que bombardean donde marcaste. Adentro del Congreso no hay señal. Marcá los blancos del fondo.'},
+  {id:'camara',titulo:()=>fpv?'VOLVÉ A TERCERA PERSONA':'CAMBIÁ LA CÁMARA',chips:[['camara','Cámara']],
+   texto:()=>fpv?'Así se ve en primera persona. Apretá '+boton('camara')+' otra vez para volver a tercera: es la vista principal, la que mejor muestra las coberturas.'
+    :'Podés pelear en tercera o en primera persona. Apretá '+boton('camara')+' para probar la primera persona.'},
+  {id:'fin',titulo:'LISTO, SOLDADO',chips:[],texto:'La Legión viene por las vías. Cubrite, devolvé sus granadas y guardá la furia para cuando te rodeen. ¡A la carga!'}
  ];
  const LECCIONES={
   furia:{titulo:'FURIA LISTA',texto:'Primera persona, balas infinitas y el doble de daño. Mientras dura, casi no te lastiman.',chips:[['furia','Furia']]},
@@ -24,8 +43,8 @@ const Instruccion=(()=>{
   tirador:{titulo:'TIRADOR',texto:'La línea verde es su puntería. Cuando se pone blanca, dispara: cubrite antes.',chips:[['cubrir','Cubrirse']]}
  };
  // Blancos de cartón: posición en metros sobre el andén.
- const LUGARES={tirar:[[-5.2,14],[3.7,10.5],[8,14.5]],asomar:[[1.9,9.6]]};
- let paso=-1,t=0,espera=0,blancos=[],cubierto=0,perfecta=false,recargas=0,recargaAntes=0,granada=null,vista=null,guardado=null,leccion=null,boton$=null;
+ const LUGARES={tirar:[[-5.2,14],[3.7,10.5],[8,14.5]],asomar:[[1.9,9.6]],furia:[[-5.2,14],[-2.6,11],[3.7,10.5],[8,14.5]],apoyo:[[-1.6,14.5],[1.4,15.5]]};
+ let paso=-1,t=0,espera=0,visto=false,blancos=[],cubierto=0,perfecta=false,recargas=0,recargaAntes=0,granada=null,vista=null,guardado=null,leccion=null,boton$=null;
 
  // ───────── blanco de cartón ─────────
  let carton;
@@ -75,11 +94,12 @@ const Instruccion=(()=>{
  const actual=()=>PASOS[paso];
  function ir(n){
   paso=n;t=0;const id=actual().id;ponerBlancos(id);
-  cubierto=0;espera=0;recargaAntes=0;
+  cubierto=0;espera=0;recargaAntes=0;visto=false;
   if(id==='recargar'){perfecta=false;recargas=0;reload=0;ammo=Math.max(1,Math.floor(capacity()/3))}
   if(id==='rodar')rolls=[0,0,0];
   if(id==='granada')lanzarGranada();
-  if(id==='camara')vista=fpv;
+  if(id==='furia'){fury=100;aprendido.furia=true;guardar()}
+  if(id==='apoyo'){air=100;aprendido.apoyo=true;guardar()}
   SFX.radio();
  }
  function lanzarGranada(){
@@ -101,7 +121,8 @@ const Instruccion=(()=>{
   paso=-1;blancos=[];granada=null;mostrarBoton(false);
   for(const n of nades)if(n.practica)n.dead=true;
   if(guardado){points=guardado.points;stat=guardado.stat;bombs=guardado.bombs;guardado=null}
-  hp=maxHp;ammo=capacity();reload=0;rolls=[0,0,0];
+  hp=maxHp;ammo=capacity();reload=0;rolls=[0,0,0];fury=air=0;strike=null;bombas=[];
+  if(furyT>0){furyT=0;apagarFuria();soltarVista()}
   if(state!=='play')return;
   intro=2.2;spawn=0;for(let i=0;i<3&&queue.length;i++)if(enlist(queue[0],true))queue.shift();
   SFX.wave();
@@ -123,6 +144,8 @@ const Instruccion=(()=>{
   }
   return false;
  }
+ // Las explosiones de la instrucción sólo voltean blancos.
+ function onda(X,Z,r){if(paso<0)return;for(const b of blancos)if(!b.tumbado&&Math.hypot(b.X-X,b.Z-Z)<r){b.tumbado=true;b.cae=stageTime}}
  function evento(nombre){if(paso>=0&&nombre==='perfecta'&&actual().id==='recargar')perfecta=true}
 
  function pasoInstruccion(dt){
@@ -132,7 +155,7 @@ const Instruccion=(()=>{
   if(intro>0)return; // primero se presenta el lugar
   t+=dt;
   const id=actual().id;
-  if(paso<3&&reload<=0)ammo=capacity(); // recargar se enseña en el paso 4
+  if(id!=='recargar'&&reload<=0&&ammo<capacity()/3)ammo=capacity(); // fuera del paso de recarga no se queda sin balas
   if(id==='tirar'||id==='asomar'){if(blancos.every(b=>b.tumbado&&stageTime-b.cae>.6))siguiente();return}
   if(id==='cubrir'){if(protegido())cubierto+=dt;if(cubierto>=1.2)siguiente();return}
   if(id==='recargar'){
@@ -143,7 +166,18 @@ const Instruccion=(()=>{
    if(recargas>=3){say('Ya le vas a agarrar la mano');siguiente()}
    return;
   }
+  if(id==='correr'){if(direction()&&(entrada==='tactil'||keys.has('ShiftLeft')||keys.has('ShiftRight')))cubierto+=dt;if(cubierto>=.8)siguiente();return}
   if(id==='rodar'){if(roll>0)cubierto=1;if(cubierto&&roll<=0)siguiente();return}
+  if(id==='furia'){
+   if(furyT>0)visto=true;
+   if(visto&&furyT<=0){espera+=dt;if(espera>.8)siguiente()}
+   return;
+  }
+  if(id==='apoyo'){
+   if(strike)visto=true;
+   if(visto&&!strike&&!bombas.length){espera+=dt;if(espera>1)siguiente()}
+   return;
+  }
   if(id==='granada'){
    // Devuelta, se espera a verla explotar lejos. Si explota acá, se tira otra.
    if(granada&&!granada.foe){granada=null;espera=1.1}
@@ -152,7 +186,7 @@ const Instruccion=(()=>{
    if(!granada&&espera<0&&(espera+=dt)>=0)lanzarGranada();
    return;
   }
-  if(id==='camara'){if(fpv!==vista&&t>.6)siguiente();return}
+  if(id==='camara'){if(fpv)visto=true;if(visto&&!fpv&&t>.6)siguiente();return}
   if(id==='fin'&&t>3.6)terminar();
  }
 
@@ -177,6 +211,7 @@ const Instruccion=(()=>{
   if(l)lineas.push(l);return lineas;
  }
  function cartel({titulo,texto,chips},cabeza,x,y,ancho,alfa,pie,avance){
+  if(typeof titulo==='function')titulo=titulo();if(typeof texto==='function')texto=texto();
   c.save();c.globalAlpha=alfa;c.translate(x,y);c.rotate(-.012);
   c.font='600 24px system-ui,sans-serif';const lineas=partir(texto,ancho-64);
   const alto=118+lineas.length*31+(chips.length?54:0);
@@ -207,12 +242,27 @@ const Instruccion=(()=>{
   if(state!=='play'||muerte)return;
   if(paso>=0){
    if(intro>0)return;
+   flechas();
    const p=actual(),u=Math.min(1,t/.35),avance=p.id==='cubrir'?Math.min(1,cubierto/1.2):p.id==='tirar'||p.id==='asomar'?blancos.filter(b=>b.tumbado).length/blancos.length:undefined;
    const pie=p.id==='fin'?'':boton('saltear')+' · SALTEAR';
    cartel(p,'RADIO · SARGENTO  '+(paso+1)+'/'+PASOS.length,800,150-(window.reducedMotion?0:14*(1-u)),720,smooth(u),pie,avance);
   }else if(leccion){
    const u=leccion.t,a=smooth(u/.3)*smooth((6-u)/.5);
    cartel(LECCIONES[leccion.id],'NUEVO',800,150,640,a);
+  }
+ }
+ // Flecha de historieta sobre cada blanco pendiente. Va por encima de todo para que nada la tape.
+ function flechas(){
+  const sube=window.reducedMotion?0:Math.abs(Math.sin(stageTime*4.2))*14;
+  for(const b of blancos){
+   if(b.tumbado)continue;
+   const q=proj(b.X,1.68,b.Z),k=clamp(q.s/60,.7,1.25),y=q.y-22*k-sube;
+   c.save();c.translate(q.x,y);c.scale(k,k);
+   const punta=new Path2D('M0 0L-19 -24H-8V-50H8V-24H19Z');
+   c.translate(4,4);c.fillStyle='#070e19';c.fill(punta);c.translate(-4,-4);
+   c.fillStyle='#b62f19';c.translate(2,2);c.fill(punta);c.translate(-2,-2);
+   c.fillStyle='#ffdf9f';c.fill(punta);c.strokeStyle='#121b29';c.lineWidth=2.5;c.stroke(punta);
+   c.restore();
   }
  }
  const objetos=()=>paso>=0?blancos.map(b=>[b.Z,dibujarBlanco,b]):[];
@@ -225,7 +275,7 @@ const Instruccion=(()=>{
   }
   boton$.hidden=!si;
  }
- return {empezar,saltear,cancelar,activa,impacto,evento,objetos,dibujar,
+ return {empezar,saltear,cancelar,activa,impacto,onda,evento,objetos,dibujar,
   paso(dt){if(paso>=0)pasoInstruccion(dt);vigilar(dt)},
   etapa:()=>paso>=0?PASOS[paso].id:null,leccion:()=>leccion?.id||null,
   hecha:()=>!!aprendido.instruccion,aprendido};
