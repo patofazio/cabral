@@ -8,11 +8,11 @@ Cloná o descargá el repositorio y abrí `index.html` con doble clic. No se ins
 
 Para compartirlo como un solo archivo, corré `npm run build` y pasá `dist/CABRAL.html`.
 
-### Prueba visual de Constitución
+### Escenarios en 2.5D
 
-En **Entrenamiento**, elegí **Estación Constitución** y la segunda oleada. Desplazate con A y D, cambiá de cámara con V y mantené **B** para comparar con la vista clásica sin reiniciar la partida. En **Opciones → Constitución en 2.5D** podés apagar el efecto. La preferencia queda guardada y solo afecta a la estación.
+En **Entrenamiento** podés entrar a cualquier escenario y oleada. Desplazate con A y D, cambiá de cámara con V y mantené **B** en el teclado para comparar con la vista clásica sin reiniciar la partida. En **Opciones → Escenarios en 2.5D** podés apagar el efecto en todos los modos. El juego conserva la elección que hiciste en la prueba de Constitución.
 
-Fijate en los faroles al desplazarte, las sombras de los soldados y los reflejos al hacer explotar un barril. La cámara mantiene el encuadre al ganar en todos los escenarios.
+Fijate cómo pasan los faroles de Constitución, el semáforo de la 9 de Julio y el cartel del café en Avenida de Mayo al moverte. En el Congreso caen flores de jacarandá afuera y entra luz por los vitrales del Salón. Desde la Plaza de Mayo se ven las palmeras en primer plano y, desde el Cabildo, los reflectores que recorren la plaza. Al explotar un barril cambian las sombras y los reflejos del piso.
 
 | Acción | Teclado y mouse | Mando | Táctil |
 |---|---|---|---|

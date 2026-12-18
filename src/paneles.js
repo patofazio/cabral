@@ -17,7 +17,7 @@ const htmlNiveles=()=>'<p>Elegí una oleada para practicar con el arma del nivel
  +Array.from({length:roundsPerStage},(_,o)=>'<button type="button" data-n="'+(i+1)+'" data-o="'+(o+1)+'" aria-label="Nivel '+(i+1)+', oleada '+(o+1)+'">OLEADA '+(o+1)+'</button>').join('')+'</div>').join('');
 const DESLIZABLES=[['general','Volumen general'],['efectos','Efectos'],['musica','Música']];
 const LLAVES=[
- ['constitucion25','Constitución en 2.5D','Solo en la estación. Mantené B durante la partida para comparar con la vista clásica.'],
+ ['escenarios25','Escenarios en 2.5D','Sombras, reflejos y profundidad. Mantené B en el teclado para ver la escena clásica.'],
  ['marcha','Marcha de San Lorenzo','Activa la banda sonora de CABRAL, incluidos los temas opcionales.'],
  ['combate','Música durante el combate','La marcha sigue sonando mientras jugás.'],
  ['musicaJefe','Música del comandante','Tema exclusivo durante el combate contra el Comandante.'],

@@ -157,25 +157,26 @@ const pruebas={
    window.reducedMotion=previo;inicio();return o
   })()`),Array(6).fill(true));
  },
- 'Constitución 2.5D se puede comparar, respeta los blancos y se limita a la estación':async b=>{
+ 'los siete escenarios 2.5D respetan blancos y coberturas en ambas cámaras':async b=>{
   const mal=await b.ev(`(()=>{
    const mal=[],previo=window.reducedMotion;
-   jugarNivel(1,2);intro=0;tick(.016);
-   if(!Estacion.activa())mal.push('estación apagada');
-   press('KeyB');if(Estacion.activa())mal.push('comparar');keys.delete('KeyB');
-   const cajas=()=>JSON.stringify(covers.map(v=>v.box));
-   for(const vista of [false,true])for(const pos of [190,800,1410])for(const reducida of [false,true]){
-    fpv=vista;x=pos;window.reducedMotion=reducida;camera(1);for(const f of foes)poseFoe(f);
-    keys.add('KeyB');draw();const original=cajas();keys.delete('KeyB');
-    boomFx(-3,.2,9,1);draw();
-    if(!Estacion.activa()||original!==cajas()||!c.getTransform().isIdentity)mal.push([vista,pos,reducida]);
-    lights=[];fx=[];
+   const blancos=()=>JSON.stringify([covers.map(v=>v.box),drums.map(v=>v.box),foes.map(f=>f.pose)]);
+   for(let n=1;n<=7;n++){
+    jugarNivel(n,2);intro=0;tick(.016);
+    for(const vista of [false,true])for(const pos of [190,800,1410])for(const reducida of [false,true]){
+     fpv=vista;x=pos;window.reducedMotion=reducida;camera(1);for(const f of foes)poseFoe(f);
+     press('KeyB');if(Profundidad.activa())mal.push(['comparar',n]);
+     draw();const original=blancos();keys.delete('KeyB');
+     boomFx(-3,.2,9,1);draw();
+     if(!Profundidad.activa()||original!==blancos()||!c.getTransform().isIdentity)mal.push([n,vista,pos,reducida]);
+     lights=[];fx=[];
+    }
    }
    window.reducedMotion=previo;pause();abrirPanel('opciones');
-   const boton=document.querySelector('[data-k="constitucion25"]');boton.click();
-   if(Estacion.activa()||store.get('cabral-opciones').constitucion25)mal.push('interruptor');
+   const boton=document.querySelector('[data-k="escenarios25"]');boton.click();
+   if(Profundidad.activa()||store.get('cabral-opciones').escenarios25!==false)mal.push('interruptor');
    boton.click();cerrarPanel();
-   for(let n=2;n<=7;n++){jugarNivel(n,1);if(Estacion.activa())mal.push(n)}
+   if(!Profundidad.activa())mal.push('reactivar');
    inicio();return mal
   })()`);
   igual(mal,[]);

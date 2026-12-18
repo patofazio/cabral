@@ -27,9 +27,9 @@ window.Ambiente=(()=>{
    for(let i=0;i<5;i++){
     const u=(t*.21+i*.2)%1;
     spr(PUFF.smoke[i%4],x+shift+u*68,y+viewY-u*163,r*(1+u*2),r*(1+u*2),.45*(1-u),u+i);
-   }spr(GLOW.calor,x+(Estacion.activa()?shift:viewX),y+viewY,r*pulse*2,r*pulse*2,.16);}
+   }spr(GLOW.calor,x+(Profundidad.activa()?shift:viewX),y+viewY,r*pulse*2,r*pulse*2,.16);}
   // humo y ascuas procedurales en espacio de pantalla, discretos y limitados.
-  const desplazamiento=Estacion.activa()?shift:0;
+  const desplazamiento=Profundidad.activa()?shift:0;
   for(const p of ash){c.globalAlpha=clamp(p.life/p.max,0,1)*p.a;c.fillStyle=p.fire?'#ff9b47':'#a7a4a0';c.beginPath();c.arc(p.x+desplazamiento,p.y,p.r,0,Math.PI*2);c.fill();}
   ash=ash.filter(p=>p.life>0);c.globalAlpha=1;
   // anillos de lluvia sobre el suelo, excluidos interiores.

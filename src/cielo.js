@@ -47,7 +47,7 @@ function drawSky(dx){
  }
  g.globalAlpha=1;
  // El recorte sigue al edificio, las nubes están mucho más lejos.
- const fondoX=Estacion.activa()&&!window.reducedMotion?camX*31:0;
+ const fondoX=Profundidad.activa()&&!window.reducedMotion?camX*(sc.base-sc.hor)/sc.camH*.82:0;
  layer(CLOUD.fondo,15,-30,2100,650,.47,fondoX);
  layer(CLOUD.cerca,30,15,1550,590,.32,fondoX*.8);
  if(fl>.02){ // la nube se enciende desde adentro, alrededor del rayo

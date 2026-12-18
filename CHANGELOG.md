@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.9.1 · Buenos Aires en 2.5D
+
+- Los siete escenarios tienen profundidad, sombras proyectadas y una iluminación propia. El Salón conserva el mármol seco y el Cabildo mantiene la perspectiva elevada.
+- La 9 de Julio suma señales suspendidas y faros lejanos. Avenida de Mayo tiene un café y una guirnalda. En el Congreso se mueven el jacarandá y las arañas del Salón. En Plaza de Mayo vuelan papeles entre las palmeras y desde el balcón se ven los reflectores bajo las banderolas.
+- La opción **Escenarios en 2.5D** conserva la preferencia del prototipo. Mantené B en el teclado para comparar en cualquier nivel. Movimiento reducido aquieta las nuevas animaciones ambientales.
+
 ## 1.9.1-constitucion.1 · Prueba visual
 
 - Se retiró el zoom al ganar una oleada en todos los modos. La última baja conserva una cámara lenta breve y el resumen entra suavemente. Ya no hay espera adicional antes de recoger el botín.
