@@ -16,6 +16,16 @@ La prioridad es que cada lugar de Buenos Aires se reconozca por lo que pasa dura
 - [x] Extenderlo a los otros seis niveles con detalles propios, movimiento reducido y comparación con B en ambas cámaras.
 - [ ] Probar partidas completas en teléfonos y PC de distintas prestaciones. Evaluar la lectura de los rivales al rodar y el rendimiento con lluvia, explosiones y jefes.
 
+## 1.9.2 · Buenos Aires bajo fuego
+
+- [x] Constitución como prueba. Tren tras las rejas, iluminación reactiva, ventanales y faroles rompibles, apagones por sector y daños persistentes entre las tres oleadas.
+- [ ] Evaluar el contraste, los sonidos y cuánto se distingue el paso del tren durante una partida antes de extenderlo.
+- [ ] Probar tránsito y semáforos que caen en la 9 de Julio, vidrieras y carteles en Avenida de Mayo, columnas y banderas en el Congreso, arañas y vitrales en el Salón, fuentes en Plaza de Mayo y daños de bombardeos desde el Cabildo.
+
+## 1.9.3 · Animaciones y peso del combate
+
+- [ ] Explorar tropiezos, caídas según el impacto, apoyo de Cabral contra los sacos, recargas en primera persona y casquillos que rebotan. Mantener el aspecto natural de los rivales.
+
 ## 2.0 · La batalla de Buenos Aires
 
 - Ampliar las articulaciones, las caídas según el impacto, el detalle del arsenal y las transiciones entre cámaras. Probar primero en Canvas y evaluar WebGL si hace falta.

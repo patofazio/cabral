@@ -181,6 +181,50 @@ const pruebas={
   })()`);
   igual(mal,[]);
  },
+ 'Constitución conserva daños entre oleadas, respeta la cámara y se restaura al reintentar':async b=>{
+  const errores=await b.ev(`(()=>{
+   const mal=[],prev=window.reducedMotion,entradaPrevia=entrada;
+   const golpear=(px,py)=>!!Profundidad.impacto(px,py);
+   try{
+    window.reducedMotion=false;entrada='teclado';jugarNivel(1);
+    aim.x=800;aim.y=450;camera(1);draw();
+    const p=proj(-4.38,3.75,5.65);
+    press('KeyB');if(golpear(p.x,p.y))mal.push('blanco oculto');keys.delete('KeyB');
+    aim.x=p.x;aim.y=p.y;bloom=0;shoot();draw();
+    if(!fx.some(v=>v.k==='shard')||golpear(p.x,p.y)||stat.hits||points)mal.push('farol');
+    const vidrio=(x,y)=>golpear(x+viewX-camX*(sc.base-sc.hor)/sc.camH,y+viewY);
+    if(!vidrio(807,303)||!vidrio(667,309)||vidrio(600,195))mal.push('reloj o arco');
+    reinforce();fpv=true;x=1300;camera(1);draw();
+    if(vidrio(807,303)||vidrio(667,309)||!vidrio(884,252))mal.push('persistencia FPV');
+    advanceStage(2.5);draw();
+    if(vidrio(307,412))mal.push('ala izquierda');
+    reinforce();advanceStage(2.5);draw();
+    if(vidrio(1305,409)||vidrio(307,412)||vidrio(807,303))mal.push('tercera oleada');
+    jugarNivel(1);window.reducedMotion=true;camera(1);
+    if(!vidrio(667,309)||!vidrio(807,303)||!vidrio(307,412)||fx.length)mal.push('reinicio o movimiento reducido');
+    const f=proj(5.35,4.15,6.6);
+    explode(5.35,3.8,6.6);if(golpear(f.x,f.y))mal.push('onda expansiva');
+    jugarNivel(2);if(golpear(807,303))mal.push('otro escenario');
+   }finally{keys.delete('KeyB');entrada=entradaPrevia;window.reducedMotion=prev;inicio()}
+   return mal
+  })()`);
+  igual(errores,[]);
+ },
+ 'el tren y los cortocircuitos se oyen una vez por evento y se detienen en pausa':async b=>{
+  igual(await b.ev(`(()=>{
+   const tren=SFX.tren,corto=SFX.corto;let bocinas=0,cortes=0;
+   try{
+    SFX.tren=(p,b)=>{if(b)bocinas++};SFX.corto=()=>cortes++;
+    jugarNivel(1);pause();for(let i=0;i<90;i++)tick(1/30);const quieto=stageTime===0&&bocinas===0;pause();
+    for(let n=1;n<=3;n++){
+     if(n>1)reinforce();
+     for(let i=0;i<95;i++){hp=100;tick(1/30)}
+     draw();
+    }
+    return [quieto,bocinas,cortes]
+   }finally{SFX.tren=tren;SFX.corto=corto;inicio()}
+  })()`),[true,1,2]);
+ },
  'el soldado se acerca, tira tres veces y regresa sin retener el turno':async b=>{
   igual(await b.ev(`(()=>{
    reset();show('play');intro=0;const f=foes[0];f.peeks=1;

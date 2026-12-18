@@ -118,6 +118,24 @@ const SFX=(()=>{
   armaLista:on(i=>{banco.reload(2,i,1.45);const o=out(.05,.12);tn(o,{f:880,type:'triangle',v:.1,d:.07,at:.16});tn(o,{f:1320,type:'triangle',v:.1,d:.12,at:.23})}),
   foe:on((pan,dist)=>banco.foe(pan,dist)),
   sniper:on(pan=>banco.foe(pan,2,true)),
+  vidrio:on((pan,fuerza)=>{const o=out(pan,.33);
+   nz(o,{f:6800,f2:2500,type:'bandpass',v:.54*fuerza,d:.21});
+   for(let i=0;i<14;i++)tn(o,{f:R(1750,6700),at:.03+R(0,.36),v:R(.022,.066)*fuerza,d:R(.08,.29)});
+  }),
+  corto:on(pan=>{const o=out(pan,.22);
+   for(const at of [0,.07,.24]){
+    nz(o,{f:6500,f2:900,type:'bandpass',v:.39,d:.14,at});
+    tn(o,{f:104,f2:49,type:'sawtooth',v:.08,d:.13,at});
+   }
+  }),
+  tren:on((pan,bocina)=>{const o=out(pan,.48);
+   if(bocina)for(const f of [196,247,294,392])tn(o,{f,f2:f*.965,type:'triangle',a:.13,d:1.85,v:.078});
+   for(const at of [0,.095]){
+    nz(o,{f:1050,f2:126,type:'bandpass',v:.24,d:.3,at});
+    tn(o,{f:91,f2:50,v:.079,d:.18,at});
+   }
+   nz(o,{f:360,f2:156,v:.22,a:.06,d:.77});
+  }),
   boom:on((pan,size=1)=>{const o=out(pan*.7,.8);nz(o,{f:5000,f2:120,v:.8*size,d:.35});nz(o,{f:620,f2:50,v:1.1*size,d:1.1});tn(o,{f:105,f2:24,v:1.2*size,d:.85});
    for(let i=0;i<6;i++)nz(o,{f:R(1500,4500),type:'bandpass',q:4,v:.06,d:.05,at:.3+Math.random()*.7})}),
   hit:on(()=>{const o=out(0);tn(o,{f:950,f2:620,type:'triangle',v:.17,d:.035});nz(o,{f:900,v:.2,d:.04})}),

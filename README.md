@@ -8,6 +8,12 @@ Cloná o descargá el repositorio y abrí `index.html` con doble clic. No se ins
 
 Para compartirlo como un solo archivo, corré `npm run build` y pasá `dist/CABRAL.html`.
 
+### 1.9.2 · Constitución bajo fuego
+
+Entrá a **Entrenamiento → Estación Constitución → Oleada 1** con **Escenarios en 2.5D** activado. Mirá detrás de las rejas cuando escuches la bocina. Probá dispararles a los dos faroles suspendidos, al reloj y a la vidriera del arco. Un disparo a las ventanas laterales puede adelantar el apagón de ese sector.
+
+En **Campaña** el daño dura las tres oleadas de la misión. En la segunda falla el ala izquierda y en la tercera, la derecha. Reiniciar el nivel restaura el edificio. Entrenamiento termina al completar la oleada elegida. Con movimiento reducido se conservan las roturas y el sonido, se omiten el paso visible del tren, las esquirlas y las chispas.
+
 ### Escenarios en 2.5D
 
 En **Entrenamiento** podés entrar a cualquier escenario y oleada. Desplazate con A y D, cambiá de cámara con V y mantené **B** en el teclado para comparar con la vista clásica sin reiniciar la partida. En **Opciones → Escenarios en 2.5D** podés apagar el efecto en todos los modos. El juego conserva la elección que hiciste en la prueba de Constitución.

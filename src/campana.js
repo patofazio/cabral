@@ -37,6 +37,7 @@ function setupStage(){
 }
 function advanceStage(dt){
  stageTime+=dt;healDelay-=dt;
+ Profundidad.paso(dt);
  if(transition||(!queue.length&&!foes.some(f=>!f.dead))){alarm=null;return}
  pasoAlarma(dt);
 }

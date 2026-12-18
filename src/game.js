@@ -137,6 +137,7 @@ function cambiarVista(v,furia){
 }
 function soltarVista(){if(vistaPrevia===null)return;const v=vistaPrevia;vistaPrevia=null;cambiarVista(v,true)}
 function beginRound(){
+ Profundidad.iniciar();
  iniciarImpacto();
  golpes=0;const n=campaign?[6,8,10,12,14,15,16][wave-1]+(round-1)*(1+Math.ceil(wave/2)):Math.min(10+Math.round(wave*3.1),48);
  queue=[];
@@ -423,6 +424,7 @@ function blastPlayer(n){
 }
 function explode(X,Y,Z,size=1){
  const R0=3.1*size;SFX.boom(panOf(X),1);shake=Math.max(shake,clamp(9/Z,.35,.9));boomFx(X,Y,Z,size);decals.push({X,Z,r:1.5*size,t:14});
+ Profundidad.onda(X,Y,Z,R0);
  for(const f of foes)if(!f.dead){const d=Math.hypot(f.X-X,(f.Z-Z)*.75);if(d<R0)damage(f,f.k.big?15:14*(1.35-d/R0),false,{X,Z})}
  for(const v of covers)if(v.hp>0){const d=Math.hypot(Math.max(0,Math.abs(v.X-X)-v.d.w/2),(v.Z-Z)*.8);if(d<R0*.8)hurtCover(v,110*size*(1-d/R0))}
  for(const b of drums)if(b.hp>0&&Math.hypot(b.X-X,b.Z-Z)<R0*.85){b.hp=0;b.boom=.13}
@@ -492,6 +494,8 @@ function shoot(){
   }
   if(px>b.x-12&&px<b.x+b.w+12&&py>b.y-12&&py<b.y+b.h+12){collect(o);stat.hits++;return}
  }
+ // El decorado sólo recibe tiros que no alcanzaron un blanco de juego.
+ if(Profundidad.impacto(px,py))return;
  if(py>sc.base+viewY+4){const Z=F*sc.camH/(py-viewY-sc.hor),X=worldX(px,Z);splash(X,Z,7);hitFx('piso',X,.02,Z);if(Math.random()<.06)SFX.ricochet(panOf(X))}
  else hitFx('lejos',worldX(px,30),worldY(py,30),30);
 }

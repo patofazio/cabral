@@ -23,6 +23,12 @@ const Profundidad=(()=>{
  const gotas=Array.from({length:96},()=>[azar(-8,8),azar(5,20),azar(0,1),azar(.7,1.5)]);
  const lugares={constitucion:estacion,...crearEscenarios(recursos)};
  const lugar=()=>lugares[sc.img];
+ // Los cambios de oleada no reconstruyen el escenario. La comparación con B
+ // oculta los efectos y desactiva sus blancos, pero no borra el daño acumulado.
+ const iniciar=()=>lugar().iniciar?.(round);
+ const paso=dt=>lugar().paso?.(dt,activa());
+ const impacto=(px,py)=>activa()&&lugar().impacto?.(px,py);
+ const onda=(X,Y,Z,r)=>{if(activa())lugar().onda?.(X,Y,Z,r)};
  const fondo=()=>lugar().fondo(tiempo(),viewX-camX*(sc.base-sc.hor)/sc.camH);
  function frente(ox){if(!cine)lugar().frente(tiempo(),ox)}
  // Cada escenario tiene una fuente principal. Una explosión cercana puede desplazarla.
@@ -115,5 +121,5 @@ const Profundidad=(()=>{
   }
   c.restore();
  }
- return {activa,fondo,piso,frente,iluminarCobertura};
+ return {activa,iniciar,paso,impacto,onda,fondo,piso,frente,iluminarCobertura};
 })();
