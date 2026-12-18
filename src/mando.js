@@ -16,6 +16,7 @@ function leerMando(dt){
  const flancos={};for(let i=0;i<17;i++)flancos[i]=baja(i);
  if(lx||ly||rx||ry||p.buttons.some((_,i)=>bt(i))){entrada='mando';document.body.classList.add('con-mando')}
  if(entrada!=='mando'){for(const k of [...sostiene])sostener(k,false);return}
+ if(flancos[8]&&state==='play'&&Instruccion.saltear())return;
  if(flancos[9]){if(state==='play'||state==='pause')pause();else if(!panelAbierto())start();return}
  if(state!=='play'||panelAbierto()){sostiene.clear();menuConMando(flancos,lx,ly);return}
  sostener('KeyA',lx<-.2||bt(14));sostener('KeyD',lx>.2||bt(15));

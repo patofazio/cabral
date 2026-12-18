@@ -561,7 +561,46 @@ const pruebas={
    igual(mal,[],w+'×'+h);
   }
   await b.send('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
- }
+ },
+ 'la instrucción enseña paso a paso, no rompe el decorado ni regala puntos o medallas':async b=>{
+  const r=await b.ev(`(()=>{
+   SFX.mute(true);const o=[],medallas=ganadas.size,anota=()=>o.push(Instruccion.etapa());
+   const correr=n=>{for(let i=0;i<n;i++)tick(1/30)};
+   const tirarA=(X,Z,agachado)=>{const p=proj(X,1.1,Z);aim.x=p.x;aim.y=p.y;if(agachado)keys.add('KeyS');
+    for(let i=0;i<40;i++){if(i%6<3)keys.add('fire');else keys.delete('fire');tick(1/30)}keys.delete('fire');keys.delete('KeyS')};
+   const tecla=k=>{press(k);keys.delete(k)};
+   jugarNivel(1);Instruccion.empezar();correr(80);anota();
+   if(foes.length)throw Error('Hay enemigos durante la instrucción');
+   for(const [X,Z] of [[-5.2,14],[3.7,10.5],[8,14.5]])tirarA(X,Z);correr(30);anota();
+   keys.add('KeyS');correr(50);keys.delete('KeyS');correr(15);anota();
+   tirarA(1.9,9.6,false);const sinCubrir=Instruccion.etapa();tirarA(1.9,9.6,true);correr(30);anota();
+   tecla('KeyR');for(let i=0;i<120;i++){tick(1/60);if(enVerde()){tecla('KeyR');break}}correr(5);anota();
+   tecla('Space');correr(110);anota();
+   const barriles=drums.length,sacos=covers.map(v=>v.hp).join();
+   hp=1;tecla('KeyG');correr(70);anota();
+   if(drums.length!==barriles||covers.map(v=>v.hp).join()!==sacos)throw Error('La granada de práctica rompió el decorado');
+   tecla('KeyV');correr(30);anota();correr(130);
+   return [o,sinCubrir,Instruccion.activa(),foes.length>0,points,hp===maxHp,ganadas.size===medallas];
+  })()`);
+  igual(r,[['tirar','cubrir','asomar','recargar','rodar','granada','camara','fin'],'asomar',false,true,0,true,true]);
+ },
+ 'la instrucción se ofrece una vez al empezar la campaña y se saltea con Enter':async b=>{
+  igual(await b.ev(`(()=>{
+   const o=[];Instruccion.aprendido.instruccion=false;borrarPartida();campaign=true;challenge=false;inicio();start();
+   press('Enter');keys.delete('Enter');o.push(Instruccion.etapa(),foes.length);
+   press('Enter');keys.delete('Enter');o.push(Instruccion.etapa(),foes.length>0,state);
+   inicio();start();press('Enter');keys.delete('Enter');o.push(Instruccion.etapa());
+   jugarNivel(4);o.push(Instruccion.etapa());borrarPartida();inicio();return o;
+  })()`),['tirar',0,null,true,'play',null,null]);
+ },
+ 'furia, apoyo, recalentamiento y tiradores se explican la primera vez':async b=>{
+  igual(await b.ev(`(()=>{
+   const o=[];for(const k of ['furia','apoyo','calor','tirador'])delete Instruccion.aprendido[k];
+   jugarNivel(3);intro=0;for(let i=0;i<5;i++)tick(1/30);fury=100;tick(1/30);o.push(Instruccion.leccion());
+   for(let i=0;i<200;i++){hp=100;tick(1/30)}o.push(Instruccion.leccion());
+   fury=100;tick(1/30);o.push(Instruccion.leccion(),!!Instruccion.aprendido.furia);inicio();return o;
+  })()`),['furia',null,null,true]);
+ },
 };
 
 let fallas=0;

@@ -100,6 +100,7 @@ function camera(dt){
 
 // ───────── partida ─────────
 function reset(){
+ Instruccion.cancelar();
  reserva=0;fpv=false;vistaPrevia=null;corte=0;walk3=.0008;camX=0;
  vistos.clear();wave=1;points=0;pk=Object.fromEntries(PERKS.map(p=>[p[0],0]));maxHp=hp=100;combo=bestCombo=fury=furyT=air=0;
  if(challenge){
@@ -407,7 +408,7 @@ function updateNade(n,dt){
   n.X=lerp(n.X0,X1,t);n.Z=lerp(n.Z0,Z1,t);n.Y=lerp(n.Y0,Y1,t)+4*(n.foe?(heavy()?1.5:2):1.7)*t*(1-t);
   if((n.trail-=dt)<=0){n.trail=.03;puff('smoke',n.X,n.Y,n.Z,{vy:.15,r:.07,gr:.22,life:.55,a:n.foe?.5:.3})}
   if(n.t>=1){
-   if(!n.foe){explode(n.X,.2,n.Z,1+.15*pk.granadas);n.dead=true}
+   if(!n.foe){if(n.practica){boomFx(n.X,.2,n.Z,.55);SFX.boom(panOf(n.X),.5)}else explode(n.X,.2,n.Z,1+.15*pk.granadas);n.dead=true} // la de práctica no rompe nada
    else{n.st='land';n.t=0;n.spin=9;n.hop=0;SFX.clink(clamp((n.gx-x)/500,-1,1))}
   }
  }else{
@@ -464,6 +465,7 @@ function shoot(){
   explode(n.X,n.Y,n.Z,n.Z>6?.95:.6);confirmarGranada();return;
  }
  if(cohetes.length&&derribarCohete(px,py))return;
+ if(Instruccion.impacto(px,py))return; // blancos de cartón de la instrucción
  if(botin>0){ // sin enemigos nada tapa los premios, y alcanza con tirar cerca
   const d=drops.find(d=>d.box&&px>d.box.x-26&&px<d.box.x+d.box.w+26&&py>d.box.y-26&&py<d.box.y+d.box.h+26);if(d){collect(d);stat.hits++;return}
  }
@@ -507,7 +509,7 @@ function collect(o){
 }
 function wound(n,from){
  if(muerte>0)return;
- const furioso=furyT>0;if(cine)return;
+ const furioso=furyT>0;if(cine||Instruccion.activa())return;
  golpes++;n=Math.max(1,Math.round(n*(furioso?FURIA_DANO:1)*dif().dano*Math.pow(.8,pk.chaleco)));hp=Math.max(0,hp-n);hurt=furioso?.16:Math.min(.75,.28+n*.02);hurtDir=from||0;calm=0;shake=Math.max(shake,.35+n*.012);
  if(furioso){latido=1;SFX.armor();return} // el golpe rebota en el fuego
  SFX.hurt();
@@ -571,7 +573,7 @@ function start(){
  SFX.resume();
  if(state==='prize')return offer();
  if(state==='pause'){ayudaT=4;return show('play')}
- if(state==='parte'){SFX.wave();return show('play')}
+ if(state==='parte'){SFX.wave();show('play');if(wave===1&&round===1&&!Instruccion.hecha())Instruccion.empezar();return}
  if(practica)return jugarNivel(wave,round);
  if(!(campaign&&state!=='win'&&cargarPartida(state==='lost')))reset();
  entrar();
@@ -610,7 +612,7 @@ function press(k){
  if(cine&&state==='play'&&!['Escape','KeyP','KeyM','KeyN'].includes(k)){keys.add(k);if(cine.t>(k==='fire'?1.2:.3)&&['Enter','Space','fire'].includes(k))terminarCine();return}
  if(k==='KeyN')$('#music').click();
  if(k==='KeyM')$('#sound').click();
- if(k==='Escape'||k==='KeyP')return pause();if(k==='Enter')return start();
+ if(k==='Escape'||k==='KeyP')return pause();if(k==='Enter'){if(state==='play'&&Instruccion.saltear())return;return start()}
  if(state==='ready'&&['ArrowLeft','ArrowRight'].includes(k)){
   $('#mode').click();if(k==='ArrowLeft')$('#mode').click();return;
  }
@@ -669,7 +671,7 @@ function tick(rdt){
  if(cine){pasoCine(rdt);return}
  pasoImpacto(rdt);
  freeze-=rdt;slow-=rdt;const dt=rdt*(freeze>0?.04:slow>0||muerte>0?.32:1);time+=dt;
- advanceStage(dt);camera(rdt);pasoFuria(rdt);pasoRadio(rdt);pasoFichas(rdt);intro=Math.max(0,intro-dt);if(announce&&(announce.life-=rdt)<=0)announce=null;
+ Instruccion.paso(dt);advanceStage(dt);camera(rdt);pasoFuria(rdt);pasoRadio(rdt);pasoFichas(rdt);intro=Math.max(0,intro-dt);if(announce&&(announce.life-=rdt)<=0)announce=null;
  // jugador
  if(roll>0&&roll<=dt&&fpv){shake=Math.max(shake,.3);kickV+=260}roll-=dt;rest-=dt;rollNo-=rdt;rolls=rolls.map(t=>{const n=Math.max(0,t-dt);if(t>0&&!n)SFX.ready();return n});fire-=dt;gatillo-=rdt;if(!keys.has('fire'))gatillado=false;hit-=rdt;hurt-=rdt;flashT-=rdt;calm+=dt;
  shake=damp(shake,0,7,rdt);bloom=damp(bloom,0,keys.has('fire')?1.2:7,dt);pasoCalor(dt);
@@ -707,7 +709,7 @@ function tick(rdt){
  drums=drums.filter(b=>!b.gone);
  for(const l of late)if((l.t-=dt)<=0&&!l.done){l.done=true;l.fn()}late=late.filter(l=>!l.done);
  const alive=foes.filter(f=>!f.dead).length;
- if(queue.length&&alive<maxAlive()&&intro<=1.2&&(spawn-=dt)<=0){
+ if(queue.length&&!Instruccion.activa()&&alive<maxAlive()&&intro<=1.2&&(spawn-=dt)<=0){
   const group=Math.min(queue.length,maxAlive()-alive,1+Math.floor(pressure()));
   for(let i=0;i<group;i++){
    if(enlist(queue[0]))queue.shift();

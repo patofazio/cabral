@@ -85,7 +85,7 @@ const MEDALLAS=[
 const ganadas=new Set(store.get('cabral-medallas')||[]);
 const avisos=[];
 function medalla(id){
- if(practica||ganadas.has(id))return;
+ if(practica||ganadas.has(id)||Instruccion.activa())return;
  ganadas.add(id);store.set('cabral-medallas',[...ganadas]);
  avisos.push(MEDALLAS.find(m=>m[0]===id));if(avisos.length===1)mostrarAviso();
 }

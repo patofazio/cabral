@@ -282,3 +282,4 @@ aside.urgente{top:62%;font:italic 2.5cqw Impact,'Arial Narrow',sans-serif;color:
 aside.urgente:before{display:none!important}
 @keyframes urge{to{background:#fff3b0}}
 .reduced-motion aside.urgente{animation:none}
+#saltear{position:absolute;z-index:5;top:15.5%;right:2.2%;height:2.4cqw;font-size:.95cqw;letter-spacing:.06em;color:#ffdf9f;border-color:#ffdf9f80}#saltear[hidden]{display:none}body:not([data-state=play]) #saltear{display:none}

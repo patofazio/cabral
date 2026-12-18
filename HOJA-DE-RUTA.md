@@ -37,6 +37,12 @@ Cada lugar tiene un objeto que el jugador puede descubrir con la mira y una reac
 
 - [ ] Validar en teléfono y con mando si resulta fácil acertarles a las bombitas y a las válvulas. Revisar el volumen de los impactos durante el combate antes de agregar más efectos.
 
+## Instrucción
+
+- [x] Instrucción guiada en Constitución antes de la primera oleada, salteable y repetible desde Entrenamiento.
+- [x] Lecciones breves la primera vez que aparecen la furia, el apoyo aéreo, el recalentamiento y los tiradores.
+- [ ] Probar con jugadores nuevos si los blancos lejanos se encuentran rápido y si la recarga perfecta se entiende sin ayuda. Revisar la lectura de los carteles en teléfono.
+
 ## 1.9.3 · Animaciones y peso del combate
 
 - [ ] Explorar tropiezos, caídas según el impacto, apoyo de Cabral contra los sacos, recargas en primera persona y casquillos que rebotan. Mantener el aspecto natural de los rivales.

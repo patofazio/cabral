@@ -21,7 +21,7 @@ function startReload(){
   intento=true;
   if(!enVerde())return;
   reload=0;ammo=capacity();enfriarDeGolpe();
-  SFX.reload(2,timbre(),reload0);SFX.ready();vibrar(.35,65);say('¡Recarga perfecta!');
+  SFX.reload(2,timbre(),reload0);SFX.ready();vibrar(.35,65);say('¡Recarga perfecta!');Instruccion.evento('perfecta');
  }
 }
 function arcoRecarga(){

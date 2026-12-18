@@ -365,7 +365,7 @@ function draw(){
  if(tumba){const a=1.2*caida+.07*Math.sin(clamp((muerte-1)/.35,0,1)*Math.PI),z=Math.cos(a)+Math.sin(a)*1.82;c.translate(800,450);c.rotate(ladoMuerte*a);c.scale(z,z);c.translate(-800,-450-caida*40)}
  const spin=tumble();backdrop();Ambiente.fondo();Ambiente.piso();drawDamage();if(!inside())drawJets();mundoFurioso();drawOndas();
  if(Profundidad.activa())Profundidad.piso();
- const alFrente=botin>0;const objs=[...(Profundidad.activa()&&Profundidad.objetos()||[]),...(sc.objs?ART[sc.objs]:[]).map(v=>[F/((BY+v[5]*BW/1672-sc.hor)/sc.camH),drawFixture,v]),...covers.map(v=>[v.Z,drawCover,v]),...drums.map(v=>[v.Z,drawDrum,v]),...foes.map(v=>[v.Z,drawFoe,v]),...derrumbesEnEscena(),...drops.map(v=>[alFrente?4:v.Z,drawDrop,v]),...(camion?[[CALLE,drawCamion,camion]]:[]),...(camion?.fase==='riega'?[[camion.az-.5,drawChorro,camion]]:[]),...nades.filter(n=>n.Z>4&&n.st==='fly').map(v=>[v.Z,drawNade,v])].sort((a,b)=>b[0]-a[0]);
+ const alFrente=botin>0;const objs=[...(Profundidad.activa()&&Profundidad.objetos()||[]),...(sc.objs?ART[sc.objs]:[]).map(v=>[F/((BY+v[5]*BW/1672-sc.hor)/sc.camH),drawFixture,v]),...covers.map(v=>[v.Z,drawCover,v]),...drums.map(v=>[v.Z,drawDrum,v]),...foes.map(v=>[v.Z,drawFoe,v]),...derrumbesEnEscena(),...drops.map(v=>[alFrente?4:v.Z,drawDrop,v]),...(camion?[[CALLE,drawCamion,camion]]:[]),...(camion?.fase==='riega'?[[camion.az-.5,drawChorro,camion]]:[]),...nades.filter(n=>n.Z>4&&n.st==='fly').map(v=>[v.Z,drawNade,v]),...Instruccion.objetos()].sort((a,b)=>b[0]-a[0]);
  for(const o of objs)o[1](o[2]);
  siluetasFuria();drawBombs();
  drawFx(false);
@@ -397,7 +397,7 @@ function draw(){
   tint(260,'255,20,0',hurt*1.25);const s=clamp(hurtDir/200,-1,1);
   if(Math.abs(s)>.15&&live){c.save();c.translate(800,450);c.globalAlpha=clamp(hurt*2,0,.9);c.strokeStyle='#ff3a22';c.lineWidth=16;c.beginPath();c.arc(0,0,240,-Math.PI/2+s*1.25-.3,-Math.PI/2+s*1.25+.3);c.stroke();c.restore()}
  }
- if(live){drawFicha();drawCine()}
+ if(live){drawFicha();drawCine();Instruccion.dibujar()}
  if(live&&intro>.3&&!cine)chapter();
  if(!live&&state!=='ready'){if(state==='lost'&&muerte>0){c.fillStyle='#030002';c.fillRect(0,0,1600,900);c.save();c.globalAlpha=.34;c.drawImage(IMG[sc.img],BX,BY,BW,BH);c.restore();c.fillStyle='rgba(3,0,2,'+(1-smooth((performance.now()-finEn)/900))+')';c.fillRect(0,0,1600,900)}c.fillStyle=state==='perk'?'#030912b8':state==='win'?'#03091288':state==='parte'?'#0309125c':'#030912a8';c.fillRect(0,0,1600,900)}
  if(live&&transition>0)cartelCierre();

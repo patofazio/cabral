@@ -1,5 +1,12 @@
 # Cambios
 
+## Sin publicar · Instrucción
+
+- Antes de la primera oleada de la campaña, el sargento enseña por radio lo básico en el andén de Constitución: tirar, cubrirse, asomarse, recargar con la recarga perfecta, rodar, devolver una granada y cambiar la cámara. Cada paso avanza cuando lo hacés. Se ofrece una sola vez y se saltea con Enter, Back o el botón de pantalla.
+- La furia, el apoyo aéreo, el recalentamiento y los tiradores se explican la primera vez que aparecen en combate.
+- Todo se nombra con el control que estás usando. La instrucción se puede repetir desde Entrenamiento y no da puntos ni medallas.
+- Los objetos rompibles de los seis niveles toman la luz de cada pintura: semáforo, nomenclador y taxi en la 9 de Julio, cartel del café, hidrantes, jacarandá, arañas y reflectores.
+
 ## 1.9.2 · Buenos Aires bajo fuego
 
 - El tren cruza detrás de las rejas de la estación en la primera oleada. Se escucha la bocina y el paso de las ruedas. La luz de los coches se refleja en el piso.
