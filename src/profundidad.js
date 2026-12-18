@@ -4,7 +4,7 @@ const Profundidad=(()=>{
  const activa=()=>opciones.escenarios25&&!keys.has('KeyB');
  const azar=azarSimple(1931),ambar=soft('255,153,60'),azul=soft('80,147,211');
  const tiempo=()=>window.reducedMotion?0:stageTime;
- const recursos={azar,ambar,azul,tiempo};
+ const recursos={azar,ambar,azul,tiempo,roturas:crearRoturas()};
  const estacion=crearEstacion(recursos);
  const reflejo=mk(240,256,g=>{
   for(let i=0;i<560;i++){
@@ -23,6 +23,7 @@ const Profundidad=(()=>{
  const gotas=Array.from({length:96},()=>[azar(-8,8),azar(5,20),azar(0,1),azar(.7,1.5)]);
  const lugares={constitucion:estacion,...crearEscenarios(recursos)};
  const lugar=()=>lugares[sc.img];
+ const objetos=()=>lugar().objetos;
  // Los cambios de oleada no reconstruyen el escenario. La comparación con B
  // oculta los efectos y desactiva sus blancos, pero no borra el daño acumulado.
  const iniciar=()=>lugar().iniciar?.(round);
@@ -121,5 +122,5 @@ const Profundidad=(()=>{
   }
   c.restore();
  }
- return {activa,iniciar,paso,impacto,onda,fondo,piso,frente,iluminarCobertura};
+ return {activa,iniciar,paso,impacto,onda,fondo,piso,frente,objetos,iluminarCobertura};
 })();

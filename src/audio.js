@@ -122,6 +122,12 @@ const SFX=(()=>{
    nz(o,{f:6800,f2:2500,type:'bandpass',v:.54*fuerza,d:.21});
    for(let i=0;i<14;i++)tn(o,{f:R(1750,6700),at:.03+R(0,.36),v:R(.022,.066)*fuerza,d:R(.08,.29)});
   }),
+  fuga:on(pan=>{
+   const o=out(pan,.14);
+   nz(o,{f:5700,f2:1950,type:'bandpass',v:.48,a:.025,d:1.7});
+   nz(o,{f:960,f2:430,v:.37,a:.16,d:1.85});
+   for(let i=0;i<9;i++)nz(o,{f:2600,type:'bandpass',v:.09,d:.19,at:.31+.12*i});
+  }),
   corto:on(pan=>{const o=out(pan,.22);
    for(const at of [0,.07,.24]){
     nz(o,{f:6500,f2:900,type:'bandpass',v:.39,d:.14,at});

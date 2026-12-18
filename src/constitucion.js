@@ -1,7 +1,7 @@
 'use strict';
-function crearEstacion({azar,ambar,azul,tiempo}){
+function crearEstacion({azar,ambar,azul,tiempo,roturas}){
  const faroles=[{X:-4.38,Y:3.75,Z:5.65},{X:5.35,Y:4.15,Z:6.6}];
- const anden=crearAnden(ambar,azul),{grieta,romper}=crearRoturas();
+ const anden=crearAnden(ambar,azul),{grieta,romper}=roturas;
  const brillos=[350,452,711,903,1160,1271,1436];
  const reloj={x:807,y:303};
  // Coordenadas locales del ventanal, medidas sobre la imagen de la estación.

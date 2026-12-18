@@ -19,8 +19,23 @@ La prioridad es que cada lugar de Buenos Aires se reconozca por lo que pasa dura
 ## 1.9.2 · Buenos Aires bajo fuego
 
 - [x] Constitución como prueba. Tren tras las rejas, vidriera central, reloj y faroles de primer plano rompibles, con daños persistentes entre las tres oleadas.
-- [ ] Evaluar el contraste, los sonidos y cuánto se distingue el paso del tren durante una partida antes de extenderlo.
-- [ ] Probar tránsito y semáforos que caen en la 9 de Julio, vidrieras y carteles en Avenida de Mayo, columnas y banderas en el Congreso, arañas y vitrales en el Salón, fuentes en Plaza de Mayo y daños de bombardeos desde el Cabildo.
+
+### Plan para los seis niveles restantes
+
+Cada lugar tiene un objeto que el jugador puede descubrir con la mira y una reacción propia. Los objetos tienen posición y profundidad independientes. Los edificios pintados conservan su iluminación. Se descartan los cables colgantes y las roturas superpuestas a la fachada.
+
+| Nivel | Interacción | Cómo cambia la escena | Qué comprobar al jugar |
+|---|---|---|---|
+| 2 · 9 de Julio | Disparar al semáforo y a la señal de calle. | El ámbar se apaga y el cartel oscila con una abolladura en el punto de impacto. Cruzan taxis con luces y reflejos. | El taxi pasa detrás de los combatientes y la señal sigue legible. |
+| 3 · Avenida de Mayo | Soltar los dos anclajes del café y romper bombitas por separado. | El primer impacto inclina el cartel, el segundo lo desprende. Una ráfaga levanta hojas. | El segundo disparo se puede apuntar al cartel inclinado. Las luces vecinas siguen encendidas. |
+| 4 · Plaza del Congreso | Desprender gajos del jacarandá. | Se abre la copa, caen flores y cada oleada deja más pétalos en el piso. | Un disparo por un hueco de la rama pasa de largo. |
+| 5 · Salón del Congreso | Disparar dos veces a una araña. | Primero se apaga y oscila, después cae y levanta polvo. La luz de los vitrales cambia entre oleadas. | La otra araña sigue encendida y el centro de la escalera queda despejado. |
+| 6 · Plaza de Mayo | Abrir un hidrante con un disparo a la válvula o una explosión cercana. | Salta la tapa, el chorro pierde presión y queda un charco. Las explosiones agitan las palmeras y los volantes. | El agua nace en la boca del hidrante y cae delante de las cajas también en primera persona. |
+| 7 · Balcón del Cabildo | Romper la lente de un reflector y luego vencer el soporte. | Se corta el haz correspondiente y el cabezal queda inclinado. Los haces intactos amplían el barrido en la última oleada. | Cada trípode apoya en la plaza y la luz pasa por debajo de los enemigos. |
+
+**Criterios comunes.** Probar ambas cámaras con V y comparar con B. En campaña, el daño dura hasta reiniciar el nivel. La vista clásica desactiva los blancos del decorado. Las roturas no suman puntos ni dañan a los rivales. El modo de movimiento reducido mantiene las señales visuales de daño sin exigir que se sigan las caídas.
+
+- [ ] Validar en teléfono y con mando si resulta fácil acertarles a las bombitas y a las válvulas. Revisar el volumen de los impactos durante el combate antes de agregar más efectos.
 
 ## 1.9.3 · Animaciones y peso del combate
 

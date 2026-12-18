@@ -225,6 +225,55 @@ const pruebas={
    }finally{SFX.tren=tren;SFX.corto=corto;inicio()}
   })()`),[true,1,0]);
  },
+ 'los seis decorados reaccionan al tiro real y conservan el daño al cambiar de cámara':async b=>{
+  const fallas=await b.ev(`(()=>{
+   const fallas=[],prev=window.reducedMotion,control=entrada;
+   const casos=[
+    // nivel, centro del blanco en la vista inicial, distancia, impactos necesarios
+    [2,134,201,6.1,1],[2,1446,179,7.2,1],[3,126,250,6.3,2],[3,1254,154,7.5,1],
+    [5,150,213,7,2],[5,1450,213,7,2],[6,74,618,6.25,1],[6,1526,618,6.25,1],
+    [7,217,379,12.7,2],[7,1383,379,12.7,2]
+   ];
+   const camara=(v,px)=>{fpv=v;x=px;aim.x=800;aim.y=450;camera(1);draw()};
+   try{
+    entrada='teclado';
+    for(const reducida of [false,true])for(const [n,sx,sy,z,veces] of casos){
+     window.reducedMotion=reducida;jugarNivel(n);
+     // Aislar el decorado. El disparo sigue el mismo recorrido que con el mouse.
+     foes=[];covers=[];drums=[];intro=0;camara(reducida,800);
+     const pantalla=()=>[sx+viewX-camX*F/z,sy+viewY];
+     const golpear=()=>!!Profundidad.impacto(...pantalla());
+     keys.add('KeyB');if(golpear())fallas.push(['clásico',n,sx]);keys.delete('KeyB');
+     [aim.x,aim.y]=pantalla();bloom=0;shoot();draw();
+     if(veces===2&&!golpear())fallas.push(['segundo',n,sx]);
+     if(golpear()||stat.hits||points)fallas.push(['agotado',n,sx]);
+     if(reducida&&fx.length)fallas.push(['movimiento',n,sx]);
+     advanceStage(.45);draw();reinforce();camara(!reducida,sx<800?390:1210);
+     if(golpear())fallas.push(['persistencia',n,sx]);
+     jugarNivel(n);camara(true,sx<800?390:1210);if(!golpear())fallas.push(['reinicio',n,sx]);
+    }
+    // La copa tiene huecos y gajos superpuestos. Barrer sólo píxeles de la rama real.
+    window.reducedMotion=true;jugarNivel(4);camara(false,800);
+    const recorrer=()=>{let k=0;for(let i=1200;i<1600;i+=8)for(let j=90;j<270;j+=8)if(Profundidad.impacto(i,j))k++;return k};
+    const gajos=recorrer();reinforce();draw();
+    if(!gajos||gajos>6||recorrer())fallas.push(['jacarandá',gajos]);
+    jugarNivel(4);camara(false,800);if(recorrer()!==gajos)fallas.push(['rama al reiniciar']);
+   }finally{keys.delete('KeyB');entrada=control;window.reducedMotion=prev;inicio()}
+   return fallas
+  })()`);
+  igual(fallas,[]);
+ },
+ 'las explosiones afectan sólo objetos cercanos y la vista clásica desactiva las roturas':async b=>{
+  igual(await b.ev(`(()=>{
+   const previo=window.reducedMotion;window.reducedMotion=true;
+   try{
+    jugarNivel(6);camera(1);const a=proj(-5.04,.45,6.25),d=proj(5.04,.45,6.25);
+    keys.add('KeyB');Profundidad.onda(5.04,.45,6.25,2);keys.delete('KeyB');
+    explode(-5.04,.45,6.25,.6);draw();
+    return [Profundidad.impacto(a.x,a.y),Profundidad.impacto(d.x,d.y)];
+   }finally{window.reducedMotion=previo;keys.delete('KeyB');inicio()}
+  })()`),[false,true]);
+ },
  'el soldado se acerca, tira tres veces y regresa sin retener el turno':async b=>{
   igual(await b.ev(`(()=>{
    reset();show('play');intro=0;const f=foes[0];f.peeks=1;

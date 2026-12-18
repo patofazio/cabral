@@ -8,11 +8,13 @@ Cloná o descargá el repositorio y abrí `index.html` con doble clic. No se ins
 
 Para compartirlo como un solo archivo, corré `npm run build` y pasá `dist/CABRAL.html`.
 
-### 1.9.2 · Constitución bajo fuego
+### 1.9.2 · Buenos Aires bajo fuego
 
 Entrá a **Entrenamiento → Estación Constitución → Oleada 1** con **Escenarios en 2.5D** activado. Mirá detrás de las rejas cuando escuches la bocina. Probá dispararles a los dos faroles suspendidos, al reloj y a la vidriera del arco.
 
-En **Campaña** el daño dura las tres oleadas de la misión. Reiniciar el nivel restaura el edificio. Entrenamiento termina al completar la oleada elegida. Con movimiento reducido se conservan las roturas y el sonido, se omiten el paso visible del tren, las esquirlas y las chispas.
+En los otros niveles, probá el semáforo de la 9 de Julio, las bombitas y el cartel del café, el jacarandá de la plaza, las arañas del Salón, los hidrantes de Plaza de Mayo y los reflectores del Cabildo. El cartel del café, las arañas y los reflectores tienen dos etapas de daño. [Guía por nivel](HOJA-DE-RUTA.md#plan-para-los-seis-niveles-restantes).
+
+En **Campaña** el daño dura las tres oleadas de la misión. Reiniciar el nivel restaura el escenario. Entrenamiento termina al completar la oleada elegida. Con movimiento reducido se conservan las roturas y el sonido, y se reducen las animaciones ambientales.
 
 ### Escenarios en 2.5D
 

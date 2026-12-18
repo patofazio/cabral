@@ -1,10 +1,13 @@
 # Cambios
 
-## 1.9.2 · Constitución bajo fuego
+## 1.9.2 · Buenos Aires bajo fuego
 
 - El tren cruza detrás de las rejas de la estación en la primera oleada. Se escucha la bocina y el paso de las ruedas. La luz de los coches se refleja en el piso.
 - Se pueden romper los faroles suspendidos de primer plano, la vidriera central y el reloj. Los laterales de la fachada conservan su iluminación original. El daño se conserva entre oleadas y se limpia al reintentar.
-- Prueba limitada a Constitución en 2.5D. La vista clásica sigue disponible con B y los blancos del juego tienen prioridad sobre el decorado.
+- En la 9 de Julio pasan taxis y se pueden dañar el semáforo y el cartel. En Avenida de Mayo se desprende el cartel del café y se apagan las bombitas de a una.
+- En el Congreso, los disparos desprenden gajos del jacarandá en la plaza y derriban las arañas del Salón en dos tiempos.
+- En Plaza de Mayo se abren los hidrantes. En el Cabildo, cada reflector tiene su propio haz, lente y soporte.
+- La vista clásica sigue disponible con B y los blancos del juego tienen prioridad sobre el decorado. El ensayo inicial espera a que se carguen los scripts de los niveles y la interfaz.
 
 ## 1.9.1 · Buenos Aires en 2.5D
 

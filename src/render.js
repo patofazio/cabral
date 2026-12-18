@@ -365,7 +365,7 @@ function draw(){
  if(tumba){const a=1.2*caida+.07*Math.sin(clamp((muerte-1)/.35,0,1)*Math.PI),z=Math.cos(a)+Math.sin(a)*1.82;c.translate(800,450);c.rotate(ladoMuerte*a);c.scale(z,z);c.translate(-800,-450-caida*40)}
  const spin=tumble();backdrop();Ambiente.fondo();Ambiente.piso();drawDamage();if(!inside())drawJets();mundoFurioso();drawOndas();
  if(Profundidad.activa())Profundidad.piso();
- const alFrente=botin>0;const objs=[...(sc.objs?ART[sc.objs]:[]).map(v=>[F/((BY+v[5]*BW/1672-sc.hor)/sc.camH),drawFixture,v]),...covers.map(v=>[v.Z,drawCover,v]),...drums.map(v=>[v.Z,drawDrum,v]),...foes.map(v=>[v.Z,drawFoe,v]),...derrumbesEnEscena(),...drops.map(v=>[alFrente?4:v.Z,drawDrop,v]),...(camion?[[CALLE,drawCamion,camion]]:[]),...(camion?.fase==='riega'?[[camion.az-.5,drawChorro,camion]]:[]),...nades.filter(n=>n.Z>4&&n.st==='fly').map(v=>[v.Z,drawNade,v])].sort((a,b)=>b[0]-a[0]);
+ const alFrente=botin>0;const objs=[...(Profundidad.activa()&&Profundidad.objetos()||[]),...(sc.objs?ART[sc.objs]:[]).map(v=>[F/((BY+v[5]*BW/1672-sc.hor)/sc.camH),drawFixture,v]),...covers.map(v=>[v.Z,drawCover,v]),...drums.map(v=>[v.Z,drawDrum,v]),...foes.map(v=>[v.Z,drawFoe,v]),...derrumbesEnEscena(),...drops.map(v=>[alFrente?4:v.Z,drawDrop,v]),...(camion?[[CALLE,drawCamion,camion]]:[]),...(camion?.fase==='riega'?[[camion.az-.5,drawChorro,camion]]:[]),...nades.filter(n=>n.Z>4&&n.st==='fly').map(v=>[v.Z,drawNade,v])].sort((a,b)=>b[0]-a[0]);
  for(const o of objs)o[1](o[2]);
  siluetasFuria();drawBombs();
  drawFx(false);
@@ -435,7 +435,11 @@ async function ensayarBarra(){
  b.className=b.style.opacity='';b.hidden=true;
 }
 let listas=0;
+// Las imágenes pueden decodificarse antes de que el navegador termine de
+// cargar los scripts de los escenarios y de la interfaz. El ensayo usa ambos.
+const scriptsListos=document.readyState==='loading'?new Promise(res=>document.addEventListener('DOMContentLoaded',res,{once:true})):Promise.resolve();
 Promise.all(Object.values(IMG).map(i=>i.decode().then(()=>{$('#action').textContent='CARGANDO  '+Math.round(++listas/Object.keys(IMG).length*100)+'%'}))).then(async()=>{
+ await scriptsListos;
  // Copias en lienzo: una <img> grande se vuelve a decodificar la primera vez que la cámara se sacude o gira, y eso traba.
  for(const k in IMG){const i=IMG[k],w=i.naturalWidth,h=i.naturalHeight;IMG[k]=Object.assign(mk(w,h,g=>g.drawImage(i,0,0)),{naturalWidth:w,naturalHeight:h})}
  for(const i of[...Object.values(IMG),grafito(),...Object.values(GLOW),...Object.values(PUFF).flat(),...FLASH,...Array.from({length:12},(_,j)=>IMGslice(ART.props['g'+j]))])c.drawImage(i,0,0); // sube las texturas a la GPU antes de jugar
