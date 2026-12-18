@@ -29,6 +29,30 @@ function crearEscenarios({azar,ambar,azul,tiempo,roturas}){
  function curva(x,y,u,v,a,b,color,w){
   c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(u,v,a,b);c.strokeStyle=color;c.lineWidth=w;c.stroke();
  }
+ // Integra un objeto dibujado a la pintura del nivel. Apaga los colores planos,
+ // suma el borde frío del cielo y el rebote del fuego, y suaviza el recorte.
+ // Las partes que emiten luz se dibujan aparte, sin entonar.
+ function entonar(cv,{luz=.8,color=.62,frio=.5,calido=.45,suave=1,grano=0}={}){
+  const w=cv.width,h=cv.height,copia=mk(w,h,g=>g.drawImage(cv,0,0)),g=cv.getContext('2d');
+  g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);
+  g.filter='blur('+suave+'px) saturate('+color+') brightness('+luz+')';g.drawImage(copia,0,0);g.filter='none';
+  g.globalCompositeOperation='multiply';
+  const sombra=g.createLinearGradient(0,0,0,h);
+  sombra.addColorStop(0,'#dfe6f0');sombra.addColorStop(.55,'#8d92a6');sombra.addColorStop(1,'#665660');
+  g.fillStyle=sombra;g.fillRect(0,0,w,h);
+  g.globalCompositeOperation='screen';
+  const rebote=g.createLinearGradient(0,0,w,h);
+  rebote.addColorStop(0,'rgba(104,146,184,'+frio+')');rebote.addColorStop(.48,'rgba(0,0,0,0)');
+  rebote.addColorStop(1,'rgba(220,116,50,'+calido+')');
+  g.fillStyle=rebote;g.fillRect(0,0,w,h);
+  // Gotas de lluvia sobre el metal, como en los faroles de Constitución.
+  g.globalCompositeOperation='source-over';
+  for(let i=0;i<grano;i++){
+   g.fillStyle='rgba(212,234,255,'+azar(.1,.5)+')';g.fillRect(azar(0,w),azar(0,h),azar(.6,2.4),1);
+  }
+  g.globalCompositeOperation='destination-in';g.filter='blur('+suave*.6+'px)';g.drawImage(copia,0,0);
+  g.restore();return cv;
+ }
  const motas=Array.from({length:72},()=>[azar(0,1),azar(0,1),azar(0,1),azar(0,1)]);
  function luces(dx,lista){
   add(()=>{for(const [x,y,w,h,a,color=ambar] of lista)spr(color,x+dx,y+viewY,w,h,a)});
@@ -41,6 +65,6 @@ function crearEscenarios({azar,ambar,azul,tiempo,roturas}){
    g.filter='blur(11px)';g.fillStyle=grad;g.beginPath();g.moveTo(148,0);g.lineTo(192,0);g.lineTo(328,460);g.lineTo(12,460);g.fill();
   });
  }
- const recursos={azar,ambar,azul,rosa,turquesa,violeta,plano,trazo,metal,placa,curva,motas,luces,tiempo,roturas,cerca,local,cristal:cono('#71aeff'),sol:cono('#ffcf70')};
+ const recursos={azar,ambar,azul,rosa,turquesa,violeta,plano,trazo,metal,placa,curva,motas,luces,entonar,tiempo,roturas,cerca,local,cristal:cono('#71aeff'),sol:cono('#ffcf70')};
  return {...crearAvenidas(recursos),...crearCongreso(recursos),...crearPlazaMayo(recursos),...crearBalcon(recursos)};
 }

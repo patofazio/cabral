@@ -1,5 +1,5 @@
 'use strict';
-function crearPlazaMayo({azar,azul,rosa,plano,trazo,metal,placa,motas,luces,cerca}){
+function crearPlazaMayo({azar,entonar,azul,rosa,plano,trazo,metal,placa,motas,luces,cerca}){
  // Plaza de Mayo. Hojas pinnadas a dos distancias y volantes arrastrados por el viento.
  const palma=mk(760,410,g=>{
   g.translate(160,48);
@@ -21,38 +21,48 @@ function crearPlazaMayo({azar,azul,rosa,plano,trazo,metal,placa,motas,luces,cerc
  const bocas=[-1,1].map(lado=>({X:lado*5.04,Z:6.25,lado,desde:null}));
  let golpe=-10,sentido=1;
  const rafaga=()=>window.reducedMotion?0:Math.sin(Math.min(1,(stageTime-golpe)/1.4)*Math.PI);
- const hierro=mk(180,210,g=>{
+ // Fundición pintada de rojo hace décadas: pintura saltada, óxido y el brillo de la lluvia.
+ const hierro=entonar(mk(180,210,g=>{
   g.scale(2,2);g.translate(45,196/2);
   const rojo=g.createLinearGradient(-23,0,23,0);
-  ['#35171a','#a02b1f','#e25b3a','#87281e','#451719','#200f18','#74372f'].forEach((color,i)=>rojo.addColorStop(i/6,color));
-  const aro=metal(g,-59,29,['#ed895a','#781e19','#3d191b','#1c1117']);
-  const borde='#140f17';
-  placa(g,-19,-77,38,74,6,rojo,borde,2);
-  for(const x of [-12,-5,3,10])placa(g,x,-31,3,19,1,'#2e131875');
+  ['#3a4450','#5a1f1a','#8a3424','#5e221b','#2a1214','#170c10','#6a3a26'].forEach((color,i)=>rojo.addColorStop(i/6,color));
+  const aro=metal(g,-59,29,['#9a5a3c','#561c16','#2a1214','#120a0e']);
+  const borde='#0a070b';
+  placa(g,-19,-77,38,74,6,rojo,'#0a070b90',1.2);
+  for(const x of [-12,-5,3,10])placa(g,x,-31,3,19,1,'#1a0a0c90');
   for(const [y,r] of [[-9,26],[-15,22],[-65,22],[-71,25]]){
-   placa(g,-r,y,r*2,7,2,rojo,borde,1.6);placa(g,-r+3,y,2*r-6,1,0,'#ffaf77a8');
+   placa(g,-r,y,r*2,7,2,rojo,'#0a070b90',1);placa(g,-r+3,y,2*r-6,.8,0,'#c8d4dc50');
   }
-  trazo(g,'M-21 -72Q-20 -90 0 -90Q20 -90 21 -72Z',borde,2,rojo);
+  // Pintura saltada con el hierro gris debajo y chorreaduras de óxido.
+  for(let i=0;i<22;i++){
+   const x=azar(-17,17),y=azar(-74,-6);
+   g.fillStyle=azar()<.5?'#2b2a2c':'#4a2a1e';g.beginPath();g.ellipse(x,y,azar(1,3.4),azar(.8,2.4),azar(0,3),0,TAU);g.fill();
+  }
+  for(let i=0;i<9;i++){
+   const x=azar(-16,16),y=azar(-60,-20),l=azar(8,22),d=g.createLinearGradient(0,y,0,y+l);
+   d.addColorStop(0,'#7a3a1aa0');d.addColorStop(1,'#7a3a1a00');g.fillStyle=d;g.fillRect(x,y,1.2,l);
+  }
+  trazo(g,'M-21 -72Q-20 -90 0 -90Q20 -90 21 -72Z','#0a070b90',1.2,rojo);
   placa(g,-6,-95,12,6,1,'#89584b',borde,1.5);
-  placa(g,-39,-56,78,22,3,aro,borde,2);
+  placa(g,-39,-56,78,22,3,aro,'#0a070b90',1.2);
   for(const lado of [-1,1]){
-   placa(g,lado*29-4,-59,8,28,2,aro,borde,2);
-   placa(g,lado*39-3,-50,6,10,1,'#754137',borde,2);
+   placa(g,lado*29-4,-59,8,28,2,aro,'#0a070b90',1.2);
+   placa(g,lado*39-3,-50,6,10,1,'#754137','#0a070b90',1.2);
   }
   for(const [r,color] of [[19,borde],[17,'#9d4831'],[15,'#351c1b'],[11,'#060f18']]){
    g.fillStyle=color;g.beginPath();g.arc(0,-45,r,0,TAU);g.fill();
   }
   for(const [a,b,d] of motas){
    const x=a*34-17,y=-4-b*77;
-   if(Math.hypot(x,y+45)>17)placa(g,x,y,1+d*3,.5+d,0,d>.56?'#f1bc8775':'#210e15bd');
+   if(Math.hypot(x,y+45)>17)placa(g,x,y,1+d*3,.5+d,0,d>.56?'#c8d8e655':'#0e070ac0');
   }
- });
- const tapa=mk(64,64,g=>{
+ }),{luz:.95,color:.8,frio:.4,calido:.4,suave:1,grano:50});
+ const tapa=entonar(mk(64,64,g=>{
   g.translate(32,32);
-  g.fillStyle=metal(g,-30,60,['#ff9755','#a72e20','#451b18']);g.beginPath();g.arc(0,0,29,0,TAU);g.fill();
-  trazo(g,'M-15 0L-8 -14H8L15 0L8 14H-8Z','#32151b',3,'#bd7760');
-  trazo(g,'M-12 -2L-7 -11H6','#ffc585',2);
- });
+  g.fillStyle=metal(g,-30,60,['#a4644a','#5e2018','#2a1012']);g.beginPath();g.arc(0,0,29,0,TAU);g.fill();
+  trazo(g,'M-15 0L-8 -14H8L15 0L8 14H-8Z','#1a0a0c',3,'#6a3a2e');
+  trazo(g,'M-12 -2L-7 -11H6','#c8b4a0',1.6);
+ }),{luz:.85,color:.7,frio:.4,calido:.3,suave:.6});
  function abrir(b){
   b.desde=stageTime;
   const pan=panOf(b.X);
@@ -143,7 +153,6 @@ function crearPlazaMayo({azar,azul,rosa,plano,trazo,metal,placa,motas,luces,cerc
    for(const b of bocas){
     const p=proj(b.X,0,b.Z);
     c.save();c.translate(p.x,p.y);c.scale(p.s/100,p.s/100);
-    c.globalAlpha=.93;
     c.drawImage(hierro,-45,-98,90,105);
     if(b.desde===null)c.drawImage(tapa,-15,-60,30,30);
     else{

@@ -1,5 +1,5 @@
 'use strict';
-function crearBalcon({azul,rosa,trazo,metal,placa,luces,tiempo,roturas,cerca,cristal}){
+function crearBalcon({entonar,azul,rosa,trazo,metal,placa,luces,tiempo,roturas,cerca,cristal}){
  // Balcón del Cabildo. Banderolas de gala sobre las columnas y reflectores en la plaza.
  const pano=mk(430,260,g=>{
   for(const [y,colores] of [[90,['#0c1c35','#3d739d','#102a44']],[45,['#53667a','#e4d9c4','#596576']],[0,['#113051','#5288aa','#122943']]]){
@@ -15,7 +15,7 @@ function crearBalcon({azul,rosa,trazo,metal,placa,luces,tiempo,roturas,cerca,cri
  // Cada haz sale de un reflector de la plaza. El trípode apoya en el
  // piso del mundo y la cabeza sigue el punto iluminado, incluso en FPV.
  const focos=[-1,1].map(lado=>({lado,X:lado*8.23,Y:1.27,Z:12.7,danos:0}));
- const carcasa=mk(180,152,g=>{
+ const carcasa=entonar(mk(180,152,g=>{
   g.translate(89,76);g.scale(2,2);
   const acero=metal(g,-25,50,['#a09978','#5b625d','#252e32','#0c121a','#403a2d']);
   trazo(g,'M-30 -12L-13 -24H18V24H-13L-30 12Z','#0b0e15',2,acero);
@@ -34,8 +34,8 @@ function crearBalcon({azul,rosa,trazo,metal,placa,luces,tiempo,roturas,cerca,cri
    const a=j*TAU/10;
    placa(g,18+15*Math.cos(a),24*Math.sin(a),1.8,1.8,.8,'#bfbdae');
   }
- });
- const base=mk(164,218,g=>{
+ }),{luz:.88,color:.72,frio:.42,calido:.3,suave:.8,grano:40});
+ const base=entonar(mk(164,218,g=>{
   g.translate(82,10);g.scale(2,2);
   for(const [x,y] of [[4,80],[-32,86],[28,93]]){
    const barra='M0 29L'+x+' '+y;
@@ -46,7 +46,7 @@ function crearBalcon({azul,rosa,trazo,metal,placa,luces,tiempo,roturas,cerca,cri
   placa(g,-8,16,16,30,3,metal(g,16,30,['#616357','#202328','#aa762b','#201c1a']),'#0b0f13',2);
   trazo(g,'M-18 1V17Q-17 28 2 26H17V8','#0b1117',9);
   trazo(g,'M-18 1V17Q-17 28 2 26H17V8','#786f56',3);
- });
+ }),{luz:.85,color:.7,frio:.4,calido:.3,suave:.8,grano:30});
  const posicion=f=>proj(f.X,f.Y,f.Z);
  function golpear(f){
   if(f.danos===2)return false;
