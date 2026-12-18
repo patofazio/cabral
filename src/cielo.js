@@ -31,7 +31,7 @@ function tickSky(dt){cloudT+=dt*(weatherEvent==='RÁFAGAS DEL SUR'?1.8:1);flashP
 function drawSky(dx){
  if(!sc.sky)return;const g=nubeG;
  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,1760,600);
- const layer=(im,v,y,w,h,a)=>{const o=-((cloudT*v)%w);g.globalAlpha=a;for(let x=o;x<1760;x+=w)g.drawImage(im,x,y,w+1,h);g.globalAlpha=1};
+ const layer=(im,v,y,w,h,a,desplazamiento=0)=>{const o=-((cloudT*v-desplazamiento)%w);g.globalAlpha=a;for(let x=o>0?o-w:o;x<1760;x+=w)g.drawImage(im,x,y,w+1,h);g.globalAlpha=1};
  const fl=(window.reducedMotion?.4:1)*flashPow*(.55+.45*Math.sin(flashPow*31));
  const glow=.5+.22*Math.sin(cloudT*1.5)+.15*Math.sin(cloudT*3.17);
  const sky=g.createLinearGradient(0,0,0,565);
@@ -46,8 +46,10 @@ function drawSky(dx){
   if(j%2)g.scale(-1,1);g.drawImage(IMG.nubes,0,0,1951,745);g.restore()
  }
  g.globalAlpha=1;
- layer(CLOUD.fondo,15,-30,2100,650,.47);
- layer(CLOUD.cerca,30,15,1550,590,.32);
+ // El recorte sigue al edificio, las nubes están mucho más lejos.
+ const fondoX=Estacion.activa()&&!window.reducedMotion?camX*31:0;
+ layer(CLOUD.fondo,15,-30,2100,650,.47,fondoX);
+ layer(CLOUD.cerca,30,15,1550,590,.32,fondoX*.8);
  if(fl>.02){ // la nube se enciende desde adentro, alrededor del rayo
   g.globalCompositeOperation='source-atop';const q=g.createRadialGradient(flashX-BX,90,10,flashX-BX,90,620);q.addColorStop(0,'rgba(214,226,255,'+fl*.95+')');q.addColorStop(.35,'rgba(140,168,255,'+fl*.55+')');q.addColorStop(1,'rgba(90,120,220,0)');g.fillStyle=q;g.fillRect(0,0,1760,600);g.globalCompositeOperation='source-over';
  }
@@ -59,7 +61,7 @@ function drawSky(dx){
    for(const[w,col,k]of[[42,'#3550ff',.09],[18,'#5f80ff',.20],[7,'#a9c0ff',.55],[2.8,'#ffffff',1]]){g.globalAlpha=a*k*(.35+.65*s.w);g.lineWidth=Math.max(.7,w*s.w);g.strokeStyle=col;g.stroke()}}
  }
  g.globalAlpha=1;g.globalCompositeOperation='source-over';
- layer(CLOUD.cerca,44,-50,1720,470,.54*(1-.45*clamp(fl,0,1)));
+ layer(CLOUD.cerca,44,-50,1720,470,.54*(1-.45*clamp(fl,0,1)),fondoX*.67);
  g.globalCompositeOperation='destination-in';g.drawImage(IMG[sc.sky],0,0,BW,560*BH/941);g.globalCompositeOperation='source-over';
  c.drawImage(nubeCv,BX+dx,BY+viewY);
 }

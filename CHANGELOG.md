@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.9.1-constitucion.1 · Prueba visual
+
+- Se retiró el zoom al ganar una oleada en todos los modos. La última baja conserva una cámara lenta breve y el resumen entra suavemente. Ya no hay espera adicional antes de recoger el botín.
+- Solo en Constitución, los faroles suspendidos, el vapor, el piso y el cielo se desplazan a distintas profundidades. Las explosiones se reflejan en el piso y cambian la luz de las coberturas y la dirección de las sombras.
+- El prototipo está activo por defecto. Mantené B para comparar con la escena original o desactivalo desde Opciones.
+
 ## 1.9.0 · Impacto
 
 - Entrenamiento reemplaza al selector de prueba. Elegí una oleada y repetila sin modificar la partida guardada, las medallas ni los récords.

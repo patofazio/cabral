@@ -27,9 +27,10 @@ window.Ambiente=(()=>{
    for(let i=0;i<5;i++){
     const u=(t*.21+i*.2)%1;
     spr(PUFF.smoke[i%4],x+shift+u*68,y+viewY-u*163,r*(1+u*2),r*(1+u*2),.45*(1-u),u+i);
-   }spr(GLOW.calor,x+viewX,y+viewY,r*pulse*2,r*pulse*2,.16);}
+   }spr(GLOW.calor,x+(Estacion.activa()?shift:viewX),y+viewY,r*pulse*2,r*pulse*2,.16);}
   // humo y ascuas procedurales en espacio de pantalla, discretos y limitados.
-  for(const p of ash){c.globalAlpha=clamp(p.life/p.max,0,1)*p.a;c.fillStyle=p.fire?'#ff9b47':'#a7a4a0';c.beginPath();c.arc(p.x,p.y,p.r,0,Math.PI*2);c.fill();}
+  const desplazamiento=Estacion.activa()?shift:0;
+  for(const p of ash){c.globalAlpha=clamp(p.life/p.max,0,1)*p.a;c.fillStyle=p.fire?'#ff9b47':'#a7a4a0';c.beginPath();c.arc(p.x+desplazamiento,p.y,p.r,0,Math.PI*2);c.fill();}
   ash=ash.filter(p=>p.life>0);c.globalAlpha=1;
   // anillos de lluvia sobre el suelo, excluidos interiores.
   if(sc.id!=='interior'&&sc.sky)for(let i=0;i<5;i++){const x=(i*347+t*19)%1600,y=sc.base+viewY+8+i*5,u=(t*.45+i*.21)%1;c.globalAlpha=(1-u)*.12;c.strokeStyle='#d9e7f5';c.lineWidth=1;c.beginPath();c.ellipse(x,y,3+u*11,1+u*3,0,0,Math.PI*2);c.stroke();}

@@ -367,7 +367,7 @@ function kill(f,head,from){
  if(Math.random()<(f.k.big?1:.13)&&drops.length<2)
   drops.push({X:clamp(f.X,-5,5),Z:Math.max(6.6,f.Z-1.1),y:2.4,v:0,t:9.5,type:hp<45?'botiquin':pick(['botiquin','municion','granadas']),box:null});
  if(f.kind==='jefe'){slow=1.3;shake=1;for(let i=0;i<3;i++)late.push({t:.12+i*.2,fn:()=>explode(f.X+rand(-.6,.6),rand(.5,1.5),f.Z,1)})}
- if(!queue.length&&!foes.some(o=>!o.dead))ultimaBaja(f);
+ if(!queue.length&&!foes.some(o=>!o.dead))slow=Math.max(slow,.52);
 }
 let late=[];
 const comboMax=()=>3.4+1.5*pk.combo;
@@ -618,9 +618,9 @@ function press(k){
  else if(k==='Space'&&!rollsLeft()){rollNo=.45;SFX.empty()}
  if(k==='KeyS'||k==='ArrowDown')SFX.cover();
  if(k==='KeyR')startReload();
- if(k==='KeyG'&&roll<=0&&!transition&&!cierre)throwNade();
- if(k==='KeyE'&&!cierre)callStrike();
- if(k==='KeyQ'&&!transition&&!cierre&&fury>=100&&furyT<=0){furyT=furyDuration();vistaPrevia=fpv;cambiarVista(true,true);fury=0;reload=0;ammo=capacity();slow=.35;encenderFuria();SFX.fury();announce=null}
+ if(k==='KeyG'&&roll<=0&&!transition)throwNade();
+ if(k==='KeyE')callStrike();
+ if(k==='KeyQ'&&!transition&&fury>=100&&furyT<=0){furyT=furyDuration();vistaPrevia=fpv;cambiarVista(true,true);fury=0;reload=0;ammo=capacity();slow=.35;encenderFuria();SFX.fury();announce=null}
 }
 $('#action').onclick=start;$('#pause').onclick=pause;
 const label=()=>{$('#mode').textContent=challenge?'‹  DESAFÍO 32 · BALCÓN  ›':campaign?'‹  CAMPAÑA · '+total()+' NIVELES  ›':'‹  BALCÓN · INFINITO  ›'};
@@ -691,7 +691,7 @@ function tick(rdt){
  if(calm>4.5&&hp<regen&&!muerte)hp=Math.min(regen,hp+7*dt*sustain());
  if(hp<30&&!muerte&&(heartT-=rdt)<0){heartT=.85;SFX.heart()}
  const seco=(ammo<=0||recalentada)&&furyT<=0; // en seco no hace falta asomarse
- if(keys.has('fire')&&roll<=0&&(cover<.3&&!down||asoma>ASOMA_TIRA||seco)&&reload<=0&&!transition&&!cierre){
+ if(keys.has('fire')&&roll<=0&&(cover<.3&&!down||asoma>ASOMA_TIRA||seco)&&reload<=0&&!transition){
   if(fire<=0)furyT>0||ammo>0&&!recalentada?shoot():recalentada&&ammo>0?gatilloTrabado():gatilloSeco();
  }else fire=Math.max(fire,0);
  // enemigos
@@ -729,7 +729,7 @@ function tick(rdt){
   if(!muerte)caer();
   if((muerte+=rdt)>2.15){finEn=performance.now();show('lost')}
  }
- else if(!transition&&!cierre&&!queue.length&&!foes.some(f=>!f.dead)&&!shots.length&&!nades.some(n=>n.foe)&&!late.length&&!strike&&!cornisas.length){
+ else if(!transition&&!queue.length&&!foes.some(f=>!f.dead)&&!shots.length&&!nades.some(n=>n.foe)&&!late.length&&!strike&&!cornisas.length){
   const won=wave>=total()&&!hasNextRound();
   if(botin<0)botin=drops.length&&!won&&!practica?BOTIN:0;
   if(botin>0&&drops.length){botin=Math.max(0,botin-rdt);for(const d of drops)d.t=botin<.7?botin+.1:3;return} // titilan justo antes de irse

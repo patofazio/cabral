@@ -1,6 +1,6 @@
 'use strict';
 /* Todo lo que sobrevive al cerrar el juego: opciones, récords, partida guardada y medallas. */
-const VERSION='1.9.0';
+const VERSION='1.9.1-constitucion.1';
 let practica=false; // nivel elegido a mano: no toca partida guardada, récords ni medallas
 const store={
  get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},
@@ -19,7 +19,7 @@ const opciones=Object.assign({
  combate:false,                              // y también durante el combate
  musicaJefe:false,                           // tema exclusivo del comandante
  movimiento:store.get('ug-reduced-motion')===1||!!window.matchMedia?.('(prefers-reduced-motion:reduce)').matches,
- controles:true,asistencia:true,sangre:true,dificultad:'soldado'
+ controles:true,asistencia:true,sangre:true,constitucion25:true,dificultad:'soldado'
 },store.get('cabral-opciones'));
 function aplicarOpciones(){
  store.set('cabral-opciones',opciones);

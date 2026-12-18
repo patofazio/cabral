@@ -7,14 +7,15 @@ La prioridad es que cada lugar de Buenos Aires se reconozca por lo que pasa dura
 - [x] Dar peso a los disparos con reacciones según la zona de impacto, siluetas de armas en primera persona, fogonazos y vainas diferenciados.
 - [x] Permitir que un soldado salga de su cobertura, avance, dispare y vuelva. Preservar el aspecto natural de los rivales, sin nuevos brillos ni contornos.
 - [x] Recarga perfecta opcional, barra de controles que se desvanece y entrenamiento por oleada.
-- [x] Acercamiento durante la cámara lenta de la última baja cuando la zona está despejada. Resumen de oleada y recompensas con la gráfica de la historieta.
+- [x] Cámara lenta breve, resumen de oleada y recompensas con la gráfica de la historieta. Se retiró el zoom de la última baja tras revisar el cierre en movimiento.
 - [ ] Validar en partidas con jugadores la frecuencia del avance, el tiempo de la recarga perfecta y la lectura con mando y teléfono físicos.
 
 ## 2.0 · La batalla de Buenos Aires
 
 **Prioridad artística alta — evolución 2.5D.** Probar primero en Constitución. Comparar en las dos cámaras la profundidad, la legibilidad y los tiempos de cuadro frente a la 1.9, en particular con lluvia y explosiones. Conservar la opción de movimiento reducido.
 
-- Separar más planos del fondo para ampliar el paralaje. Sumar sombras proyectadas, iluminación ambiental y reflejos de las explosiones en el piso mojado. Evitar resaltar enemigos con halos o siluetas visibles detrás de objetos fuera de Furia.
+- [x] Primer prototipo en Constitución con paralaje, sombras proyectadas, iluminación ambiental y reflejos de las explosiones en el piso mojado. Sin halos nuevos sobre los rivales.
+- [ ] Jugar las tres oleadas con ambas cámaras. Comparar con B y evaluar cuánto se mueven los faroles, si se distinguen los rivales y cómo rinde en dispositivos físicos. Decidir después si se extiende al Obelisco.
 - Ampliar las articulaciones, las caídas según el impacto, el detalle del arsenal y las transiciones entre cámaras. Probar primero en Canvas y evaluar WebGL si hace falta.
 - Extender la gráfica de los jefes a los partes de radio, personajes secundarios, mapa de avance y epílogo. Mantener las escenas salteables.
 - Probar un objetivo especial por nivel, con vehículos y enemigos acordes al lugar.

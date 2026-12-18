@@ -1,6 +1,6 @@
 {
   "name": "cabral",
-  "version": "1.9.0",
+  "version": "1.9.1-constitucion.1",
   "private": true,
   "description": "CABRAL: shooter arcade de coberturas en una Buenos Aires tomada",
   "type": "module",

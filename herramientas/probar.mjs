@@ -141,17 +141,44 @@ const pruebas={
    for(let i=0;i<${fps};i++)tick(1/${fps});o.push(ammo===capacity());inicio();return o
   })()`),Array(11).fill(true));
  },
- 'el cierre respeta los peligros, el botín y el movimiento reducido':async b=>{
+ 'la última baja mantiene el encuadre y habilita el botín de inmediato':async b=>{
   igual(await b.ev(`(()=>{
    const previo=window.reducedMotion;window.reducedMotion=false;
    reset();show('play');intro=0;queue=[];const f=foes[0];foes=[f];f.X=1;
-   shots=[{}];ultimaBaja(f);const o=[!cierre];shots=[];window.reducedMotion=true;ultimaBaja(f);o.push(!cierre);
-   window.reducedMotion=false;damage(f,999,false);drops=[{type:'municion',X:1,Z:8,v:0,y:0,t:9}];
-   tick(.02);draw();o.push(!!cierre&&botin<0);for(let i=0;i<50;i++)tick(1/60);
-   o.push(!cierre&&botin>1.8);ayudaT=.01;aim.y=400;pasoImpacto(.1);o.push($('nav').classList.contains('oculta'));
+   const o=[],fondoOriginal=backdrop;
+   backdrop=()=>{o.push(c.getTransform().isIdentity);fondoOriginal()};
+   try{
+    damage(f,999,false);drops=[{type:'municion',X:1,Z:8,v:0,y:0,t:9}];
+    tick(.02);draw();o.push(slow>0&&botin>1.9);for(let i=0;i<18;i++)tick(1/60);
+    draw();o.push(botin>1.6&&botin<1.8);
+   }finally{backdrop=fondoOriginal}
+   ayudaT=.01;aim.y=400;pasoImpacto(.1);o.push($('nav').classList.contains('oculta'));
    aim.y=860;pasoImpacto(.1);o.push(!$('nav').classList.contains('oculta'));aim.y=450;
    window.reducedMotion=previo;inicio();return o
   })()`),Array(6).fill(true));
+ },
+ 'Constitución 2.5D se puede comparar, respeta los blancos y se limita a la estación':async b=>{
+  const mal=await b.ev(`(()=>{
+   const mal=[],previo=window.reducedMotion;
+   jugarNivel(1,2);intro=0;tick(.016);
+   if(!Estacion.activa())mal.push('estación apagada');
+   press('KeyB');if(Estacion.activa())mal.push('comparar');keys.delete('KeyB');
+   const cajas=()=>JSON.stringify(covers.map(v=>v.box));
+   for(const vista of [false,true])for(const pos of [190,800,1410])for(const reducida of [false,true]){
+    fpv=vista;x=pos;window.reducedMotion=reducida;camera(1);for(const f of foes)poseFoe(f);
+    keys.add('KeyB');draw();const original=cajas();keys.delete('KeyB');
+    boomFx(-3,.2,9,1);draw();
+    if(!Estacion.activa()||original!==cajas()||!c.getTransform().isIdentity)mal.push([vista,pos,reducida]);
+    lights=[];fx=[];
+   }
+   window.reducedMotion=previo;pause();abrirPanel('opciones');
+   const boton=document.querySelector('[data-k="constitucion25"]');boton.click();
+   if(Estacion.activa()||store.get('cabral-opciones').constitucion25)mal.push('interruptor');
+   boton.click();cerrarPanel();
+   for(let n=2;n<=7;n++){jugarNivel(n,1);if(Estacion.activa())mal.push(n)}
+   inicio();return mal
+  })()`);
+  igual(mal,[]);
  },
  'el soldado se acerca, tira tres veces y regresa sin retener el turno':async b=>{
   igual(await b.ev(`(()=>{

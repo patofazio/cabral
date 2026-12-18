@@ -113,6 +113,7 @@ function drawCover(v){
  c.save();c.globalAlpha=.13;c.translate(0,P.y*1.6);c.scale(1,-.6);c.drawImage(im,b.x,b.y,b.w,b.h);c.restore();
  if(v.jolt>.02){c.save();c.translate(P.x,P.y);c.rotate(rand(-1,1)*.012*v.jolt);c.drawImage(im,b.x-P.x+rand(-1,1)*v.jolt,b.y-P.y,b.w,b.h);c.restore()}
  else c.drawImage(im,b.x,b.y,b.w,b.h);
+ if(Estacion.activa())Estacion.iluminarCobertura(v,im,b);
 }
 function bulletHole(v,px,py){
  const g=tex(v).getContext('2d'),b=v.box,x=(px-b.x)/b.w*v.e.w,y=(py-b.y)/b.h*v.e.h,r=rand(3.5,6.5)*(v.d.mat==='piedra'?1.5:1);
@@ -184,14 +185,20 @@ function backdrop(){
  const strip=(sy,sh,X,Y,H,g=c,src=im)=>{g.drawImage(src,0,sy,w,sh,X,Y,BW,H); // si asoma el borde, se continúa espejado
   if(X>-30){g.save();g.translate(X+1,0);g.scale(-1,1);g.drawImage(src,0,sy,w,sh,0,Y,BW,H);g.restore()}
   if(X+BW<1630){g.save();g.translate(X+BW*2-1,0);g.scale(-1,1);g.drawImage(src,0,sy,w,sh,0,Y,BW,H);g.restore()}};
- if(sc.floor){ // reflejos quietos bajo su luz + baldosas que se desplazan con la perspectiva
+ if(Estacion.activa()){
+  // La luz reflejada queda alineada con la fachada. Las juntas del piso se proyectan aparte.
+  strip(0,h,BX+viewX+off(b),BY+viewY,BH);
+ }else if(sc.floor){ // reflejos quietos bajo su luz + baldosas que se desplazan con la perspectiva
   const fl=IMG[sc.floor],q=h/BH;strip(0,h,BX+viewX+off(b),BY+viewY,BH);
   for(let y=b;y<912;y+=6)strip((y-b)*q,Math.min(7*q,fl.naturalHeight-(y-b)*q),BX+viewX+off(y+3)+40,y-b,7.4,floorG,fl);
   c.globalCompositeOperation='overlay';c.drawImage(floorCv,0,0,1680,912-b,-40,b+viewY,1680,912-b);c.globalCompositeOperation='source-over';
- }else strip(0,(b-BY)/BH*h,BX+viewX+off(b),BY+viewY,b-BY);
- if(!sc.floor)for(let y=b;y<912;y+=6)strip((y-BY)/BH*h,7/BH*h,BX+viewX+off(y+3),y+viewY,7.4); // el piso se desplaza con perspectiva
+ }else{
+  strip(0,(b-BY)/BH*h,BX+viewX+off(b),BY+viewY,b-BY);
+  for(let y=b;y<912;y+=6)strip((y-BY)/BH*h,7/BH*h,BX+viewX+off(y+3),y+viewY,7.4); // el piso se desplaza con perspectiva
+ }
  drawSky(viewX+off(b));
  c.fillStyle='rgba(5,9,20,.3)';c.fillRect(-40,-40,1680,980); // baja el fondo para que resalten los soldados
+ if(Estacion.activa())Estacion.fondo();
  add(()=>{
   for(const[x0,y0,r]of sc.fires){const q=r*(4.6+Math.sin(time*13+x0)*.35+Math.sin(time*23)*.25);spr(GLOW.calor,x0+viewX+off(Math.max(b,y0)),y0+viewY,q,q,.36+Math.sin(time*17+x0)*.07)}
   if(lightning>0){c.globalAlpha=(window.reducedMotion?.22:1)*lightning*(Math.sin(lightning*26)>-.3?.3:.08);c.fillStyle='#9dbcff';c.fillRect(-40,-40,1680,980);c.globalAlpha=1}
@@ -355,15 +362,16 @@ function draw(){
  if(live&&fpv&&!window.reducedMotion){const q=clamp((agacheV-asomoV*agache*.7)*1.5,-14,14);c.translate(800,450+q);c.rotate(q*.0011);c.translate(-800,-450)} // el cuerpo baja: cabeceo
  const caida=muerte>0?smooth(muerte/1.15):0,tumba=fpv&&caida&&!window.reducedMotion;
  camaraCine();
- if(live)acercarCierre();
  if(tumba){const a=1.2*caida+.07*Math.sin(clamp((muerte-1)/.35,0,1)*Math.PI),z=Math.cos(a)+Math.sin(a)*1.82;c.translate(800,450);c.rotate(ladoMuerte*a);c.scale(z,z);c.translate(-800,-450-caida*40)}
  const spin=tumble();backdrop();Ambiente.fondo();Ambiente.piso();drawDamage();if(!inside())drawJets();mundoFurioso();drawOndas();
+ if(Estacion.activa())Estacion.piso();
  const alFrente=botin>0;const objs=[...(sc.objs?ART[sc.objs]:[]).map(v=>[F/((BY+v[5]*BW/1672-sc.hor)/sc.camH),drawFixture,v]),...covers.map(v=>[v.Z,drawCover,v]),...drums.map(v=>[v.Z,drawDrum,v]),...foes.map(v=>[v.Z,drawFoe,v]),...derrumbesEnEscena(),...drops.map(v=>[alFrente?4:v.Z,drawDrop,v]),...(camion?[[CALLE,drawCamion,camion]]:[]),...(camion?.fase==='riega'?[[camion.az-.5,drawChorro,camion]]:[]),...nades.filter(n=>n.Z>4&&n.st==='fly').map(v=>[v.Z,drawNade,v])].sort((a,b)=>b[0]-a[0]);
  for(const o of objs)o[1](o[2]);
  siluetasFuria();drawBombs();
  drawFx(false);
  add(()=>{for(const l of lights){const p=proj(l.X,l.Y,l.Z),u=l.life/l.max,r=l.r*p.s*(l.Z<4?.6:1);spr(GLOW.oro,p.x,p.y,r*.42,r*.42,u*u);spr(GLOW.calor,p.x,p.y,r*1.5,r*1.2,u*.5)}});
  drawRain(0);
+ if(Estacion.activa())Estacion.frente();
  if(sc.front)c.drawImage(IMG[sc.front],BX-18+lookX*1.9-(fpv?(x-800)*.085:camX*150),BY-10+viewY*1.7,BW+36,BH+20);
  drawShots();drawBarrido();parapet();drawRocas();
  for(const n of nades)if(n.Z<=4||n.st!=='fly')drawNade(n);
@@ -379,7 +387,7 @@ function draw(){
  if(live){
   velosFuria();
   if(corte>0&&corteFuria){c.globalAlpha=(window.reducedMotion?.2:furyT>0?.5:.32)*(corte/corteMax)**2;c.fillStyle='#ffb45c';c.fillRect(0,0,1600,900);c.globalAlpha=1}
-  if(slow>0)tint(420,'10,20,60',.55);
+  if(slow>0)tint(420,'10,20,60',.55*smooth(slow/.24));
   if(agache>.05&&fpv&&sacos[tramo(x)])tint(460,'0,0,0',.35*agache*(1-.45*asomo));
   if(muerte>0){tint(fpv?200:420,'120,0,0',.6*caida);c.fillStyle='rgba(3,0,2,'+smooth((muerte-.65)/1.25)+')';c.fillRect(0,0,1600,900)}
   else if(hp<30)tint(330,'190,0,0',(.28+.16*Math.sin(time*7))*(1-hp/45));
@@ -392,7 +400,7 @@ function draw(){
  if(live&&intro>.3&&!cine)chapter();
  if(!live&&state!=='ready'){if(state==='lost'&&muerte>0){c.fillStyle='#030002';c.fillRect(0,0,1600,900);c.save();c.globalAlpha=.34;c.drawImage(IMG[sc.img],BX,BY,BW,BH);c.restore();c.fillStyle='rgba(3,0,2,'+(1-smooth((performance.now()-finEn)/900))+')';c.fillRect(0,0,1600,900)}c.fillStyle=state==='perk'?'#030912b8':state==='win'?'#03091288':state==='parte'?'#0309125c':'#030912a8';c.fillRect(0,0,1600,900)}
  if(live&&transition>0)cartelCierre();
- if(live&&!spin&&(!transition&&!cierre||reload>0)&&!muerte&&!cine)reticle();
+ if(live&&!spin&&(!transition||reload>0)&&!muerte&&!cine)reticle();
  avisoCentral(live);
 }
 let last=0;

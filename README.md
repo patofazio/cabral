@@ -8,6 +8,12 @@ Cloná o descargá el repositorio y abrí `index.html` con doble clic. No se ins
 
 Para compartirlo como un solo archivo, corré `npm run build` y pasá `dist/CABRAL.html`.
 
+### Prueba visual de Constitución
+
+En **Entrenamiento**, elegí **Estación Constitución** y la segunda oleada. Desplazate con A y D, cambiá de cámara con V y mantené **B** para comparar con la vista clásica sin reiniciar la partida. En **Opciones → Constitución en 2.5D** podés apagar el efecto. La preferencia queda guardada y solo afecta a la estación.
+
+Fijate en los faroles al desplazarte, las sombras de los soldados y los reflejos al hacer explotar un barril. La cámara mantiene el encuadre al ganar en todos los escenarios.
+
 | Acción | Teclado y mouse | Mando | Táctil |
 |---|---|---|---|
 | Moverse / correr | A D / Shift | Stick izquierdo (a fondo corre) | ◀ ▶ |
@@ -61,7 +67,8 @@ Son scripts clásicos que comparten ámbito y se cargan en el orden de `index.ht
 | `campana.js` | Armas, escenarios, orden de los niveles y derrumbes |
 | `historia.js` | Textos de cada nivel, final y grados |
 | `render.js` | Dibujo de la escena y bucle principal |
-| `impacto.js` | Recarga perfecta, reacción al impacto, barra de controles y cámara de cierre |
+| `impacto.js` | Recarga perfecta, reacción al impacto, barra de controles y resumen de oleada |
+| `constitucion.js` | Capas de la estación, iluminación, sombras y pavimento mojado |
 | `cielo.js`, `aviones.js`, `ambiente.js` | Tormenta, F-16 y clima |
 | `camiones.js` | Hidrante y blindado |
 | `derrumbe.js` | Bloques que caen, cornisas y rotura de las coberturas |

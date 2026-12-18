@@ -1,14 +1,11 @@
 'use strict';
-// El cierre usa tiempo real para que la cámara no se frene a sí misma.
-let cierre=null,baseOleada,ayudaT=0,intento=false;
+let baseOleada,ayudaT=0,intento=false;
 function iniciarImpacto(){
- cierre=null;
  baseOleada={bajas:stat.kills,puntos:points};
  if(round===1)ayudaT=wave===1?9:4;
  else if(practica)ayudaT=4;
 }
 function pasoImpacto(dt){
- if(cierre&&(cierre.t+=dt)>=cierre.duracion)cierre=null;
  ayudaT=Math.max(0,ayudaT-dt);
  $('nav').classList.toggle('oculta',!ayudaT&&aim.y<846);
 }
@@ -48,28 +45,14 @@ function sacudir(f,px,pierna,cabeza){
  if(!f.k.big)f.stag=Math.max(f.stag,pierna?.35:.2);
 }
 
-function ultimaBaja(f){
- slow=Math.max(slow,.85);
- // Si queda algo que esquivar o derribar, conservamos el encuadre y la mira.
- if(window.reducedMotion||shots.length||nades.some(n=>n.foe&&!n.dead)||alarm?.span||cornisas.length||cohetes.length||ondas.length||roll>0)return;
- const p=proj(f.X,f.h,f.Z);
- if(p.x<0||p.x>1600)return;
- cierre={x:p.x,y:clamp(p.y,180,680),t:0,duracion:f.kind==='jefe'?1.15:.78};
-}
-function acercarCierre(){
- if(!cierre||window.reducedMotion)return;
- const {x,y,t,duracion}=cierre,u=t/duracion;
- const z=1+.26*smooth(u/.36)*smooth((1-u)/.42);
- c.translate(x,y);c.scale(z,z);c.translate(-x,-y);
-}
 function cartelCierre(){
  const u=2.3-transition;
  const titulo=practica?'FIN DEL EJERCICIO':hasNextRound()?'OLEADA SUPERADA':wave>=total()?'REPÚBLICA DEFENDIDA':'SECTOR ASEGURADO';
  const bajas=stat.kills-baseOleada.bajas;
  const detalle=bajas+(bajas===1?' BAJA':' BAJAS')+'   /   +'+(points-baseOleada.puntos)+' PTS'+(!golpes?'   /   SIN DAÑO':'');
- const a=smooth(u/.22)*smooth(transition/.28);
+ const a=smooth((u-.22)/.25)*smooth(transition/.28);
  c.save();c.globalAlpha=a;c.translate(800,280);c.rotate(-.032);
- if(!window.reducedMotion)c.translate(-145*(1-a),0);
+ if(!window.reducedMotion)c.translate(0,-22*(1-a));
  c.transform(1,0,-.15,1,0,0);
  c.fillStyle='#070e19';c.fillRect(-365,-62,730,133);
  c.fillStyle='#b62f19';c.fillRect(-371,-69,730,94);
