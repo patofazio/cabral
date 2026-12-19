@@ -605,6 +605,21 @@ const pruebas={
    fury=100;tick(1/30);o.push(Instruccion.leccion(),!!Instruccion.aprendido.furia);inicio();return o;
   })()`),['furia',null,null,true]);
  },
+ 'en VR el tiro sale del control y pega donde se ve, también asomándose':async b=>{
+  const r=await b.ev(`(async()=>{
+   const cuadros=n=>new Promise(r=>{let i=0;const f=()=>++i>=n?r():requestAnimationFrame(f);requestAnimationFrame(f)});
+   inicio();SFX.mute(true);VR.entrar('prueba');await cuadros(3);VR.empezarYa();const o=[state,fpv];
+   for(const [lean,lado] of[[0,0],[.25,0],[-.25,0],[0,1.2]]){
+    VR.simular({fijo:true,lean,baja:0,fuego:false});
+    intro=0;queue=[];foes=[];spawn=99;enlist('soldado');const f=foes[0];leave(f);Object.assign(f,{X:lean*3,Z:9,st:'open',tm:99,way:[],vis:1});
+    await cuadros(20);const p=f.pose,X=worldX((p.nx+p.px)/2,f.Z)+lado,Y=worldY((p.ny+p.py)/2,f.Z);
+    VR.apuntarA(X,Y,f.Z);await cuadros(2);fire=0;VR.simular({fuego:true});await cuadros(3);VR.simular({fuego:false});await cuadros(2);
+    o.push(f.hp<f.max);
+   }
+   VR.apuntarA();VR.simular({baja:.35});await cuadros(40);o.push(VR.estado().agachado,protegido());
+   VR.simular({baja:0,fijo:false});VR.salir();o.push(state,VR.estado().activo,!document.querySelector('#vrPrueba'),fpv);return o})()`);
+  igual(r,['play',true,true,true,true,false,true,true,'ready',false,true,false]);
+ },
 };
 
 let fallas=0;

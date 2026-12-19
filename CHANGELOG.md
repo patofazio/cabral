@@ -1,5 +1,14 @@
 # Cambios
 
+## Sin publicar · Prototipo de realidad virtual
+
+- En Meta Quest 2 aparece **JUGAR EN VR · CONSTITUCIÓN** en la portada. Se juegan las tres oleadas de la estación desde una tronera, con profundidad real para cada ojo.
+- Te cubrís agachándote de verdad, o con el grip derecho. Asomarte o correrte con el cuerpo también te mueve en el juego.
+- La pistola está en la mano. El tiro sale del control y pega donde se ve, también cuando te asomás. Vida, munición y avisos aparecen en la muñeca izquierda.
+- Sin sacudidas ni giros de cámara en el casco. Las explosiones y los impactos vibran en los controles.
+- Si el casco no llega a 72 cuadros, la escena del juego baja a 36 o 24 cuadros y la sala sigue a ritmo completo. El tablero muestra cuánto tarda cada cuadro.
+- Con `?vr` en la dirección aparece una vista de prueba en la pantalla, con los dos ojos lado a lado.
+
 ## Sin publicar · Instrucción
 
 - Antes de la primera oleada de la campaña, el sargento enseña por radio en el andén de Constitución: disparar a blancos de cartón marcados con una flecha, cubrirse, disparar desde la cobertura, la recarga perfecta, correr, rodar, devolver una granada, los barriles explosivos, la furia, el apoyo aéreo y el cambio de cámara, que termina de vuelta en tercera persona. Cada paso avanza cuando lo hacés. Se ofrece una sola vez y se saltea con Enter, Back o el botón de pantalla.

@@ -47,6 +47,12 @@ Cada lugar tiene un objeto que el jugador puede descubrir con la mira y una reac
 
 - [ ] Explorar tropiezos, caídas según el impacto, apoyo de Cabral contra los sacos, recargas en primera persona y casquillos que rebotan. Mantener el aspecto natural de los rivales.
 
+## Realidad virtual · Meta Quest 2
+
+- [x] Prototipo en Constitución: el juego se dibuja una vez por ojo y se ve por una tronera fija a la distancia del parapeto. Incluye cobertura al agacharse, tiro desde el control, tablero en la muñeca y ritmo adaptable.
+- [ ] Probar en el Quest 2: si marea moverse con el stick y rodar, si los soldados se leen bien de perfil y cuántos cuadros se sostienen con lluvia y explosiones.
+- [ ] Según lo que salga, sumar los otros seis niveles, menús dentro del casco y opción para zurdos. Si los soldados planos no alcanzan, evaluar una escena en WebGL con modelos.
+
 ## 2.0 · La batalla de Buenos Aires
 
 - Ampliar las articulaciones, las caídas según el impacto, el detalle del arsenal y las transiciones entre cámaras. Probar primero en Canvas y evaluar WebGL si hace falta.

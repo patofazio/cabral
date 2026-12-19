@@ -45,6 +45,21 @@ Fijate cómo pasan los faroles de Constitución, el semáforo de la 9 de Julio y
 
 La barra de teclado se desvanece durante la partida. Para volver a verla, llevá la mira al borde inferior o pausá. En las tarjetas de mejora, el segmento rojo indica el nivel que vas a obtener. Elegí con 1, 2 o 3, con clic, tocando la tarjeta o con el mando.
 
+### Realidad virtual (prototipo)
+
+En el navegador de Meta Quest 2 aparece **JUGAR EN VR · CONSTITUCIÓN** en la portada. Ponete de pie con espacio libre alrededor y mirá hacia donde querés tener la tronera al tocar el botón.
+
+| Acción | Quest |
+|---|---|
+| Disparar | Gatillo derecho |
+| Cubrirse | Agacharte, o grip derecho |
+| Moverse / rodar | Stick izquierdo / grip izquierdo, o correrte con el cuerpo |
+| Recargar / granada | A / B |
+| Furia / apoyo aéreo | X / Y |
+| Recalibrar la altura | Clic del stick izquierdo |
+
+WebXR requiere HTTPS. Para probarlo, abrí la página publicada en el navegador del Quest o conectá el casco por USB y usá `adb reverse tcp:8123 tcp:8123` con `npm run dev`. En la PC, `http://127.0.0.1:8123/?vr` abre una vista de prueba con los dos ojos lado a lado. El mouse apunta, J y L te asoman, K te agacha y Esc sale.
+
 Las ideas para las próximas versiones están en la [hoja de ruta](HOJA-DE-RUTA.md).
 
 ## Desarrollar
@@ -89,6 +104,7 @@ Son scripts clásicos que comparten ámbito y se cargan en el orden de `index.ht
 | `cabral.js` | Cabral en tercera persona: esqueleto, agachado, carrera y rodada |
 | `equipo.js`, `guante.js`, `premio.js` | Armas en primera persona y pantalla de premio |
 | `mando.js` | Mando, vibración y ayuda de puntería |
+| `vr.js` | Realidad virtual: un dibujo por ojo, tiro desde el control, controles del Quest y vista de prueba |
 | `paneles.js`, `portada.js` | Menús, opciones, medallas, logo y música |
 | `audio.js`, `foley.js` | Mezcla, secuenciador y efectos |
 | `bancoFx.js`, `grabaciones.js` | Grabaciones locales, variaciones y reproducción espacial |
