@@ -617,8 +617,15 @@ const pruebas={
     o.push(f.hp<f.max);
    }
    VR.apuntarA();VR.simular({baja:.35});await cuadros(40);o.push(VR.estado().agachado,protegido());
-   VR.simular({baja:0,fijo:false});VR.salir();o.push(state,VR.estado().activo,!document.querySelector('#vrPrueba'),fpv);return o})()`);
-  igual(r,['play',true,true,true,true,false,true,true,'ready',false,true,false]);
+   // el grip derecho agacha y se queda así hasta tocarlo otra vez
+   VR.simular({baja:0});await cuadros(30);const toque=async()=>{VR.simular({derecho:true});await cuadros(2);VR.simular({derecho:false});await cuadros(40)};
+   await toque();o.push(VR.estado().agacheBoton,VR.estado().bajada>.4,protegido());await toque();o.push(VR.estado().agacheBoton,protegido());
+   // una granada que cae se agarra y se devuelve
+   nades=[{foe:true,X0:0,Y0:1,Z0:10,gx:x,t:.6,T:1.75,rot:0,fuse:1.1,st:'land',trail:0,spin:0,hop:1}];
+   VR.simular({agarra:true});await cuadros(4);o.push(VR.estado().enMano);VR.apuntarA(0,1,12);await cuadros(2);VR.simular({agarra:false});await cuadros(2);
+   o.push(VR.estado().enMano,nades.filter(n=>!n.foe&&n.st==='fly').length);
+   VR.simular({baja:0,fijo:false});VR.apuntarA();VR.salir();o.push(state,VR.estado().activo,!document.querySelector('#vrPrueba'),fpv);return o})()`);
+  igual(r,['play',true,true,true,true,false,true,true,true,true,true,false,false,1,0,1,'ready',false,true,false]);
  },
 };
 

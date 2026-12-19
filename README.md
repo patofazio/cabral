@@ -52,13 +52,14 @@ En el navegador de Meta Quest 2 aparece **JUGAR EN VR · CONSTITUCIÓN** en la p
 | Acción | Quest |
 |---|---|
 | Disparar | Gatillo derecho |
-| Cubrirse | Agacharte, o grip derecho |
+| Cubrirse | Agacharte, o tocar el grip derecho (otra vez para pararte) |
+| Devolver una granada | Agarrarla de arriba de los sacos con el grip y tirarla |
 | Moverse / rodar | Stick izquierdo / grip izquierdo, o correrte con el cuerpo |
 | Recargar / granada | A / B |
 | Furia / apoyo aéreo | X / Y |
 | Recalibrar la altura | Clic del stick izquierdo |
 
-WebXR requiere HTTPS. Para probarlo, abrí la página publicada en el navegador del Quest o conectá el casco por USB y usá `adb reverse tcp:8123 tcp:8123` con `npm run dev`. En la PC, `http://127.0.0.1:8123/?vr` abre una vista de prueba con los dos ojos lado a lado. El mouse apunta, J y L te asoman, K te agacha y Esc sale.
+WebXR requiere HTTPS. Para probarlo, abrí la página publicada en el navegador del Quest o conectá el casco por USB y usá `adb reverse tcp:8123 tcp:8123` con `npm run dev`. En la PC, `http://127.0.0.1:8123/?vr` abre una vista de prueba con los dos ojos lado a lado. El mouse apunta, el clic derecho te agacha, J y L te asoman, K te agacha de verdad, U y O giran la cabeza, F agarra una granada y Esc sale.
 
 Las ideas para las próximas versiones están en la [hoja de ruta](HOJA-DE-RUTA.md).
 

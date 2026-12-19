@@ -2,8 +2,10 @@
 
 ## Sin publicar · Prototipo de realidad virtual
 
-- En Meta Quest 2 aparece **JUGAR EN VR · CONSTITUCIÓN** en la portada. Se juegan las tres oleadas de la estación desde una tronera, con profundidad real para cada ojo.
-- Te cubrís agachándote de verdad, o con el grip derecho. Asomarte o correrte con el cuerpo también te mueve en el juego.
+- En Meta Quest 2 aparece **JUGAR EN VR · CONSTITUCIÓN** en la portada. Se juegan las tres oleadas de la estación con profundidad real para cada ojo.
+- Estás dentro de la plaza: los sacos te quedan a medio metro y a la altura del pecho, y se rompen por tramo como en el juego. Alrededor hay piso mojado, cajas y barreras, faroles, edificios en la niebla y lluvia. La estación ya no se ve como una pantalla: se funde con el resto.
+- Te cubrís agachándote de verdad, o tocando el grip derecho, que te deja agachado hasta que lo volvés a tocar. Al disparar agachado te asomás por encima de los sacos.
+- Las granadas enemigas caen arriba de los sacos, frente a vos. Se agarran con el grip y se tiran de vuelta con el envión de la mano, o adonde apunta el control. Asomarte o correrte con el cuerpo también te mueve en el juego.
 - La pistola está en la mano. El tiro sale del control y pega donde se ve, también cuando te asomás. Vida, munición y avisos aparecen en la muñeca izquierda.
 - Sin sacudidas ni giros de cámara en el casco. Las explosiones y los impactos vibran en los controles.
 - Si el casco no llega a 72 cuadros, la escena del juego baja a 36 o 24 cuadros y la sala sigue a ritmo completo. El tablero muestra cuánto tarda cada cuadro.
