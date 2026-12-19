@@ -1,0 +1,32 @@
+; CABRAL · prueba para Meta Quest. El juego de navegador está en la carpeta de arriba y no depende de esto.
+config_version=5
+
+[application]
+
+config/name="CABRAL VR"
+config/description="Prueba de CABRAL en realidad virtual para Meta Quest 2: una oleada en la Estación Constitución."
+run/main_scene="res://escenas/principal.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://icono.png"
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+
+[physics]
+
+common/physics_ticks_per_second=72
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=1
+
+[xr]
+
+openxr/enabled=true
+openxr/extensions/hand_tracking=false
+shaders/enabled=true
