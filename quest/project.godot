@@ -28,5 +28,8 @@ anti_aliasing/quality/msaa_3d=1
 [xr]
 
 openxr/enabled=true
+openxr/foveation_level=2
+openxr/foveation_dynamic=true
+openxr/foveation_with_subsampled_images=false
 openxr/extensions/hand_tracking=false
 shaders/enabled=true

@@ -16,6 +16,34 @@ const SACOS_Z := -0.55
 const BAJADA := 0.5        # cuánto baja la vista al agacharse con el botón
 const OLEADA := ["soldado", "soldado", "soldado", "granadero", "soldado", "granadero", "soldado", "soldado", "granadero", "soldado"]
 
+const NIVELES := ["TRANQUILO", "NORMAL", "INTENSO"]
+var nivel := 1
+var pausa_ataque := 0.0
+var ultimo_atacante: Node
+var en_cobertura := 0.0
+var recuperando := false
+var racha := 0
+var mejor_racha := 0
+var premio_hasta := 0.0
+var ultimo_roce := [-1.0, -1.0]
+var tiro_pendiente := false
+const Guante := preload("res://scripts/guante.gd")
+var izquierda := Guante.new()
+var derecha := Guante.new()
+var restos := preload("res://scripts/restos.gd").new()
+var corredera: Node3D
+var cargador := Node3D.new()
+var manual := false
+var furia := 0
+var furia_s := 0.0
+var combo := 0
+var mejor_combo := 0
+var combo_hasta := 0.0
+var luna := DirectionalLight3D.new()
+var tormenta := 9.0
+var trueno := -1.0
+var destello := 0.0
+var punto_trueno := Vector3.ZERO
 var datos: Dictionary
 var xr: XRInterface
 var en_vr := false
@@ -24,16 +52,36 @@ var camara: XRCamera3D
 var mano_d: XRController3D
 var mano_i: XRController3D
 var pistola: Node3D
+var modelo := Node3D.new()
+var retroceso := 0.0
+var casquillos := MultiMeshInstance3D.new()
+var expulsados: Array[Dictionary] = []
 var boca: Node3D
 var laser: MeshInstance3D
 var mira: Sprite3D
+var marcas := {}
+var interceptadas := 0
+var aviso_intercepcion := 0.0
 var fogonazo: OmniLight3D
-var tablero: Label3D
-var cartel: Label3D
+const Interfaz := preload("res://scripts/interfaz.gd")
+var hud := Interfaz.new()
+var menu := Interfaz.new()
+var rendimiento := false
+var tablero: MeshInstance3D
+var cartel: MeshInstance3D
 var herida: MeshInstance3D
 
 var estado := "espera"     # espera, juego, ganaste, perdiste
 var vida := 100.0
+const ARMAS := ["PISTOLA", "ESCOPETA", "SUBFUSIL"]
+const CAPACIDAD := [12, 2, 24]
+const INTERVALO := [0.25, 0.60, 0.115]
+const FUERZA := [0.62, 0.93, 0.39]
+const DANIO := [1.7, 1.3, 1.15]
+const LARGO := [0.13, 0.35, 0.25]
+var modelos: Array[Node3D] = []
+var indice := 0
+var municion := CAPACIDAD.duplicate()
 var balas := 12
 var granadas := 3
 var recarga := 0.0
@@ -57,14 +105,20 @@ var sacos: Array = []
 var enemigos: Array = []
 var lista_granadas: Array = []
 var trazas: Array = []
+var proyectiles := preload("res://scripts/proyectiles.gd").new()
 var brillos: Array = []
 var texturas := {}
 var sonidos := {}
 var antes := {}
-var huella := {"left": [], "right": []}
+var balizas: Array[Sprite3D] = []
 var tiempo := 0.0
 var cuadros := 0
 var ms_cuadro := 0.0
+var ultimo_frame := 0
+var frames := 0
+var suma_us := 0
+var fps := 0.0
+var peor_us := 0
 
 # escritorio
 var mouse := Vector2(800, 450)
@@ -75,6 +129,8 @@ func _ready() -> void:
 	datos = JSON.parse_string(FileAccess.get_file_as_string("res://datos/escena.json"))
 	_crear_jugador()
 	_crear_mundo()
+	add_child(proyectiles)
+	add_child(restos)
 	_iniciar_xr()
 	_pasar_a("espera")
 	if "--prueba" in OS.get_cmdline_user_args():
@@ -90,13 +146,16 @@ func _iniciar_xr() -> void:
 		get_viewport().use_xr = true
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		if "foveation_level" in xr:
-			xr.foveation_level = 3
+			xr.foveation_level = 2
 			xr.foveation_dynamic = true
+		if 72.0 in xr.get_available_display_refresh_rates():
+			xr.set_display_refresh_rate(72.0)
 		var hz: float = xr.get_display_refresh_rate()
 		if hz > 0:
 			Engine.physics_ticks_per_second = int(round(hz))
 		xr.pose_recentered.connect(func(): calibrar = 0.4)
 	else:
+		tablero.scale = Vector3.ONE * 0.69
 		Engine.physics_ticks_per_second = 60
 		camara.position = Vector3(0, parado, 0)
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -183,6 +242,39 @@ func textura_brillo() -> Texture2D:
 		_brillo_tex = t
 	return _brillo_tex
 
+# Aro de granada y cruz de impacto compartidos. No crean luces.
+func marca(aro: bool) -> Texture2D:
+	if not marcas.has(aro):
+		var im := Image.create(96, 96, false, Image.FORMAT_RGBA8)
+		for y in 96:
+			for x in 96:
+				var d := Vector2(x - 47.5, y - 47.5).abs()
+				var r := d.length()
+				var ancho := absf(r - 36) if aro else absf(d.x - d.y)
+				var trazo := ancho < 4.5 if aro else ancho < 4 and r > 12 and r < 39
+				if aro and minf(d.x, d.y) < 2 and r > 24:
+					trazo = true
+				if trazo:
+					im.set_pixel(x, y, Color.WHITE)
+				elif ancho < 7 and r > 10 and r < 43:
+					im.set_pixel(x, y, Color(0, 0, 0, 0.85))
+		im.generate_mipmaps()
+		marcas[aro] = ImageTexture.create_from_image(im)
+	return marcas[aro]
+
+func confirmacion(pos: Vector3, color: Color) -> void:
+	var s := Sprite3D.new()
+	s.texture = marca(false)
+	s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	s.pixel_size = clampf(cabeza().distance_to(pos) * 0.045, 0.04, 0.84) / 96.0
+	s.shaded = false
+	s.no_depth_test = true
+	s.render_priority = 6
+	s.position = pos
+	s.modulate = color
+	add_child(s)
+	brillos.append({"n": s, "c": color, "t": 0.24, "max": 0.24})
+
 func brillo(pos: Vector3, c: Color, tam: float, vida_s: float) -> void:
 	var s := Sprite3D.new()
 	s.texture = textura_brillo()
@@ -211,7 +303,11 @@ func sonar(nombre: String, pos: Vector3, volumen := 0.0) -> void:
 	var p := AudioStreamPlayer3D.new()
 	p.stream = lista.pick_random()
 	p.volume_db = volumen
+	if nombre == "s0":
+		p.pitch_scale = [1.0, 0.72, 1.19][indice]
 	p.unit_size = 6.0
+	if nombre == "silbido":
+		p.panning_strength = 1.6
 	p.max_db = 6.0
 	p.position = pos
 	add_child(p)
@@ -251,17 +347,36 @@ func _crear_jugador() -> void:
 	# la pistola, en el espacio del rayo del control: -z hacia adelante
 	pistola = Node3D.new()
 	mano_d.add_child(pistola)
-	var acero := color_mat(Color(0.16, 0.17, 0.19))
-	acero.metallic = 0.6
-	acero.roughness = 0.4
-	caja(Vector3(0.032, 0.036, 0.19), acero, Vector3(0, 0.012, -0.03), pistola)
-	caja(Vector3(0.026, 0.012, 0.17), color_mat(Color(0.09, 0.09, 0.1)), Vector3(0, -0.004, -0.03), pistola)
-	var cacha := caja(Vector3(0.03, 0.1, 0.045), color_mat(Color(0.22, 0.15, 0.1)), Vector3(0, -0.05, 0.035), pistola)
-	cacha.rotation.x = 0.25
-	caja(Vector3(0.006, 0.008, 0.006), color_mat(Color(1, 0.55, 0.15), true), Vector3(0, 0.035, -0.115), pistola)
 	boca = Node3D.new()
 	boca.position = Vector3(0, 0.012, -0.13)
 	pistola.add_child(boca)
+	# El origen del modelo coincide con el punto de salida del disparo.
+	pistola.add_child(modelo)
+	_preparar_casquillos()
+	var metal := StandardMaterial3D.new()
+	metal.vertex_color_use_as_albedo = true
+	metal.roughness = 0.52
+	metal.metallic = 0.2
+	for escena in [preload("res://constitucion/pistola.glb"), preload("res://constitucion/escopeta.glb"), preload("res://constitucion/subfusil.glb")]:
+		var arma: Node3D = escena.instantiate()
+		modelo.add_child(arma)
+		arma.position = Vector3(0, 0.012, -LARGO[modelos.size()])
+		for parte in arma.find_children("*", "MeshInstance3D"):
+			parte.material_override = metal
+		modelos.append(arma)
+	corredera = preload("res://constitucion/corredera.glb").instantiate()
+	modelos[0].add_child(corredera)
+	for parte in corredera.find_children("*", "MeshInstance3D"):
+		parte.material_override = metal
+	caja(Vector3(0.003, 0.003, 0.003), color_mat(Color(1, 0.55, 0.15), true), Vector3(0, 0.015, 0.019), corredera)
+	derecha.derecha = true
+	mano_d.add_child(derecha)
+	mano_i.add_child(izquierda)
+	mano_i.add_child(cargador)
+	caja(Vector3(0.027,0.125,0.041),color_mat(Color("#353e47")),Vector3(0,0.049,0),cargador)
+	caja(Vector3(0.031,0.013,0.046),color_mat(Color("#bd9744")),Vector3(0,0.111,0),cargador)
+	cargador.hide()
+	_equipar(0)
 	laser = caja(Vector3(0.0022, 0.0022, 1.0), color_mat(Color(1, 0.2, 0.06, 0.45), true), Vector3(0, 0.012, -0.63), pistola)
 	laser.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	laser.material_override.disable_fog = true
@@ -279,30 +394,16 @@ func _crear_jugador() -> void:
 	fogonazo.light_energy = 0.0
 	boca.add_child(fogonazo)
 	# la mano izquierda y su tablero
-	caja(Vector3(0.05, 0.04, 0.11), color_mat(Color(0.13, 0.15, 0.17)), Vector3(0, -0.01, 0.02), mano_i)
-	tablero = Label3D.new()
-	tablero.font_size = 40
-	tablero.pixel_size = 0.0006
-	tablero.outline_size = 8
-	tablero.modulate = Color(0.95, 0.92, 0.85)
-	tablero.position = Vector3(0, 0.06, 0.02)
+	tablero = hud.montar(mano_i, false)
+	tablero.position = Vector3(0, 0.075, 0.094)
+	caja(Vector3(0.297,0.139,0.012),color_mat(Color("#30383b")),Vector3(0,0,-0.009),tablero)
+	caja(Vector3(0.07,0.008,0.011),color_mat(Color("#e8ae4b")),Vector3(0,-0.067,0),tablero)
 	tablero.rotation.x = -1.0
-	tablero.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	mano_i.add_child(tablero)
-	# el cartel de los mensajes y la herida pegada a la cara
-	cartel = Label3D.new()
-	cartel.font_size = 64
-	cartel.pixel_size = 0.0016
-	cartel.outline_size = 14
-	cartel.modulate = Color(1, 0.81, 0.3)
-	cartel.position = Vector3(0, 1.45, -1.4)
-	add_child(cartel)
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.albedo_color = Color(0.8, 0, 0, 0)
-	m.no_depth_test = true
-	m.disable_fog = true
+	cartel = menu.montar(self, true)
+	cartel.position = Vector3(0, 1.55, -1.6)
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://constitucion/dolor.gdshader")
+	m.render_priority = 8
 	herida = cuadro(Vector2(0.6, 0.4), m, Vector3(0, 0, -0.12), camara)
 	herida.visible = false
 
@@ -321,7 +422,6 @@ func _crear_mundo() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = entorno
 	add_child(we)
-	var luna := DirectionalLight3D.new()
 	luna.light_color = Color(0.6, 0.7, 0.9)
 	luna.light_energy = 0.35
 	luna.rotation = Vector3(-0.9, 0.5, 0)
@@ -329,21 +429,35 @@ func _crear_mundo() -> void:
 	# piso mojado
 	# el piso es un charco: deja ver, oscuro, el reflejo de la estación que está debajo
 	var piso := StandardMaterial3D.new()
-	piso.albedo_color = Color(0.075, 0.085, 0.105, 0.8)
+	piso.albedo_texture = preload("res://arte/texturas/baldosas.jpg")
+	piso.uv1_scale = Vector3(40, 16, 1)
+	piso.albedo_color = Color(0.63, 0.69, 0.79, 0.84)
 	piso.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	piso.roughness = 0.15
 	piso.metallic = 0.25
-	cuadro(Vector2(80, 80), piso, Vector3(0, 0, -10)).rotation.x = -PI / 2
+	# La vereda termina en z=-2. La calle comparte el borde, sin doble transparencia.
+	cuadro(Vector2(80, 32), piso, Vector3(0, 0, 14)).rotation.x = -PI / 2
+	var calle := piso.duplicate() as StandardMaterial3D
+	calle.albedo_texture = preload("res://arte/texturas/asfalto.jpg")
+	calle.uv1_scale = Vector3(20, 12, 1)
+	calle.albedo_color = Color(0.91, 0.94, 1, 0.83)
+	calle.roughness = 0.28
+	cuadro(Vector2(80, 48), calle, Vector3(0, 0, -26)).rotation.x = -PI / 2
 	# la estación: la pintura del juego, sin niebla para que conserve su luz
 	var e: Dictionary = datos.estacion
 	var fondo: float = datos.fondo
-	var me := material(tex("estacion"), true)
+	# Los últimos siete píxeles transparentes quedan bajo el piso para unir el reflejo.
+	const FACHADA := preload("res://arte/estacion_lowpoly.png")
+	var centro_y: float = e.alto * (0.5 - 7.5 / FACHADA.get_height()) - 0.01
+	var me := material(FACHADA, true)
 	me.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	me.disable_fog = true
-	cuadro(Vector2(e.ancho, e.alto), me, Vector3(0, e.alto / 2.0 - 0.05, -fondo))
+	cuadro(Vector2(e.ancho, e.alto), me, Vector3(0, centro_y, -fondo))
 	var reflejo := me.duplicate()
+	# Dibujar el reflejo antes de ambos pisos, aunque el centro de la calle quede más lejos.
+	reflejo.render_priority = -2
 	reflejo.albedo_color = Color(0.55, 0.55, 0.6)
-	var r := cuadro(Vector2(e.ancho, e.alto), reflejo, Vector3(0, -e.alto / 2.0 + 0.05, -fondo))
+	var r := cuadro(Vector2(e.ancho, e.alto), reflejo, Vector3(0, -centro_y, -fondo))
 	r.scale.y = -1
 	# edificios que cierran la plaza a los costados y atrás
 	var ventanas := _textura_ventanas()
@@ -357,14 +471,33 @@ func _crear_mundo() -> void:
 		mf.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		var f := cuadro(Vector2(d[2], d[3]), mf, Vector3(d[0], d[3] / 2.0, d[1]))
 		f.rotation.y = d[4]
+	# Dos siluetas laterales fuera del campo de tiro.
+	var puesto := preload("res://constitucion/puesto.glb").instantiate() as Node3D
+	puesto.position = Vector3(-8.8, 0, -10.9)
+	puesto.rotation.y = 0.58
+	add_child(puesto)
+	var subte := preload("res://constitucion/subte.glb").instantiate() as Node3D
+	subte.position = Vector3(8.4, 0, -10.5)
+	subte.rotation.y = -0.54
+	add_child(subte)
+	# Kenney. Las fachadas planas cierran el horizonte detrás de estas esquinas.
+	for lado in [-1,1]:
+		_urbano(preload("res://constitucion/ciudad/building-a.glb"),Vector3(lado*18,0,-16),-lado*PI/2,9)
+		_urbano(preload("res://constitucion/ciudad/building-d.glb"),Vector3(lado*17,0,-8),-lado*PI/2,8.5)
+		_urbano(preload("res://constitucion/ciudad/building-f.glb"),Vector3(lado*16,0,0),-lado*PI/2,9)
+		_urbano(preload("res://constitucion/ciudad/traffic-light.glb"),Vector3(lado*8.55,0,-8.3),1.48+lado*0.35,6.5)
+	_urbano(preload("res://constitucion/ciudad/taxi.glb"),Vector3(-7.65,0,-4.6),-0.48,1.15)
+	_urbano(preload("res://constitucion/ciudad/dumpster.glb"),Vector3(6.65,0,-5.5),0.6,5.2)
+	_urbano(preload("res://constitucion/ciudad/construction-barrier.glb"),Vector3(6.5,0,-3.4),1.1,7.0)
+	_transporte()
 	# faroles
 	for p in [Vector3(-4, 0, 2.5), Vector3(4, 0, 2.2), Vector3(-9, 0, -6), Vector3(9, 0, -6.5)]:
-		caja(Vector3(0.1, 3.8, 0.1), color_mat(Color(0.05, 0.06, 0.07)), p + Vector3(0, 1.9, 0))
+		_urbano(preload("res://constitucion/ciudad/light-curved.glb"),p,signf(p.x)*PI/2,5.65)
 		var l := OmniLight3D.new()
 		l.light_color = Color(1, 0.62, 0.3)
 		l.light_energy = 1.6
 		l.omni_range = 7.0
-		l.position = p + Vector3(0, 3.7, 0)
+		l.position = p + Vector3(-signf(p.x)*0.96, 3.68, 0)
 		add_child(l)
 		var s := Sprite3D.new()
 		s.texture = textura_brillo()
@@ -377,7 +510,65 @@ func _crear_mundo() -> void:
 	# utilería del juego alrededor tuyo
 	for u in [[-3.4, 1.3, "barrera"], [-4.6, -1.0, "cajas"], [-3.8, -3.6, "tambores"], [3.3, 1.1, "cajas"], [4.4, -1.6, "bolsas"], [4.2, -4.0, "auto"], [-1.8, -5.6, "bolsas"], [2.0, -5.8, "barrera"]]:
 		_utileria(u[2], Vector3(u[0], 0, -u[1]), false)  # [x, cuánto adelante, qué es]
-	# coberturas de la oleada
+	_armar_plaza()
+	_crear_sacos()
+	_crear_lluvia()
+
+func _transporte() -> void:
+	var bondi := MeshInstance3D.new()
+	bondi.mesh = preload("res://constitucion/ciudad/colectivo.res")
+	bondi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	bondi.position = Vector3(10.15,0,-18.8)
+	bondi.rotation.y = 0.83
+	add_child(bondi)
+	var destino := Label3D.new()
+	destino.text = "60  CONSTITUCIÓN"
+	destino.font_size = 64
+	destino.pixel_size = 0.0036
+	destino.modulate = Color("#ffcf66")
+	destino.outline_size = 12
+	destino.position = Vector3(-5.74,2.92,0)
+	destino.rotation.y = -PI/2
+	bondi.add_child(destino)
+	var movil := MeshInstance3D.new()
+	movil.mesh = preload("res://constitucion/ciudad/patrulla.res")
+	movil.position = Vector3(-7.5,0,-14.2)
+	movil.rotation.y = 0.55
+	movil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(movil)
+	for lado in [-1,1]:
+		var luz := Sprite3D.new()
+		luz.texture = textura_brillo()
+		luz.pixel_size = 0.95/64.0
+		luz.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		luz.shaded = false
+		luz.modulate = Color("#358fff") if lado < 0 else Color("#ff473c")
+		luz.position = Vector3(lado*0.36,1.74,0)
+		movil.add_child(luz)
+		balizas.append(luz)
+
+func _urbano(escena: PackedScene, sitio: Vector3, giro: float, escala: float) -> void:
+	var objeto := escena.instantiate() as Node3D
+	objeto.position = sitio
+	objeto.rotation.y = giro
+	objeto.scale = Vector3.ONE * escala
+	for parte in objeto.find_children("*","MeshInstance3D",true,false):
+		parte.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mat: StandardMaterial3D = parte.get_active_material(0).duplicate()
+		mat.albedo_color = Color("#5e6576") if escala >= 8 else Color("#acb1bd")
+		parte.material_override = mat
+	add_child(objeto)
+
+func _armar_plaza() -> void:
+	# Cada partida recrea las coberturas y los barriles destruidos.
+	for grupo in [coberturas, barriles]:
+		for anterior in grupo:
+			if is_instance_valid(anterior.cuerpo):
+				anterior.cuerpo.collision_layer = 0
+				anterior.cuerpo.queue_free()
+			if is_instance_valid(anterior.sprite):
+				anterior.sprite.queue_free()
+		grupo.clear()
 	for c in datos.coberturas:
 		var pos := Vector3(c.x, 0, -c.z)
 		var s := _utileria(c.tipo, pos, true)
@@ -393,8 +584,6 @@ func _crear_mundo() -> void:
 		var bar := {"pos": pos, "vida": 3.0, "sprite": s, "cuerpo": cuerpo}
 		cuerpo.set_meta("dueno", bar)
 		barriles.append(bar)
-	_crear_sacos()
-	_crear_lluvia()
 
 var _semilla := 0
 func _utileria(tipo: String, pos: Vector3, _juego: bool) -> Node3D:
@@ -441,7 +630,7 @@ func _ajustar_sacos() -> void:
 
 func _crear_lluvia() -> void:
 	var p := CPUParticles3D.new()
-	p.amount = 420
+	p.amount = 300
 	p.lifetime = 0.9
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	p.emission_box_extents = Vector3(7, 0.2, 7)
@@ -466,17 +655,91 @@ func _crear_lluvia() -> void:
 
 # ───────── estados de la partida ─────────
 func _pasar_a(e: String) -> void:
+	proyectiles.limpiar()
+	pistola.show()
+	mira.show()
+	tablero.show()
 	estado = e
 	desde_estado = tiempo
-	match e:
-		"espera":
-			cartel.text = "CABRAL · PRUEBA EN GODOT\nESTACIÓN CONSTITUCIÓN\n\nGatillo: disparar · A: recargar · B: granada\nAgachate, o tocá el grip derecho\nSi cae una granada, agarrala con el grip y tirala\nStick izquierdo: moverte\n\n▶ APRETÁ EL GATILLO PARA EMPEZAR"
-		"juego":
-			cartel.text = ""
-		"ganaste":
-			cartel.text = "OLEADA SUPERADA\n%d BAJAS\n\n▶ GATILLO: OTRA VEZ" % bajas
-		"perdiste":
-			cartel.text = "CAÍSTE EN COMBATE\n%d BAJAS\n\n▶ GATILLO: REINTENTAR" % bajas
+	_mostrar_menu()
+
+func _equipar(nuevo: int) -> void:
+	municion[indice] = balas
+	manual = false
+	cargador.hide()
+	indice = nuevo
+	for i in modelos.size():
+		modelos[i].visible = i == indice
+	boca.position.z = -LARGO[indice]
+	balas = municion[indice]
+	tiro_pendiente = false
+	recarga = 0.0
+	retroceso = 0.0
+
+func _mostrar_menu() -> void:
+	var jugando := estado == "juego"
+	cartel.visible = not jugando
+	if not jugando:
+		cartel.position = Vector3(cuerpo_x, camara.global_position.y - 0.03, -1.6)
+		herida.hide()
+	mano_i.visible = jugando
+	mano_d.visible = jugando
+	mira.visible = jugando
+	if not jugando:
+		menu.mostrar({"estado": estado, "nivel": nivel, "niveles": NIVELES, "vr": en_vr,
+			"totales": [bajas, interceptadas, mejor_racha, mejor_combo]})
+
+func puede_atacar(e: Node) -> bool:
+	if estado != "juego" or pausa_ataque > 0 or fichas >= (2 if nivel == 2 else 1):
+		return false
+	# Ceder el turno si hay otro soldado listo, sin bloquear al último superviviente.
+	if e == ultimo_atacante and nivel != 2:
+		for otro in enemigos:
+			if otro != e and not otro.muerto and otro.estado in ["oculto", "abierto"] and otro.reloj < 0.45:
+				return false
+	return true
+
+func terminar_ataque(e: Node) -> void:
+	ultimo_atacante = e
+	pausa_ataque = [1.45, 0.8, 0.18][nivel]
+
+func _recuperar(dt: float) -> void:
+	var h := cabeza()
+	var cubierto := h.y < alto_sacos(tramo_en(h.x)) and absf(h.x) < TRAMOS * TRAMO * 0.5 and h.z > SACOS_Z
+	en_cobertura = en_cobertura + dt if cubierto else 0.0
+	var limite: float = [100.0, 80.0, 55.0][nivel]
+	recuperando = vida > 0 and vida < limite and calma >= 1.5 and en_cobertura >= 1.0
+	if recuperando:
+		vida = minf(limite, vida + dt * (13.0 - nivel * 3.0))
+	elif vida > 0 and calma > 4.0 and vida < 40:
+		vida = minf(40, vida + 7 * dt)
+
+func sumar_esquiva() -> void:
+	if vida <= 0 or estado != "juego":
+		return
+	_cargar_furia(6)
+	racha += 1
+	mejor_racha = maxi(racha, mejor_racha)
+	if racha % 3 == 0:
+		vida = minf(100, vida + 5)
+		premio_hasta = tiempo + 1.2
+
+func lado_roce(vector: Vector3) -> int:
+	var lateral := vector.dot(camara.global_basis.x)
+	return 0 if absf(lateral) < 0.055 else int(signf(lateral))
+
+func roce(vector: Vector3) -> void:
+	var lado := lado_roce(vector)
+	var distancia := vector.length()
+	var fuerza := clampf((0.65 - distancia) / 0.5, 0, 1)
+	var oreja := camara.global_basis.x * lado
+	sonar("silbido", cabeza() + vector + oreja * 0.32, -17 + 9 * fuerza)
+	if lado == 0 or fuerza <= 0:
+		return
+	var i := 0 if lado < 0 else 1
+	if tiempo - ultimo_roce[i] >= 0.12:
+		ultimo_roce[i] = tiempo
+		vibrar(mano_i if lado < 0 else mano_d, 0.09 + 0.28 * fuerza, 0.045)
 
 func _empezar() -> void:
 	for n in enemigos:
@@ -485,17 +748,41 @@ func _empezar() -> void:
 	for g in lista_granadas:
 		g.queue_free()
 	lista_granadas.clear()
-	for c in coberturas:
-		c.enemigo = null
+	if estado != "espera":
+		_armar_plaza()
 	for s in sacos:
 		s.vida = 150.0
 	_ajustar_sacos()
+	furia = 0
+	furia_s = 0.0
+	combo = 0
+	mejor_combo = 0
+	combo_hasta = 0.0
 	vida = 100.0
-	balas = 12
+	municion = CAPACIDAD.duplicate()
+	balas = CAPACIDAD[indice]
+	_equipar(0)
 	granadas = 3
 	recarga = 0.0
 	bajas = 0
 	fichas = 0
+	cuerpo_x = 0
+	pausa_ataque = 0.0
+	ultimo_atacante = null
+	racha = 0
+	mejor_racha = 0
+	interceptadas = 0
+	aviso_intercepcion = 0
+	premio_hasta = 0
+	en_cobertura = 0
+	recuperando = false
+	retroceso = 0.0
+	expulsados.clear()
+	casquillos.multimesh.visible_instance_count = 0
+	calma = 0
+	dolor = 0
+	cadencia = 0
+	tiro_pendiente = false
 	cola = OLEADA.duplicate()
 	aparecer = 0.6
 	agachado_boton = false
@@ -527,35 +814,68 @@ func _alistar(tipo: String, en_posicion := false) -> bool:
 
 func murio_enemigo(e) -> void:
 	bajas += 1
+	combo = combo + 1 if tiempo <= combo_hasta else 1
+	combo_hasta = tiempo + 4.0
+	mejor_combo = maxi(combo, mejor_combo)
+	_cargar_furia(15 + mini(combo, 4) * 3)
 	if e.cobertura:
 		e.cobertura.enemigo = null
 
 # ───────── cada cuadro ─────────
+# Intervalo real entre frames de la app, independiente de los ticks de física.
+func _process(_delta: float) -> void:
+	for i in balizas.size():
+		balizas[i].modulate.a = 0.55 + 0.4*sin(tiempo*5.0+i*PI)
+	var ahora := Time.get_ticks_usec()
+	var intervalo := ahora - ultimo_frame
+	ultimo_frame = ahora
+	if intervalo > 1000000 or intervalo <= 0:
+		frames = 0
+		suma_us = 0
+		peor_us = 0
+		return
+	frames += 1
+	suma_us += intervalo
+	peor_us = maxi(peor_us, intervalo)
+	if suma_us >= 1000000:
+		ms_cuadro = suma_us / (1000.0 * frames)
+		fps = 1000.0 / ms_cuadro
+		if en_vr:
+			print("CABRAL %s %.1f FPS media %.2f ms max %.2f ms" % [estado, fps, ms_cuadro, peor_us / 1000.0])
+		frames = 0
+		suma_us = 0
+		peor_us = 0
+
 func _physics_process(dt: float) -> void:
-	var t0 := Time.get_ticks_usec()
 	tiempo += dt
 	_leer_cuerpo(dt)
 	var c := _controles()
 	match estado:
 		"espera", "ganaste", "perdiste":
+			if c.a:
+				nivel = (nivel + 1) % NIVELES.size()
+				_mostrar_menu()
+				vibrar(mano_d, 0.22, 0.04)
 			if c.gatillo and tiempo - desde_estado > 0.8:
 				_empezar()
 		"juego":
 			_jugar(dt, c)
+	var dt_enemigos := dt * minf(proyectiles.ritmo(dt), 0.46 if furia_s > 0 else 1.0)
+	pausa_ataque = maxf(0, pausa_ataque - dt_enemigos)
 	# Los que se borran quedan en la lista hasta el cuadro siguiente: no hay que volver a llamarlos.
 	var vale := func(n): return is_instance_valid(n) and not n.is_queued_for_deletion()
 	for e in enemigos.duplicate():
 		if vale.call(e):
-			e.paso(dt)
+			e.paso(dt_enemigos)
 	enemigos = enemigos.filter(vale)
 	for g in lista_granadas.duplicate():
 		if vale.call(g):
 			g.paso(dt)
 	lista_granadas = lista_granadas.filter(vale)
+	proyectiles.paso(dt_enemigos)
 	_apuntar()
 	_efectos(dt)
 	_tablero()
-	ms_cuadro = lerpf(ms_cuadro, (Time.get_ticks_usec() - t0) / 1000.0, 0.05)
 	cuadros += 1
 
 func _leer_cuerpo(dt: float) -> void:
@@ -571,16 +891,10 @@ func _leer_cuerpo(dt: float) -> void:
 		camara.position = camara.position.lerp(meta, minf(1, dt * 10))
 		_mano_escritorio()
 	# agacharse con el botón baja todo el cuerpo detrás de los sacos; al disparar te asomás
-	var asomado := estado == "juego" and _quiere_disparar() and agachado_boton
-	var meta_bajada := (BAJADA * (0.2 if asomado else 1.0)) if agachado_boton and estado == "juego" else 0.0
-	bajada = lerpf(bajada, meta_bajada, minf(1, dt * 9))
+	var asomado := estado == "juego" and (_quiere_disparar() or tiro_pendiente) and agachado_boton and balas > 0 and recarga <= 0
+	var meta_bajada := (0.0 if asomado else BAJADA) if agachado_boton and estado == "juego" else 0.0
+	bajada = move_toward(bajada, meta_bajada, dt * (2.6 if asomado else 1.9))
 	origen.position = Vector3(cuerpo_x, -bajada, 0)
-	for lado in ["left", "right"]:
-		var m: XRController3D = mano_i if lado == "left" else mano_d
-		var h: Array = huella[lado]
-		h.append([m.global_position, tiempo])
-		while h.size() > 6:
-			h.pop_front()
 
 func _mano_escritorio() -> void:
 	var vp := get_viewport()
@@ -590,21 +904,53 @@ func _mano_escritorio() -> void:
 	var objetivo := desde + dir * 25.0
 	mano_d.position = camara.position + Vector3(0.14, -0.22, -0.38)
 	mano_d.look_at(objetivo, Vector3.UP)
-	mano_i.position = camara.position + Vector3(-0.2, -0.3, -0.42)
+	mano_i.position = camara.position + Vector3(-0.235, -0.165, -0.465)
 	mano_i.rotation = Vector3(0.9, 0, 0)
 
 # El láser llega hasta lo primero que toca el tiro, y ahí aparece el punto de mira.
+func _obstaculo() -> Dictionary:
+	# La boca del arma larga puede sobresalir del parapeto aun con la mano detrás.
+	if indice == 0:
+		return {}
+	var inicio := mano_d.to_global(Vector3(0, boca.position.y, 0))
+	return rayo(inicio, boca.global_position, CAPA_SACOS)
+
+func _blanco(desde: Vector3, dir: Vector3, alcance := 60.0) -> Dictionary:
+	var r := rayo(desde, desde + dir * alcance, CAPA_MUNDO | CAPA_SACOS)
+	var cerca := proyectiles.interceptable(desde, dir, desde.distance_to(r.position) if r else alcance)
+	return cerca if cerca else r
+
 func _apuntar() -> void:
+	if estado != "juego" or not pistola.visible:
+		return
+	laser.material_override.albedo_color = Color(1, 0.2, 0.06, 0.45)
+	laser.scale.x = 1.0
+	laser.scale.y = 1.0
+	var bloqueo := _obstaculo()
+	laser.visible = bloqueo.is_empty()
+	if bloqueo:
+		mira.global_position = bloqueo.position
+		mira.pixel_size = 0.018 / 64.0
+		mira.modulate = Color(1, 0.25, 0.1, 0.9)
+		return
 	var desde := boca.global_position
 	var dir := -mano_d.global_transform.basis.z
-	var r := rayo(desde, desde + dir * 60.0, CAPA_MUNDO | CAPA_SACOS)
+	var r := _blanco(desde, dir)
 	var hasta: Vector3 = r.position if r else desde + dir * 60.0
 	var largo := desde.distance_to(hasta)
 	laser.scale.z = minf(largo, 60.0)
 	laser.position.z = boca.position.z - laser.scale.z / 2.0
 	mira.global_position = hasta - dir * 0.03
 	mira.pixel_size = (0.018 + largo * 0.006) / 64.0
-	var en_enemigo: bool = r and r.collider.get_meta("tipo", "") in ["cabeza", "cuerpo"]
+	var tipo: String = "bala" if r.has("bala") else r.collider.get_meta("tipo", "") if r else ""
+	if tipo in ["bala", "granada"]:
+		laser.material_override.albedo_color = Color(0.07, 1, 0.87, 0.8)
+		laser.scale.x = 1.8
+		laser.scale.y = 1.8
+		mira.modulate = Color(0.08, 1, 0.85)
+		mira.pixel_size *= 2.2
+		return
+	var en_enemigo := tipo in ["cabeza", "cuerpo"]
 	mira.modulate = Color(1, 0.95, 0.5, 1) if en_enemigo else Color(1, 0.25, 0.1, 0.9)
 
 func _quiere_disparar() -> bool:
@@ -637,6 +983,11 @@ func _controles() -> Dictionary:
 		c.b = boton.call("b", teclas.get(KEY_G, false))
 		c.recalibrar = false
 		c.mover = float(teclas.get(KEY_D, false)) - float(teclas.get(KEY_A, false))
+	c.cambiar = boton.call("arma", mano_i.is_button_pressed(&"ax_button") if en_vr else teclas.get(KEY_Q, false))
+	if boton.call("fps", mano_i.is_button_pressed(&"by_button") if en_vr else teclas.get(KEY_H, false)):
+		rendimiento = not rendimiento
+	c.furia = boton.call("furia", mano_d.is_button_pressed(&"primary_click") if en_vr else teclas.get(KEY_V, false))
+	c.manual = mano_i.is_button_pressed(&"trigger_click") if en_vr else teclas.get(KEY_M, false)
 	c.dispara = _quiere_disparar()
 	if c.recalibrar:
 		calibrar = 0.1
@@ -652,7 +1003,42 @@ func _unhandled_input(ev: InputEvent) -> void:
 		if ev.keycode == KEY_ESCAPE and ev.pressed:
 			get_tree().quit()
 
+func _cargar_furia(cantidad: int) -> void:
+	if estado != "juego" or furia_s > 0:
+		return
+	if furia < 100 and furia + cantidad >= 100:
+		vibrar(mano_i,0.45,0.13)
+	furia = mini(100, furia + cantidad)
+
+func _activar_furia() -> void:
+	if furia != 100 or furia_s > 0:
+		return
+	furia = 0
+	furia_s = 6.0
+	balas = CAPACIDAD[indice]
+	recarga = 0
+	manual = false
+	cargador.hide()
+	sonar("furia",cabeza() + Vector3.FORWARD,-5)
+	vibrar(mano_i,0.48,0.15)
+	vibrar(mano_d,0.48,0.15)
+
+func _recarga_manual(pulsado: bool, libre: bool) -> void:
+	# El gatillo izquierdo toma munición. Se acepta el gesto antes de tocar los mandos.
+	manual = pulsado and libre and balas < CAPACIDAD[indice] and recarga <= 0
+	if manual:
+		var destino := pistola.to_global(Vector3(0,-0.10,-0.065 if indice else 0.02))
+		if mano_i.global_position.distance_to(destino) < 0.21 or not en_vr:
+			manual = false
+			recarga = 0.38
+			sonar("r0",destino,-4)
+			vibrar(mano_i,0.45,0.08)
+	cargador.visible = manual
+
 func _jugar(dt: float, c: Dictionary) -> void:
+	furia_s = maxf(0,furia_s - dt)
+	if c.furia:
+		_activar_furia()
 	# moverse por detrás de los sacos
 	cuerpo_x = clampf(cuerpo_x + c.mover * 1.4 * dt, -3.3, 3.3)
 	# agarrar y tirar granadas, o agacharse con el grip derecho
@@ -660,21 +1046,41 @@ func _jugar(dt: float, c: Dictionary) -> void:
 	_agarrar(mano_i, c.grip_i, c.suelta_i, false)
 	if c.grip_d and not agarro_d:
 		agachado_boton = not agachado_boton
-	# el arma
+	var libre_i := not lista_granadas.any(func(g): return g.mano == mano_i)
+	var ocupada := lista_granadas.any(func(g): return g.mano == mano_d)
+	_recarga_manual(c.manual, libre_i and not ocupada and not c.a)
+	tablero.visible = libre_i and not manual
+	izquierda.animar(dt, not libre_i or manual, c.manual, false)
+	derecha.animar(dt, ocupada, c.dispara, not ocupada)
+	pistola.visible = not ocupada
+	mira.visible = not ocupada
+	if ocupada:
+		tiro_pendiente = false
+	if c.cambiar and not ocupada:
+		_equipar((indice + 1) % ARMAS.size())
+		cadencia = maxf(cadencia, 0.23)
+		vibrar(mano_i, 0.22, 0.045)
+		sonar("r3", mano_i.global_position, -10)
 	cadencia -= dt
 	if recarga > 0:
 		recarga -= dt
 		if recarga <= 0:
-			balas = 12
-	if c.a and recarga <= 0 and balas < 12:
-		recarga = 1.3
+			balas = CAPACIDAD[indice]
+			vibrar(mano_d, 0.33, 0.06)
+	if not ocupada and c.a and recarga <= 0 and balas < CAPACIDAD[indice]:
+		recarga = [1.3, 1.55, 1.65][indice]
 		sonar("r0", boca.global_position, -4)
-	if c.dispara and cadencia <= 0 and recarga <= 0:
+	if not ocupada and c.gatillo and agachado_boton and balas > 0 and recarga <= 0 and cadencia <= 0:
+		tiro_pendiente = true
+	if c.a or not agachado_boton:
+		tiro_pendiente = false
+	if not ocupada and (c.dispara or tiro_pendiente) and cadencia <= 0 and recarga <= 0 and (not agachado_boton or bajada <= 0.035 or balas == 0):
+		tiro_pendiente = false
 		if balas > 0:
 			_disparar()
 		elif c.gatillo:
 			sonar("r3", boca.global_position, -6)
-	if c.b and granadas > 0:
+	if not ocupada and c.b and granadas > 0:
 		granadas -= 1
 		var g := Granada.new()
 		g.juego = self
@@ -685,8 +1091,7 @@ func _jugar(dt: float, c: Dictionary) -> void:
 	# vida
 	calma += dt
 	dolor = maxf(0, dolor - dt)
-	if calma > 4.0 and vida < 40:
-		vida = minf(40, vida + 7 * dt)
+	_recuperar(dt)
 	# refuerzos
 	aparecer -= dt
 	var vivos := enemigos.filter(func(e): return not e.muerto).size()
@@ -699,26 +1104,59 @@ func _jugar(dt: float, c: Dictionary) -> void:
 		_pasar_a("ganaste")
 
 func _disparar() -> void:
-	balas -= 1
-	cadencia = 0.25
+	if furia_s <= 0:
+		balas -= 1
+	cadencia = INTERVALO[indice] * (0.78 if furia_s > 0 else 1.0)
 	var desde := boca.global_position
 	var dir := -mano_d.global_transform.basis.z
-	var r := rayo(desde, desde + dir * 80.0, CAPA_MUNDO | CAPA_SACOS)
-	var hasta: Vector3 = r.position if r else desde + dir * 80.0
+	var bloqueo := _obstaculo()
+	var r := bloqueo if bloqueo else _blanco(desde, dir)
+	var hasta: Vector3 = r.position if r else desde + dir * 24.0
 	sonar("s0", desde, -2)
 	fogonazo.light_energy = 3.0
 	brillo(desde + dir * 0.05, Color(1, 0.75, 0.35), 0.22, 0.06)
-	_traza(desde, hasta, Color(1, 0.85, 0.5), 160.0)
-	vibrar(mano_d, 0.6, 0.04)
-	if not r:
+	if not bloqueo:
+		_traza(desde, hasta)
+		if not r:
+			brillo(hasta, Color(0.35, 0.83, 1), 0.44, 0.13)
+	vibrar(mano_d, FUERZA[indice], 0.07 if indice == 1 else 0.04)
+	retroceso = 0.15
+	_expulsar()
+	_impacto(r, hasta)
+	if indice == 1 and not bloqueo:
+		# El centro coincide con el láser. Seis perdigones alrededor sin dibujar seis trazas.
+		for i in 6:
+			var angulo := i * TAU / 6
+			var lateral := mano_d.global_basis.x * cos(angulo) + mano_d.global_basis.y * sin(angulo)
+			var extra := _blanco(desde, (dir + lateral * 0.038).normalized(), 32.0)
+			if extra:
+				_impacto(extra, extra.position)
+
+func _intercepcion(pos: Vector3) -> void:
+	_cargar_furia(12)
+	interceptadas += 1
+	aviso_intercepcion = tiempo + 0.85
+	confirmacion(pos, Color(0.14, 1, 0.85))
+	brillo(pos, Color(0.22, 1, 0.94), 0.45, 0.18)
+	sonar("r3", pos, -7)
+	vibrar(mano_i, 0.22, 0.04)
+
+func _impacto(r: Dictionary, hasta: Vector3) -> void:
+	if r.has("bala"):
+		proyectiles.interceptar(r.bala)
+		_intercepcion(r.centro)
+		return
+	if not r or r.collider.is_queued_for_deletion():
 		return
 	var tipo: String = r.collider.get_meta("tipo", "")
 	var dueno = r.collider.get_meta("dueno", null)
 	match tipo:
 		"cabeza", "cuerpo":
-			dueno.herir(4.0 * 1.7 if tipo == "cabeza" else 1.7, tipo == "cabeza", hasta)
+			confirmacion(hasta, Color(1, 0.74, 0.12) if tipo == "cabeza" else Color.WHITE)
+			dueno.herir(DANIO[indice] * (4.0 if tipo == "cabeza" else 1.0), tipo == "cabeza", hasta)
 			brillo(hasta, Color(0.8, 0.05, 0.02), 0.25, 0.15)
 		"cobertura":
+			restos.emitir(hasta,dueno.tipo)
 			dueno.vida -= 4.0
 			brillo(hasta, Color(1, 0.8, 0.5), 0.12, 0.1)
 			if dueno.enemigo and dueno.enemigo.estado == "oculto":
@@ -726,13 +1164,20 @@ func _disparar() -> void:
 			if dueno.vida <= 0:
 				_romper_cobertura(dueno)
 		"barril":
+			restos.emitir(hasta,"barril")
 			dueno.vida -= 1
 			brillo(hasta, Color(1, 0.6, 0.2), 0.15, 0.1)
 			if dueno.vida <= 0:
 				_volar_barril(dueno)
 		"granada":
-			dueno.explotar()
+			if dueno.is_queued_for_deletion():
+				return
+			var interceptada: bool = dueno.estado == "vuelo" and not dueno.del_jugador
+			if interceptada:
+				_intercepcion(dueno.global_position)
+			dueno.explotar(interceptada)
 		"sacos":
+			restos.emitir(hasta,"sacos")
 			brillo(hasta, Color(0.8, 0.65, 0.45), 0.12, 0.12)
 		_:
 			brillo(hasta, Color(1, 0.8, 0.5), 0.1, 0.08)
@@ -740,6 +1185,7 @@ func _disparar() -> void:
 func _romper_cobertura(c: Dictionary) -> void:
 	if not is_instance_valid(c.cuerpo):
 		return
+	restos.emitir(c.pos + Vector3.UP*0.65,c.tipo,true)
 	c.sprite.scale = Vector3(1, 0.35, 1)  # queda el escombro
 	c.sprite.rotation.z = randf_range(-0.12, 0.12)
 	c.cuerpo.queue_free()
@@ -748,13 +1194,14 @@ func _romper_cobertura(c: Dictionary) -> void:
 	c.enemigo = null
 
 func _volar_barril(b: Dictionary) -> void:
-	if not is_instance_valid(b.cuerpo):
+	if not is_instance_valid(b.cuerpo) or b.cuerpo.is_queued_for_deletion():
 		return
 	b.cuerpo.queue_free()
 	b.sprite.queue_free()
 	explosion(b.pos + Vector3(0, 0.5, 0), 3.6, true)
 
-func explosion(pos: Vector3, radio: float, del_jugador: bool) -> void:
+func explosion(pos: Vector3, radio: float, del_jugador: bool, interceptada := false) -> void:
+	restos.emitir(pos,"barril",true)
 	sonar("explosion", pos, 4)
 	brillo(pos, Color(1, 0.6, 0.2), radio * 1.4, 0.35)
 	brillo(pos + Vector3(0, 0.5, 0), Color(1, 0.9, 0.6), radio * 0.6, 0.18)
@@ -779,12 +1226,12 @@ func explosion(pos: Vector3, radio: float, del_jugador: bool) -> void:
 	for i in TRAMOS:
 		var s: Dictionary = sacos[i]
 		var d: float = Vector3(s.raiz.position.x, 0.6, SACOS_Z).distance_to(pos)
-		if d < 1.6:
+		if d < 1.6 and not interceptada:
 			s.vida -= 70.0 * (1.0 - d / 1.6)
 	_ajustar_sacos()
 	# vos: los sacos te protegen si están entre la explosión y tu cabeza
 	var dist := cabeza().distance_to(pos)
-	if dist < 2.4:
+	if dist < 2.4 and not interceptada:
 		var tapa := rayo(pos, cabeza(), CAPA_SACOS)
 		herir_jugador((40.0 if dist < 1.2 else 24.0) * (0.45 if tapa else 1.0))
 	if dist < 8:
@@ -794,6 +1241,8 @@ func explosion(pos: Vector3, radio: float, del_jugador: bool) -> void:
 func herir_jugador(n: float) -> void:
 	if estado != "juego":
 		return
+	racha = 0
+	premio_hasta = 0
 	vida = maxf(0, vida - n)
 	calma = 0
 	dolor = minf(0.6, 0.25 + n * 0.02)
@@ -801,51 +1250,28 @@ func herir_jugador(n: float) -> void:
 	vibrar(mano_i, 0.8, 0.1)
 	vibrar(mano_d, 0.8, 0.1)
 
-# Una bala enemiga: tarda en llegar, así podés agacharte. Los sacos la frenan.
-func bala_enemiga(desde: Vector3, apunta: Vector3, dano: float) -> void:
-	var dir := (apunta - desde).normalized()
-	var hasta := desde + dir * (desde.distance_to(apunta) + 2.0)
-	_traza(desde, hasta, Color(1, 0.4, 0.15), 45.0, func():
-		var tapa := rayo(desde, cabeza(), CAPA_SACOS)
-		if tapa:
-			brillo(tapa.position, Color(0.8, 0.65, 0.45), 0.18, 0.15)
-			return
-		var cerca := Geometry3D.get_closest_point_to_segment(cabeza(), desde, hasta)
-		if cerca.distance_to(cabeza()) < 0.24:
-			herir_jugador(dano)
-		elif cerca.distance_to(cabeza()) < 1.2:
-			sonar("s2", cerca, -16)
-	)
-
-func _traza(desde: Vector3, hasta: Vector3, c: Color, velocidad: float, al_llegar: Callable = Callable()) -> void:
-	var largo := minf(1.2, desde.distance_to(hasta) * 0.5)
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = c
+func _traza(desde: Vector3, hasta: Vector3) -> void:
+	var largo := desde.distance_to(hasta)
+	if largo < 0.01:
+		return
+	var m := color_mat(Color(0.24, 0.86, 1), true)
 	m.disable_fog = true
-	var mi := caja(Vector3(0.012, 0.012, largo), m, desde)
-	if desde.distance_to(hasta) > 0.01:
-		mi.look_at_from_position(desde, hasta, Vector3.UP if absf((hasta - desde).normalized().y) < 0.99 else Vector3.RIGHT)
-	trazas.append({"n": mi, "desde": desde, "hasta": hasta, "t": 0.0, "dur": desde.distance_to(hasta) / velocidad, "fin": al_llegar})
+	var centro := desde.lerp(hasta, 0.5)
+	var mi := caja(Vector3(0.009, 0.009, largo), m, centro)
+	mi.look_at(hasta, Vector3.UP if absf((hasta - desde).normalized().y) < 0.99 else Vector3.RIGHT)
+	trazas.append({"n": mi, "t": 0.0, "dur": 0.105})
 
 func _agarrar(mano: XRController3D, aprieta: bool, suelta: bool, sin_distancia: bool) -> bool:
-	var lado := "left" if mano == mano_i else "right"
 	for g in lista_granadas:
 		if g.mano == mano:
 			if suelta:
-				var h: Array = huella[lado]
-				var v := Vector3.ZERO
-				if h.size() > 3:
-					v = (h[-1][0] - h[0][0]) / maxf(0.016, h[-1][1] - h[0][1])
-				if v.length() < 1.2:
-					v = -mano.global_transform.basis.z * 10.0 + Vector3(0, 2.5, 0)
-				g.soltar(v)
+				g.soltar()
 				vibrar(mano, 0.4, 0.05)
 			return true
 	if not aprieta:
 		return false
 	var mejor = null
-	var d0 := 99.0 if sin_distancia else 0.4
+	var d0 := 99.0 if sin_distancia else 0.55
 	for g in lista_granadas:
 		if g.estado == "suelo" and not g.del_jugador:
 			var d: float = g.global_position.distance_to(mano.global_position)
@@ -859,7 +1285,71 @@ func _agarrar(mano: XRController3D, aprieta: bool, suelta: bool, sin_distancia: 
 		return true
 	return false
 
+# Solo se mueve el modelo. El rayo, el láser y la cámara siguen al control.
+func _preparar_casquillos() -> void:
+	var cilindro := CylinderMesh.new()
+	cilindro.radial_segments = 8
+	cilindro.rings = 0
+	cilindro.top_radius = 0.0048
+	cilindro.bottom_radius = 0.0052
+	cilindro.height = 0.019
+	cilindro.material = color_mat(Color(0.88, 0.63, 0.24))
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = cilindro
+	mm.instance_count = 4
+	mm.visible_instance_count = 0
+	casquillos.multimesh = mm
+	casquillos.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(casquillos)
+
+func _expulsar() -> void:
+	if expulsados.size() >= 4:
+		return
+	var base := pistola.global_basis
+	var v := base.x * 1.45 + Vector3.UP * 1.1 + base.z * 0.24
+	expulsados.append({"p": pistola.to_global(Vector3(0.019, 0.022, -0.025)), "v": v, "base": base, "edad": 0.0})
+
+func _animar_arma(dt: float) -> void:
+	retroceso = maxf(0.0, retroceso - dt)
+	var u := 1.0 - retroceso / 0.15
+	var golpe := minf(u * 6, 1.0) * (1.0 - u) ** 2
+	modelo.rotation.x = golpe * [0.105, 0.16, 0.055][indice]
+	modelo.position.z = golpe * 0.018
+	corredera.position.z = 0.033 if indice == 0 and balas == 0 else 0.039 * golpe
+	if recarga > 0:
+		modelo.rotation.x -= 0.24 * minf(1,recarga*4)
+	if expulsados.is_empty():
+		return
+	while not expulsados.is_empty() and expulsados[0].edad + dt >= 0.7:
+		var viejo: Dictionary = expulsados.pop_front()
+		var piso: Vector3 = viejo.p + viejo.v * 0.7
+		piso.y = 0.04
+		sonar("casquillo",piso,-19)
+	for i in expulsados.size():
+		var c := expulsados[i]
+		c.edad += dt
+		var t: float = c.edad
+		var pos: Vector3 = c.p + c.v * t + Vector3.DOWN * (4.9 * t * t)
+		var base: Basis = c.base.rotated(Vector3.FORWARD, t * 22)
+		casquillos.multimesh.set_instance_transform(i, Transform3D(base, pos))
+	casquillos.multimesh.visible_instance_count = expulsados.size()
+
 func _efectos(dt: float) -> void:
+	_animar_arma(dt)
+	tormenta -= dt
+	if tormenta <= 0:
+		tormenta = randf_range(17,30)
+		trueno = randf_range(0.75,1.65)
+		destello = 0.65
+		punto_trueno = Vector3(randf_range(-12,12),5,-8)
+	if trueno > 0:
+		trueno -= dt
+		if trueno <= 0:
+			sonar("trueno",punto_trueno,-2)
+	if destello > 0:
+		destello = maxf(0,destello-dt)
+		luna.light_energy = 0.35 + sin(PI*destello/0.65)*0.9
 	fogonazo.light_energy = maxf(0, fogonazo.light_energy - dt * 60)
 	for b in brillos.duplicate():
 		b.t -= dt
@@ -875,26 +1365,48 @@ func _efectos(dt: float) -> void:
 		if u >= 1:
 			tr.n.queue_free()
 			trazas.erase(tr)
-			if tr.fin.is_valid():
-				tr.fin.call()
 		else:
-			tr.n.global_position = tr.desde.lerp(tr.hasta, u)
-	herida.visible = dolor > 0 or (estado == "juego" and vida < 30)
-	herida.material_override.albedo_color.a = clampf(dolor * 0.7 + (0.15 if vida < 30 else 0.0), 0, 0.4)
+			tr.n.scale = Vector3(1.0 - u, 1.0 - u, 1)
+	herida.visible = estado == "juego" and (dolor > 0 or vida < 30)
+	if herida.visible:
+		herida.material_override.set_shader_parameter("intensidad", clampf(dolor + (0.22 if vida < 30 else 0.0), 0, 0.68))
 
 func _tablero() -> void:
+	if estado != "juego":
+		cartel.position = Vector3(cuerpo_x, camara.global_position.y - 0.03, -1.6)
+		return
 	if cuadros % 6 != 0:
 		return
 	var quedan := cola.size() + enemigos.filter(func(e): return not e.muerto).size()
 	var aviso := ""
-	if lista_granadas.any(func(g): return g.estado == "suelo" and not g.del_jugador):
+	if lista_granadas.any(func(g): return g.estado == "mano"):
+		aviso = "\nMIRÁ EL DESTINO Y SOLTÁ"
+	elif lista_granadas.any(func(g): return g.estado == "suelo" and not g.del_jugador):
 		aviso = "\n¡GRANADA! AGARRALA Y TIRALA"
+	elif tiempo < aviso_intercepcion:
+		aviso = "\nINTERCEPCIONES ×%d" % interceptadas
+	elif lista_granadas.any(func(g): return g.estado == "vuelo"):
+		aviso = "\n¡GRANADA! DISPARÁ AL ARO"
 	elif recarga > 0:
-		aviso = "\nRECARGANDO"
+		aviso = "\nRECARGANDO  %.1f s" % recarga
 	elif balas == 0:
 		aviso = "\nSIN BALAS · A: RECARGAR"
-	tablero.text = "VIDA %d   BALAS %02d/12   ×%d\nQUEDAN %d   BAJAS %d%s\n%.1f ms · %d Hz%s" % [ceili(vida), balas, granadas, quedan, bajas, aviso, ms_cuadro, Engine.physics_ticks_per_second, "  · AGACHADO" if agachado_boton else ""]
-	cartel.position = Vector3(cuerpo_x, (camara.global_position.y if en_vr else parado) - 0.1, -1.4)
+	elif furia_s > 0:
+		aviso = "FURIA   %.1f s" % furia_s
+	elif furia == 100:
+		aviso = "FURIA   ·   STICK DERECHO" if en_vr else "V   ·   FURIA"
+	elif combo >= 2 and tiempo < combo_hasta:
+		aviso = "COMBO ×%d" % combo
+	elif tiempo < premio_hasta:
+		aviso = "\n¡%d ESQUIVAS! +5 VIDA" % racha
+	elif recuperando:
+		aviso = "\nRECUPERANDO VIDA"
+	elif racha > 0:
+		aviso = "\nESQUIVAS ×%d" % racha
+	if rendimiento and (aviso.is_empty() or aviso.contains("ESQUIVAS ×")):
+		aviso = "%.1f FPS   /   %.1f ms" % [fps, ms_cuadro]
+	hud.mostrar({"vida": ceili(vida), "arma": ARMAS[indice], "balas": balas, "maximo": CAPACIDAD[indice],
+		"furia": roundi(furia_s * 100/6) if furia_s > 0 else furia, "granadas": granadas, "quedan": quedan, "bajas": bajas, "aviso": aviso.strip_edges(), "cubierto": en_cobertura > 0})
 
 # ───────── capturas para revisar (godot --path quest -- --captura=carpeta) ─────────
 func _capturar(carpeta: String) -> void:
@@ -904,6 +1416,17 @@ func _capturar(carpeta: String) -> void:
 	for i in 20:
 		await get_tree().process_frame
 	await foto.call("godot_1_espera.png")
+	# Revisar la distribución de las etiquetas de Quest en la captura de escritorio.
+	menu.mostrar({"estado": "espera", "nivel": nivel, "niveles": NIVELES, "vr": true, "totales": [0,0,0]})
+	for i in 3:
+		await get_tree().process_frame
+	await foto.call("godot_menu_quest.png")
+	_mostrar_menu()
+	teclas[KEY_K] = true
+	for i in 24:
+		await get_tree().physics_frame
+	await foto.call("godot_menu_bajo.png")
+	teclas[KEY_K] = false
 	_empezar()
 	for i in 150:
 		await get_tree().physics_frame
@@ -917,6 +1440,81 @@ func _capturar(carpeta: String) -> void:
 	for i in 30:
 		await get_tree().physics_frame
 	await foto.call("godot_4_costado.png")
+	var g := Granada.new()
+	g.juego = self
+	add_child(g)
+	g.caer_en(Vector3(0, roundf(alto_sacos(2) / 0.15) * 0.15 + 0.07, SACOS_Z - 0.07))
+	camara.look_at(g.global_position)
+	g.paso(0.01)
+	await foto.call("godot_5_granada.png")
+	set_physics_process(false)
+	g.hide()
+	mira.hide()
+	mano_d.position = camara.position + Vector3(0.06, -0.12, -0.28)
+	mano_d.rotation = Vector3(0, 1.12, 0)
+	camara.look_at(mano_d.global_position + Vector3(-0.05, -0.015, 0))
+	await foto.call("godot_6_pistola.png")
+	for i in [1, 2]:
+		_equipar(i)
+		cuadros = 0
+		_tablero()
+		await foto.call("godot_arma_%d.png" % i)
+	_equipar(0)
+	_tablero()
+	camara.rotation = Vector3.ZERO
+	_mano_escritorio()
+	proyectiles.limpiar()
+	proyectiles.disparar(Vector3(-4, parado, -9), cabeza(), 5)
+	for tick in 56:
+		if tick == 15:
+			proyectiles.disparar(Vector3(-4, parado, -9), cabeza(), 5)
+		if tick > 36:
+			camara.position.x += 0.018
+		proyectiles.paso(1.0 / 72)
+	_mano_escritorio()
+	await foto.call("godot_7_esquiva.png")
+	proyectiles.limpiar()
+	g.show()
+	mano_i.position = camara.position + Vector3(-0.23, -0.14, -0.44)
+	mano_d.look_at(enemigos[0].global_position + Vector3.UP)
+	g.agarrar(mano_i)
+	izquierda.animar(0.25,true,false,false)
+	tablero.hide()
+	await foto.call("godot_8_devolucion.png")
+	g.hide()
+	var entrante := Granada.new()
+	entrante.juego = self
+	add_child(entrante)
+	entrante.volar(Vector3(-4, 1.7, -12), Vector3(0, 1.4, -0.6), 2.65)
+	entrante.paso(1.15)
+	entrante.paso(0.01)
+	mano_d.look_at(entrante.global_position)
+	mira.show()
+	await get_tree().physics_frame
+	_apuntar()
+	await foto.call("godot_9_interceptar.png")
+	_disparar()
+	await foto.call("godot_10_acierto.png")
+	camara.position.x = 0
+	for i in 10:
+		_efectos(0.05)
+	_pasar_a("ganaste")
+	for i in 4:
+		await get_tree().process_frame
+	await foto.call("godot_11_final.png")
+	cartel.hide()
+	var muestra := preload("res://scripts/infanteria.gd").new()
+	add_child(muestra)
+	muestra.position = Vector3(0, 0, -5)
+	muestra.rotation.y = -0.52
+	muestra.animar(0.04, "asoma", 0, 0, 0)
+	camara.position = Vector3(0,1.13,-3.15)
+	camara.look_at(muestra.position + Vector3.UP*0.94)
+	await foto.call("godot_12_soldado.png")
+	camara.position = Vector3(0,1.62,-9)
+	for punto in [Vector3(9,1.5,-16),Vector3(-7.5,1.1,-14.2)]:
+		camara.look_at(punto)
+		await foto.call("godot_13_bondi.png" if punto.x > 0 else "godot_14_patrulla.png")
 	get_tree().quit()
 
 # ───────── prueba automática (godot --headless -- --prueba) ─────────
@@ -948,7 +1546,14 @@ func _prueba_automatica() -> void:
 	mano_i.global_position = g.global_position + Vector3(0, 0.1, 0.1)
 	if not _agarrar(mano_i, true, false, false):
 		fallas.append("no se pudo agarrar la granada")
+	mano_d.look_at(e.global_position + Vector3.UP)
+	g.paso(0.01)
+	if g.objetivo == null or g.hasta.distance_to(g.desde) < 5.0:
+		fallas.append("asistencia sin alcance")
+	var llegada := g.hasta
 	_agarrar(mano_i, false, true, false)
+	if not g._arco(g.VUELO).is_equal_approx(llegada) or g.guia.visible:
+		fallas.append("arco de devolución")
 	if g.estado != "lanzada":
 		fallas.append("la granada no salió volando")
 	# 3. los sacos tapan una bala si estás agachado
@@ -961,5 +1566,152 @@ func _prueba_automatica() -> void:
 	await get_tree().physics_frame
 	if rayo(Vector3(0, 1.6, -10), cabeza(), CAPA_SACOS):
 		fallas.append("los sacos tapan de pie")
+	# 4. Simular a 72 Hz, sin depender de la puntería aleatoria de la oleada.
+	set_physics_process(false)
+	var paso := 1.0 / 72.0
+	for caso in ["directo", "esquiva", "sacos", "desviado"]:
+		proyectiles.limpiar()
+		camara.position = Vector3(0, 0.95 if caso == "sacos" else parado, 0)
+		var objetivo_bala := cabeza()
+		if caso == "desviado":
+			objetivo_bala.x += 0.5
+		var inicial := vida
+		proyectiles.disparar(Vector3(0, parado, -10), objetivo_bala, 5)
+		var hubo_foco := false
+		for tick in 150:
+			var factor := proyectiles.ritmo(paso)
+			if factor < 0.99:
+				hubo_foco = true
+			if caso == "esquiva" and hubo_foco:
+				camara.position.x = minf(0.34, camara.position.x + paso * 0.9)
+			proyectiles.paso(paso * factor)
+		if hubo_foco != (caso in ["directo", "esquiva"]):
+			fallas.append("aviso incorrecto: " + caso)
+		if not is_equal_approx(vida, inicial - (5.0 if caso == "directo" else 0.0)):
+			fallas.append("impacto incorrecto: " + caso)
+		if proyectiles.esquivas != int(caso == "esquiva") or not proyectiles.activas.is_empty():
+			fallas.append("trayectoria incorrecta: " + caso)
+	# V4: orientación de los oídos, premio, pausa, curación y retroceso.
+	camara.rotation.y = PI / 2
+	if lado_roce(Vector3.FORWARD * 0.3) != 1 or lado_roce(Vector3.BACK * 0.3) != -1 or lado_roce(Vector3.UP * 0.3) != 0:
+		fallas.append("lado del silbido con la cabeza girada")
+	camara.rotation.y = 0
+	roce(Vector3.LEFT * 0.25)
+	roce(Vector3.RIGHT * 0.25)
+	vida = 60
+	racha = 0
+	for i in 3:
+		sumar_esquiva()
+	if vida != 65 or racha != 3:
+		fallas.append("premio por esquivar")
+	herir_jugador(5)
+	if racha != 0:
+		fallas.append("racha tras impacto")
+	camara.position = Vector3(0, 0.95, 0)
+	calma = 2
+	_recuperar(1.0)
+	if not recuperando or vida != 70:
+		fallas.append("curación en cobertura")
+	camara.position.y = parado
+	_recuperar(1.0)
+	if recuperando or vida != 70:
+		fallas.append("curación fuera de cobertura")
+	fichas = 1
+	pausa_ataque = 0
+	for i in 3:
+		nivel = i
+		if puede_atacar(enemigos[0]) != (i == 2):
+			fallas.append("límite de atacantes " + NIVELES[i])
+	fichas = 0
+	terminar_ataque(enemigos[0])
+	if puede_atacar(enemigos[1]):
+		fallas.append("pausa entre ataques")
+	var punto := boca.global_position
+	retroceso = 0.15
+	_expulsar()
+	_animar_arma(0.03)
+	if modelo.rotation.x <= 0 or not boca.global_position.is_equal_approx(punto) or expulsados.is_empty():
+		fallas.append("retroceso o casquillo")
+	_animar_arma(0.8)
+	if not expulsados.is_empty() or modelo.rotation.x != 0:
+		fallas.append("fin del retroceso")
+	# V5: munición independiente, disparo y restauración de la plaza.
+	var restantes := balas
+	for i in [1, 2]:
+		_equipar(i)
+		_disparar()
+		if balas != CAPACIDAD[i] - 1 or not modelos[i].visible:
+			fallas.append("disparo de " + ARMAS[i])
+	_equipar(0)
+	if balas != restantes:
+		fallas.append("munición al volver a pistola")
+	_romper_cobertura(coberturas[0])
+	_volar_barril(barriles[0])
+	_pasar_a("perdiste")
+	_empezar()
+	if coberturas.size() != datos.coberturas.size() or barriles.size() != datos.barriles.size() or barriles[0].vida != 3 or coberturas[0].cuerpo.is_queued_for_deletion():
+		fallas.append("reinicio de la plaza")
+	# Intercepciones reales desde el controlador y comprobación de oclusión.
+	mano_d.global_position = Vector3(0, 1.85, 0)
+	mano_d.global_basis = Basis.IDENTITY
+	var origen_prueba := boca.global_position
+	var recta := Vector3.FORWARD
+	proyectiles.disparar(origen_prueba + recta * 4, origen_prueba, 5)
+	proyectiles.disparar(origen_prueba + recta * 2, origen_prueba, 5)
+	_apuntar()
+	_disparar()
+	if interceptadas != 1 or proyectiles.activas.size() != 1 or proyectiles.activas[0].pos.distance_to(origen_prueba) < 3.9:
+		fallas.append("intercepción de la bala más cercana")
+	proyectiles.limpiar()
+	var bajo := Vector3(0, 0.72, 0)
+	proyectiles.disparar(bajo + recta * 4, bajo, 5)
+	if _blanco(bajo, recta).has("bala"):
+		fallas.append("intercepción a través de sacos")
+	proyectiles.limpiar()
+	var entrante := Granada.new()
+	entrante.juego = self
+	add_child(entrante)
+	lista_granadas.append(entrante)
+	entrante.volar(origen_prueba + recta * 1.5, bajo, 2.65)
+	await get_tree().physics_frame
+	var salud := vida
+	_disparar()
+	if interceptadas != 2 or not entrante.is_queued_for_deletion() or vida != salud:
+		fallas.append("granada interceptada en vuelo")
+	# V6: guantes, recarga, furia, temporizadores e impactos bajo carga.
+	balas = 2
+	_recarga_manual(true, true)
+	if recarga <= 0 or manual:
+		fallas.append("recarga manual")
+	_cargar_furia(100)
+	_activar_furia()
+	_disparar()
+	if furia_s <= 0 or balas != CAPACIDAD[0] or furia != 0:
+		fallas.append("activación de furia")
+	for j in 10:
+		restos.emitir(Vector3(0,1,-4),"barril",true)
+	restos._process(0.02)
+	if restos.multimesh.visible_instance_count != 64:
+		fallas.append("presupuesto de partículas")
+	for j in 4:
+		izquierda.animar(0.1,true,true,false)
+		derecha.animar(0.1,false,true,true)
+	if izquierda.poses[1].size() < 15 or derecha.poses[2].size() < 15:
+		fallas.append("guantes")
+	for soldado in enemigos:
+		soldado.figura.animar(0.1,"correr",0.0,0.0,0.4)
+		for par in [["correr","Run_Gun"],["oculto","Duck"],["asoma","Idle_Shoot"],["lanza","Punch"],["muerto","Death"]]:
+			soldado.figura.animar(0.1,par[0],0.0,0.0,0.4)
+			if soldado.figura.reproductor.current_animation != par[1]:
+				fallas.append("soldado 3D " + par[0])
+	if balizas.size() != 2:
+		fallas.append("patrullero")
+	# Los sonidos de los casos simulados pueden seguir activos al salir.
+	for nodo in get_children():
+		if nodo is AudioStreamPlayer3D:
+			nodo.stop()
+			nodo.queue_free()
+	await get_tree().create_timer(0.35).timeout
 	print("PRUEBA ", "OK" if fallas.is_empty() else "FALLÓ: " + ", ".join(fallas))
 	get_tree().quit(0 if fallas.is_empty() else 1)
+
