@@ -46,7 +46,8 @@ func _ready() -> void:
 	figura = Sprite3D.new()
 	figura.texture = juego.tex("soldado_" + tipo)
 	figura.pixel_size = escala / PX_M
-	figura.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	figura.billboard = BaseMaterial3D.BILLBOARD_DISABLED  # te mira a vos, no a hacia dónde girás la cabeza
+	figura.double_sided = true
 	figura.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	figura.shaded = false
 	figura.modulate = Color(0.82, 0.82, 0.86)
@@ -153,6 +154,8 @@ func _morir(punto: Vector3, en_cabeza: bool) -> void:
 		juego.brillo(global_position + Vector3(0, 1.7, 0), Color(0.9, 0.05, 0.02), 0.45, 0.25)
 
 func paso(dt: float) -> void:
+	var al_jugador: Vector3 = juego.cabeza() - global_position
+	figura.rotation.y = atan2(al_jugador.x, al_jugador.z)
 	golpe -= dt
 	figura.modulate = Color(1.6, 0.5, 0.45) if golpe > 0 else Color(0.82, 0.82, 0.86)
 	if muerto:

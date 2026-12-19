@@ -6,6 +6,7 @@ extends Node3D
 
 const Enemigo := preload("res://scripts/enemigo.gd")
 const Granada := preload("res://scripts/granada.gd")
+const Construir := preload("res://scripts/construir.gd")
 
 const CAPA_MUNDO := 1      # coberturas, barriles, enemigos, granadas
 const CAPA_SACOS := 2      # tus sacos
@@ -24,6 +25,8 @@ var mano_d: XRController3D
 var mano_i: XRController3D
 var pistola: Node3D
 var boca: Node3D
+var laser: MeshInstance3D
+var mira: Sprite3D
 var fogonazo: OmniLight3D
 var tablero: Label3D
 var cartel: Label3D
@@ -259,8 +262,17 @@ func _crear_jugador() -> void:
 	boca = Node3D.new()
 	boca.position = Vector3(0, 0.012, -0.13)
 	pistola.add_child(boca)
-	var laser := caja(Vector3(0.002, 0.002, 0.5), color_mat(Color(1, 0.25, 0.08, 0.5), true), Vector3(0, 0.012, -0.38), pistola)
+	laser = caja(Vector3(0.0022, 0.0022, 1.0), color_mat(Color(1, 0.2, 0.06, 0.45), true), Vector3(0, 0.012, -0.63), pistola)
 	laser.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	laser.material_override.disable_fog = true
+	mira = Sprite3D.new()
+	mira.texture = textura_brillo()
+	mira.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	mira.shaded = false
+	mira.no_depth_test = true
+	mira.modulate = Color(1, 0.25, 0.1, 0.95)
+	mira.render_priority = 10
+	add_child(mira)
 	fogonazo = OmniLight3D.new()
 	fogonazo.light_color = Color(1, 0.7, 0.35)
 	fogonazo.omni_range = 5.0
@@ -384,19 +396,12 @@ func _crear_mundo() -> void:
 	_crear_sacos()
 	_crear_lluvia()
 
-func _utileria(tipo: String, pos: Vector3, juego: bool) -> Sprite3D:
-	var nombre := tipo if tipo.ends_with("_l") else tipo + "_l"
-	var d: Dictionary = datos.utileria[nombre]
-	var s := Sprite3D.new()
-	s.texture = tex(nombre)
-	s.pixel_size = 1.0 / d.px * (1.0 if juego else 1.1)
-	s.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	s.shaded = false
-	s.position = pos + Vector3((d.w / 2.0 - d.ox) * s.pixel_size, (d.oy - d.h / 2.0) * s.pixel_size, 0)
-	s.modulate = Color(0.9, 0.9, 0.9) if juego else Color(0.75, 0.75, 0.78)
-	add_child(s)
-	return s
+var _semilla := 0
+func _utileria(tipo: String, pos: Vector3, _juego: bool) -> Node3D:
+	_semilla += 1
+	var n := Construir.cobertura(tipo, pos, _semilla)
+	add_child(n)
+	return n
 
 func _textura_ventanas() -> Texture2D:
 	var im := Image.create(128, 256, false, Image.FORMAT_RGB8)
@@ -411,18 +416,14 @@ func _textura_ventanas() -> Texture2D:
 	return ImageTexture.create_from_image(im)
 
 func _crear_sacos() -> void:
-	var muro := material(tex("sacos_muro"), true, true)
-	muro.roughness = 0.95
-	var relleno := color_mat(Color(0.2, 0.16, 0.11))
+	# sacos de verdad, uno por uno, trabados como ladrillos y con dos hileras de fondo
 	for i in TRAMOS:
 		var x := (i - (TRAMOS - 1) / 2.0) * TRAMO
-		var raiz := Node3D.new()
-		raiz.position = Vector3(x, 0, SACOS_Z)
+		var raiz := Construir.muro_sacos(TRAMO, 1.6, false, i + 1)
+		raiz.position = Vector3(x, 0, SACOS_Z - 0.12)
 		add_child(raiz)
-		var frente := cuadro(Vector2(TRAMO + 0.06, 1.0), muro, Vector3(0, 0.5, 0), raiz)
-		var atras := caja(Vector3(TRAMO * 0.98, 1.0, 0.36), relleno, Vector3(0, 0.5, -0.2), raiz)
-		var cuerpo := cuerpo_fisico(Vector3(TRAMO, 1.0, 0.45), CAPA_SACOS, Vector3(x, 0.5, SACOS_Z - 0.18), "sacos", null)
-		var s := {"raiz": raiz, "frente": frente, "atras": atras, "cuerpo": cuerpo, "vida": 150.0, "alto": 1.3}
+		var cuerpo := cuerpo_fisico(Vector3(TRAMO, 1.0, 0.5), CAPA_SACOS, Vector3(x, 0.5, SACOS_Z - 0.18), "sacos", null)
+		var s := {"raiz": raiz, "cuerpo": cuerpo, "vida": 150.0, "alto": 1.3}
 		cuerpo.set_meta("dueno", s)
 		sacos.append(s)
 	_ajustar_sacos()
@@ -432,10 +433,8 @@ func _ajustar_sacos() -> void:
 		var s: Dictionary = sacos[i]
 		s.alto = maxf(0.6, parado - 0.33)
 		var h := alto_sacos(i)
-		s.frente.scale.y = h
-		s.frente.position.y = h / 2.0
-		s.atras.scale.y = maxf(0.05, h - 0.24)
-		s.atras.position.y = s.atras.scale.y / 2.0
+		var fin: Array = s.raiz.get_meta("fin_fila")
+		s.raiz.multimesh.visible_instance_count = fin[clampi(int(round(h / 0.15)) - 1, 0, fin.size() - 1)]
 		var forma: BoxShape3D = s.cuerpo.get_child(0).shape
 		forma.size.y = h
 		s.cuerpo.position.y = h / 2.0
@@ -543,12 +542,17 @@ func _physics_process(dt: float) -> void:
 				_empezar()
 		"juego":
 			_jugar(dt, c)
+	# Los que se borran quedan en la lista hasta el cuadro siguiente: no hay que volver a llamarlos.
+	var vale := func(n): return is_instance_valid(n) and not n.is_queued_for_deletion()
 	for e in enemigos.duplicate():
-		e.paso(dt)
-	enemigos = enemigos.filter(func(e): return is_instance_valid(e))
+		if vale.call(e):
+			e.paso(dt)
+	enemigos = enemigos.filter(vale)
 	for g in lista_granadas.duplicate():
-		g.paso(dt)
-	lista_granadas = lista_granadas.filter(func(g): return is_instance_valid(g))
+		if vale.call(g):
+			g.paso(dt)
+	lista_granadas = lista_granadas.filter(vale)
+	_apuntar()
 	_efectos(dt)
 	_tablero()
 	ms_cuadro = lerpf(ms_cuadro, (Time.get_ticks_usec() - t0) / 1000.0, 0.05)
@@ -588,6 +592,20 @@ func _mano_escritorio() -> void:
 	mano_d.look_at(objetivo, Vector3.UP)
 	mano_i.position = camara.position + Vector3(-0.2, -0.3, -0.42)
 	mano_i.rotation = Vector3(0.9, 0, 0)
+
+# El láser llega hasta lo primero que toca el tiro, y ahí aparece el punto de mira.
+func _apuntar() -> void:
+	var desde := boca.global_position
+	var dir := -mano_d.global_transform.basis.z
+	var r := rayo(desde, desde + dir * 60.0, CAPA_MUNDO | CAPA_SACOS)
+	var hasta: Vector3 = r.position if r else desde + dir * 60.0
+	var largo := desde.distance_to(hasta)
+	laser.scale.z = minf(largo, 60.0)
+	laser.position.z = boca.position.z - laser.scale.z / 2.0
+	mira.global_position = hasta - dir * 0.03
+	mira.pixel_size = (0.018 + largo * 0.006) / 64.0
+	var en_enemigo: bool = r and r.collider.get_meta("tipo", "") in ["cabeza", "cuerpo"]
+	mira.modulate = Color(1, 0.95, 0.5, 1) if en_enemigo else Color(1, 0.25, 0.1, 0.9)
 
 func _quiere_disparar() -> bool:
 	return mano_d.is_button_pressed(&"trigger_click") if en_vr else teclas.get(MOUSE_BUTTON_LEFT, false)
@@ -720,10 +738,10 @@ func _disparar() -> void:
 			brillo(hasta, Color(1, 0.8, 0.5), 0.1, 0.08)
 
 func _romper_cobertura(c: Dictionary) -> void:
-	if c.sprite.visible == false:
+	if not is_instance_valid(c.cuerpo):
 		return
-	c.sprite.modulate = Color(0.35, 0.33, 0.32)
-	c.sprite.scale = Vector3(1, 0.4, 1)
+	c.sprite.scale = Vector3(1, 0.35, 1)  # queda el escombro
+	c.sprite.rotation.z = randf_range(-0.12, 0.12)
 	c.cuerpo.queue_free()
 	if c.enemigo:
 		c.enemigo.sin_cobertura()
