@@ -38,7 +38,7 @@ function setupStage(){
 function advanceStage(dt){
  stageTime+=dt;healDelay-=dt;
  Profundidad.paso(dt);
- if(transition||(!queue.length&&!foes.some(f=>!f.dead))){alarm=null;return}
+ if(transition||((!queue.length||antesDelJefe()&&!alarm?.span)&&!foes.some(f=>!f.dead))){alarm=null;return}
  pasoAlarma(dt);
 }
 function scar(X,Z){

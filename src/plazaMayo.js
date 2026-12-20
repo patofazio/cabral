@@ -115,6 +115,10 @@ function crearPlazaMayo({azar,entonar,azul,rosa,plano,trazo,metal,placa,motas,lu
   }
  }
  const mayo={
+  guardar:()=>bocas.map(b=>b.desde===null?null:stageTime-b.desde),
+  restaurar(edades){
+   if(Array.isArray(edades))bocas.forEach((b,i)=>b.desde=cantidadValida(edades[i])?stageTime-edades[i]:null);
+  },
   iniciar(n){if(n===1){golpe=-10;for(const b of bocas)b.desde=null}},
   impacto(px,py){
    for(const b of bocas){

@@ -36,20 +36,24 @@ function arcoRecarga(){
 }
 
 // El golpe se aplica al esqueleto. El torso y la cabeza se mueven junto con sus zonas de impacto.
-function sacudir(f,px,pierna,cabeza){
- const lado=Math.sign(px-f.pose.px)||1;
+function sacudir(f,px,pierna,cabeza,ladoPierna=0){
+ // Al correr se cruzan los pies. Para el tropiezo manda la pieza alcanzada.
+ const lado=ladoPierna||Math.sign(px-f.pose.px)||1;
  const fuerza=(f.k.big?.33:1)*(cabeza?1.25:pierna?.65:1);
  f.leanV=clamp(f.leanV+lado*fuerza*5.6,-8,8);
  f.h=Math.max(.04,f.h-fuerza*(pierna?.32:.09));
  f.gun+=fuerza*.34;
  if(!f.k.big)f.stag=Math.max(f.stag,pierna?.35:.2);
+ f.reaccion={lado,zona:cabeza?'cabeza':pierna?'pierna':'torso',inicio:f.age,impulso:ARMAS_WEB[timbre()].impulso};
+ return f.reaccion;
 }
 
 function cartelCierre(){
  const u=2.3-transition;
  const titulo=practica?'FIN DEL EJERCICIO':hasNextRound()?'OLEADA SUPERADA':wave>=total()?'REPÚBLICA DEFENDIDA':'SECTOR ASEGURADO';
  const bajas=stat.kills-baseOleada.bajas;
- const detalle=bajas+(bajas===1?' BAJA':' BAJAS')+'   /   +'+(points-baseOleada.puntos)+' PTS'+(!golpes?'   /   SIN DAÑO':'');
+ const racha=!hasNextRound()||practica?'  /  MEJOR RACHA '+Rachas.mejor:'';
+ const detalle=bajas+(bajas===1?' BAJA':' BAJAS')+'  /  +'+(points-baseOleada.puntos)+' PTS'+racha+(!golpes?'  /  INTOCABLE':'');
  const a=smooth((u-.22)/.25)*smooth(transition/.28);
  c.save();c.globalAlpha=a;c.translate(800,280);c.rotate(-.032);
  if(!window.reducedMotion)c.translate(0,-22*(1-a));

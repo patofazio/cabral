@@ -145,8 +145,27 @@ const SFX=(()=>{
   boom:on((pan,size=1)=>{const o=out(pan*.7,.8);nz(o,{f:5000,f2:120,v:.8*size,d:.35});nz(o,{f:620,f2:50,v:1.1*size,d:1.1});tn(o,{f:105,f2:24,v:1.2*size,d:.85});
    for(let i=0;i<6;i++)nz(o,{f:R(1500,4500),type:'bandpass',q:4,v:.06,d:.05,at:.3+Math.random()*.7})}),
   hit:on(()=>{const o=out(0);tn(o,{f:950,f2:620,type:'triangle',v:.17,d:.035});nz(o,{f:900,v:.2,d:.04})}),
-  head:on(()=>{const o=out(0,.25);tn(o,{f:2350,f2:2250,v:.17,d:.22});tn(o,{f:3530,f2:3480,v:.09,d:.16});nz(o,{f:3200,type:'bandpass',q:2,v:.25,d:.05})}),
-  kill:on(n=>{const o=out(0,.15),b=440*Math.pow(2,Math.min(12,n||0)/12);tn(o,{f:b,v:.13,d:.08,type:'triangle'});tn(o,{f:b*1.5,v:.14,d:.15,at:.055,type:'triangle'});nz(o,{f:260,v:.35,d:.12})}),
+  head:on(()=>{
+   const o=out(0,.055);
+   // Golpe corto y seco, seguido por el chasquido del metal.
+   tn(o,{f:365,f2:98,v:.38,d:.085});
+   nz(o,{f:3900,f2:1750,type:'bandpass',q:1.3,v:.62,d:.075});
+   tn(o,{f:2270,f2:2110,v:.16,d:.13,at:.015});
+   tn(o,{f:3460,f2:3220,v:.07,d:.095,at:.016});
+  }),
+  kill:on((n,hito)=>{
+   const o=out(0,.12),b=392*Math.pow(2,Math.min(19,n-1)/12);
+   tn(o,{f:b,v:.14,d:.12,at:.035,type:'triangle'});
+   tn(o,{f:b*1.5,v:hito?.19:.1,d:hito?.25:.12,at:.086,type:'triangle'});
+   if(!hito||n<5)return;
+   // Redoble de caja. Pasa por el bus de efectos aunque la música esté apagada.
+   const golpes=n>=15?4:n>=8?3:2;
+   for(let i=0;i<golpes;i++){
+    const at=.105+.065*i,v=i===golpes-1?1:.55;
+    tn(o,{f:235,f2:152,v:.31*v,d:.12,at});
+    nz(o,{f:3400,f2:1500,type:'bandpass',q:.8,v:.38*v,d:.15,at});
+   }
+  }),
   armor:on(()=>{const o=out(0,.1);tn(o,{f:R(1500,2100),f2:1200,type:'square',v:.05,d:.05});nz(o,{f:4000,type:'bandpass',q:5,v:.2,d:.05})}),
   impact:on((kind,pan)=>{const o=out(pan,.08);
    if(kind==='metal'){tn(o,{f:R(1200,2600),f2:800,v:.06,d:.11});nz(o,{f:4200,type:'bandpass',q:3,v:.13,d:.05})}

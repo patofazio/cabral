@@ -287,6 +287,12 @@ function crearAvenidas({azar,entonar,ambar,azul,rosa,turquesa,violeta,plano,traz
   romperVidrio(p.x,p.y,7.5);moverHojas(p.x,p.y,7.5);
  }
  const avenida={
+  guardar:()=>({golpes,bombitas:bombitas.map(b=>b.rota)}),
+  restaurar(datos){
+   if(![0,1,2].includes(datos?.golpes)||!Array.isArray(datos.bombitas))return;
+   golpes=datos.golpes;ultimo=stageTime-5;
+   bombitas.forEach((b,i)=>b.rota=!!datos.bombitas[i]);
+  },
   iniciar(n){
    if(n!==1)return;
    golpes=0;rafaga=null;

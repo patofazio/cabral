@@ -1,16 +1,22 @@
 // Mini driver de Chrome headless (DevTools Protocol) sin dependencias.
 import {spawn} from 'node:child_process';
-import {mkdtempSync,writeFileSync,rmSync,existsSync} from 'node:fs';
+import {mkdtempSync,writeFileSync,rmSync,existsSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 const CHROME=process.env.CHROME||['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome','/usr/bin/chromium'].find(existsSync);
 if(!CHROME)throw Error('No encontré Chrome. Indicá la ruta en la variable CHROME.');
 export async function open(url,{w=1600,h=900}={}){
- const port=9300+Math.floor(Math.random()*500);
  const perfil=mkdtempSync(join(tmpdir(),'cabral-'));
- const p=spawn(CHROME,['--headless=new','--remote-debugging-port='+port,'--user-data-dir='+perfil,
+ const p=spawn(CHROME,['--headless=new','--remote-debugging-port=0','--user-data-dir='+perfil,
   '--no-first-run','--mute-audio','--autoplay-policy=no-user-gesture-required','--enable-gpu','--use-angle='+(process.env.ANGLE||'d3d11'),'--allow-file-access-from-files',`--window-size=${w},${h}`,'about:blank'],{stdio:'ignore'});
- let t;for(let i=0;i<80&&!t;i++){await new Promise(r=>setTimeout(r,150));try{t=(await(await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x=>x.type==='page')}catch{}}
+ // Chrome elige un puerto libre para este perfil, incluso con varias pruebas simultáneas.
+ let t;for(let i=0;i<120&&!t&&p.exitCode===null;i++){
+  await new Promise(r=>setTimeout(r,150));
+  try{
+   const port=Number(readFileSync(join(perfil,'DevToolsActivePort'),'utf8').split('\n')[0]);
+   t=(await(await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x=>x.type==='page');
+  }catch{}
+ }
  if(!t){p.kill();throw Error('Chrome no respondió')}
  const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);
  let id=0;const wait=new Map(),logs=[];

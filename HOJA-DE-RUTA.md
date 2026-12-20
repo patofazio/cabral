@@ -2,6 +2,8 @@
 
 La prioridad es que cada lugar de Buenos Aires se reconozca por lo que pasa durante el combate. Mantener la estética de historieta militar, el juego sin conexión y el HTML portátil.
 
+**Alcance para esta versión y las siguientes.** CABRAL web incluye la pantalla y el prototipo WebXR de `src/vr.js`. Las mejoras del motor son comunes. Adaptar la presentación y los controles cuando lo requiera cada vista. El prototipo WebXR puede avanzar a su ritmo sin frenar la campaña web. Quest nativo vive en `quest/` y se desarrolla por separado.
+
 ## 1.9 · Impacto
 
 - [x] Dar peso a los disparos con reacciones según la zona de impacto, siluetas de armas en primera persona, fogonazos y vainas diferenciados.
@@ -39,43 +41,135 @@ Cada lugar tiene un objeto que el jugador puede descubrir con la mira y una reac
 
 ## Instrucción
 
-- [x] Instrucción guiada en Constitución antes de la primera oleada, salteable y repetible desde Entrenamiento.
-- [x] Lecciones breves la primera vez que aparecen la furia, el apoyo aéreo, el recalentamiento y los tiradores.
+- [x] Reservar la instrucción guiada de Constitución y la guía de combate para **Entrenamiento**. Se abren a pedido, se pueden cerrar y se pueden repetir.
+- [x] Mantener el campo de tiro libre en todos los modos. Los consejos quedan en la guía y los avisos de medallas esperan a que termine la acción. Toda presentación de jefe debe congelar el combate desde el primer cuadro y poder saltearse.
 - [ ] Probar con jugadores nuevos si los blancos lejanos se encuentran rápido y si la recarga perfecta se entiende sin ayuda. Revisar la lectura de los carteles en teléfono.
 
-## 1.9.3 · Animaciones y peso del combate
+## 1.9.3 · Peso del combate (web, cerrada)
 
-- [ ] Explorar tropiezos, caídas según el impacto, apoyo de Cabral contra los sacos, recargas en primera persona y casquillos que rebotan. Mantener el aspecto natural de los rivales.
+Que se sienta la diferencia entre disparar una pistola y sostener una ráfaga de la MG. Mantener Canvas 2D, el aspecto natural de los rivales y las dos cámaras.
 
-## Realidad virtual · Meta Quest 2
+- [x] Diferenciar el tropiezo por un tiro en la pierna, el golpe de torso y la caída por un disparo a la cabeza. Tener en cuenta el lado del impacto y el arma. Conservar la trayectoria de las explosiones.
+- [x] Articular el brazo y la pierna afectados, dar peso al apoyo de Cabral sobre los sacos y distinguir los tramos destruidos.
+- [x] Mostrar la extracción, el cambio de cargador y el cierre en primera persona al ritmo del sonido. Respetar la recarga perfecta y la mejora de manos.
+- [x] Diferenciar el retroceso, el humo residual y las vainas. Sincronizar el sonido con el primer rebote.
+- [x] Suavizar el cambio manual de cámara sin desviar la mira. Conservar el regreso de la furia a la vista anterior.
+- [x] En la estación de WebXR, animar la pistola en la mano, mostrar las vainas en la escena y marcar la ventana de recarga perfecta en la muñeca.
+- [x] Ajustar la zancada al desplazamiento real, flexionar las piernas al terminar la rodada y apoyar las botas al caer. Evitar que se vea el recorte del arma al apuntar arriba.
+- [x] Probar en Chrome las seis armas, la rodada, la radio y la recarga desde cobertura con y sin movimiento reducido. Verificar el retroceso y el descenso por calor a 30, 60 y 120 Hz.
+- [x] Medir el HTML portátil con lluvia, ráfagas y explosiones frente al Capitán y al Comandante en ambas cámaras. En esta PC, Chrome sin interfaz registró 120 cuadros/s en las cuatro pasadas breves con el lienzo de 1600 × 900.
+- [x] Comprobar en ambas cámaras que la primera aparición de enemigos, la furia, el apoyo aéreo y el calor del arma dejan libre la mira en campaña, práctica, Balcón infinito y Desafío 32.
+
+### Validación en dispositivos
+
+- [ ] Validar en teléfono y con mando físicos, también con movimiento reducido. Jugar sesiones completas para comprobar la fluidez sostenida, la lectura de los impactos y el momento de la recarga perfecta.
+
+**Rendimiento web.** Apuntar a 60 FPS en PC y 30 FPS estables en teléfonos de gama media. Medir con lluvia, ráfagas, explosiones y jefes en ambas vistas. Evaluar WebGL solo si las mediciones o una limitación gráfica concreta lo justifican. Mantener el HTML portátil, el juego sin conexión y los controles de teclado y mouse, mando y pantalla táctil.
+
+## WebXR · Prototipo de navegador
 
 - [x] Prototipo en Constitución: el juego se dibuja una vez por ojo y se ve por una tronera fija a la distancia del parapeto. Incluye cobertura al agacharse, tiro desde el control, tablero en la muñeca y ritmo adaptable.
 - [ ] Probar en el Quest 2: si marea moverse con el stick y rodar, si los soldados se leen bien de perfil y cuántos cuadros se sostienen con lluvia y explosiones.
 - [ ] Según lo que salga, sumar los otros seis niveles, menús dentro del casco y opción para zurdos. Si los soldados planos no alcanzan, evaluar una escena en WebGL con modelos.
 
+## 1.9.4 · Línea de frente (web, cerrada)
+
+- [x] Guardar al inicio de cada nivel y antes de los capitanes de Avenida de Mayo y Plaza de Mayo y del Comandante del Cabildo. Esperar a que caiga el grupo anterior y se resuelvan los ataques pendientes.
+- [x] Leer el formato de 1.9.2 y 1.9.3 y actualizarlo al continuar. Probar la recarga de la página y dos derrotas seguidas en cada encuentro. Conservar dificultad, mejoras, puntos y bajas sin repetir premios.
+- [x] Restaurar los enemigos pendientes, el estado de los sacos, las coberturas, los barriles y los objetos del escenario. Al reintentar, asegurar al menos el 60 % de vida, el cargador lleno y una granada más las de la mejora. Aislar la campaña de los otros modos.
+- [x] Mostrar bajo el número de oleada el avance del despeje o el jefe que hay que vencer. Al despejar, dar el parte de resultados. Al caer, ofrecer reintentar desde el último punto. Probar la lectura en vista clásica, sin sonido y con movimiento reducido.
+- [x] Verificar el cambio de versión con el HTML portátil en la misma ruta y un perfil temporal de Chrome. Se cerró el navegador con una partida de 1.9.3 en Avenida de Mayo, se continuó en 1.9.4 hasta el Capitán y se volvió a abrir. Se conservaron 46.614 puntos, 61 bajas, Manos en nivel 2 y dificultad Heroico.
+**Validación pendiente con jugadores.** Evaluar el equilibrio del reintento y la lectura del objetivo en pantallas chicas antes de agregar las misiones especiales.
+
+## 1.9.5 · Racha de fuego (web, cerrada)
+
+Cerrada el 20/12/2026 y aprobada en el juego. La copia portátil de referencia es `dist/CABRAL-1.9.5.html` y el código queda en la etiqueta `v1.9.5` de `main`. Solo se corrigen errores que impidan seguir. Las validaciones con jugadores pendientes pasan a la 2.0.
+
+### Primera tanda · Combos, tiros a la cabeza y sonido
+
+| Bajas seguidas | Puntos | Racha |
+|---|---|---|
+| 2 | ×2 | Doble baja |
+| 3 | ×3 | Triple baja |
+| 5 | ×4 | Imparable |
+| 8 | ×5 | Devastador |
+| 12 | ×6 | Implacable |
+| 15 | ×7 | Legendario |
+| 20 | ×8 | Gloria eterna |
+
+- [x] Mostrar en un lateral el multiplicador, las bajas y el tiempo restante. Destacar los hitos con color, sonido ascendente y percusión. Incluir la mejor racha en el cierre del nivel.
+- [x] Marcar el tiro a la cabeza con una doble cruz carmesí y un golpe seco. En una baja, mostrar los puntos en dorado y contar las bajas de precisión consecutivas por separado.
+- [x] Mantener la mira libre, el movimiento reducido y la lectura sin sonido en ambas cámaras. En WebXR llevar el contador a la muñeca.
+- [x] Comparar puntajes con 1.9.4 y separar la carga del apoyo aéreo. Ocho bajas de 100 puntos, sin otros bonos, pasan de 1.700 a 2.600 puntos. La carga de apoyo sigue en 32,9 % sin mejoras en campaña.
+- [x] Verificar el punto de control del Capitán de Plaza de Mayo al pasar del HTML 1.9.4 al 1.9.5. Al retomar se conservaron los puntos, bajas, mejoras y dificultad. Los guardados anteriores no registraban la mejor racha del nivel, que empieza a medirse al retomar.
+- [x] Grabar y revisar una muestra con audio en Entrenamiento, en Constitución y Plaza del Congreso, con las dos cámaras.
+- [ ] Evaluar la escala de puntos en partidas completas y revisar el ritmo de los efectos en video con jugadores antes de cerrar la versión.
+
+### Segunda tanda · Bajas especiales y cámara lenta
+
+- [x] Implementar Francotirador, Masacre, Devolución al remitente, Reflejos, Intocable y Héroe de la patria. Aprovechar las medallas existentes y evitar avisos duplicados.
+- [x] Activar cámara lenta selectiva para tres bajas de precisión, última baja de la oleada a la cabeza, tiro decisivo contra un Pesado y golpe final al jefe. Sin zoom forzado y con la mira bajo control.
+- [ ] Ajustar la frecuencia y la mezcla después de jugar. Los tutoriales siguen exclusivamente en Entrenamiento.
+
 ## 2.0 · La batalla de Buenos Aires
 
-- Ampliar las articulaciones, las caídas según el impacto, el detalle del arsenal y las transiciones entre cámaras. Probar primero en Canvas y evaluar WebGL si hace falta.
-- Extender la gráfica de los jefes a los partes de radio, personajes secundarios, mapa de avance y epílogo. Mantener las escenas salteables.
-- Probar un objetivo especial por nivel, con vehículos y enemigos acordes al lugar.
+### Alpha · Último tren
 
-| Lugar | Prototipo de misión |
-|---|---|
-| Constitución | Defender el último tren hasta completar la evacuación. |
-| Obelisco | Localizar tiradores en edificios y despejar la avenida. |
-| Avenida de Mayo | Frenar un convoy blindado en movimiento. |
-| Plaza del Congreso | Resistir el asedio mientras caen las fachadas. |
-| Salón del Congreso | Sobrevivir a un apagón sin apoyo aéreo. |
-| Plaza de Mayo | Sostener la posición hasta que lleguen refuerzos. |
-| Cabildo | Enfrentar al comandante mientras se destruye el escenario. |
+Usar Constitución como nivel de referencia antes de extender el diseño. Conservar las tres oleadas y hacer que cada una cambie la prioridad del jugador.
 
-Agregar puntos de control antes de los grandes jefes. Probar que se pueda continuar una partida anterior sin perder progreso y que el reintento conserve las mejoras. Preparar un cierre cinematográfico.
+1. **Recuperar los accesos.** Despejar las entradas al andén al terminar el parte de misión.
+2. **Cubrir la evacuación.** Interceptar a quienes intentan cortar el paso. Mostrar cuánta gente falta por subir y avisar por radio qué acceso está en peligro.
+3. **Proteger la partida.** Defender el tren hasta que cruce la estación. La bocina y una viñeta confirman la salida.
+
+Validar con jugadores nuevos que entienden qué defender, reconocen las amenazas y saben por qué ganaron o perdieron. Probar la misión completa en ambas cámaras antes de producir las otras seis.
+
+### Beta · Buenos Aires bajo asedio
+
+| Lugar | Objetivo especial | Momento clave |
+|---|---|---|
+| Constitución | Proteger la evacuación. | El último tren parte en pleno combate. |
+| 9 de Julio · Obelisco | Localizar tiradores en altura y despejar la avenida. | Los destellos en las ventanas delatan sus posiciones. |
+| Avenida de Mayo | Interceptar un convoy enemigo. | El blindado pierde componentes mientras avanza. Distinguirlo de los camiones aliados. |
+| Plaza del Congreso | Impedir que la Legión alcance las escalinatas. | Un derrumbe cambia las coberturas disponibles. |
+| Salón del Congreso | Sobrevivir al apagón y recuperar la energía sin apoyo aéreo. | Los fogonazos y las luces de emergencia revelan a los atacantes. |
+| Plaza de Mayo | Sostener la posición hasta que lleguen refuerzos. | Entran los vehículos aliados y abren paso. |
+| Balcón del Cabildo | Derrotar al Comandante. | Cada fase del duelo destruye otra parte del balcón. |
+
+- [ ] Probar fuego de cobertura entre soldados, órdenes de los capitanes y reacciones a las bajas del grupo. Dar señales claras y tiempo para responder.
+- [ ] Equilibrar las 21 oleadas en las tres dificultades. Verificar las misiones especiales por separado en Entrenamiento y al retomarlas desde un punto de control.
+
+### Cierre de 2.0 · Campaña completa
+
+- [ ] Mapa animado de Buenos Aires con la ruta y los sectores recuperados. Extender la gráfica de los jefes a los partes de radio, dos o tres personajes recurrentes, comunicaciones interceptadas y viñetas entre niveles.
+- [ ] Música dinámica según la presión del combate, la entrada del jefe y el avance del objetivo. Respetar las opciones de música y permitir saltear cada escena.
+- [ ] Epílogo al amanecer sobre el río, plaza en silencio, bandera en pie y arreglo orquestal de la Marcha de San Lorenzo. Cerrar con viñetas y créditos.
 
 ## 2.1 · Gloria eterna
 
-- Especializaciones de granadero, tirador, artillero y comando. Explorar armas a elección, sinergias entre tarjetas, habilidades y equipo secundario.
-- Modo de jefes consecutivos, desafío diario con condiciones comunes, rangos, desbloqueos y estadísticas históricas con tarjeta de resultados para compartir.
-- Evaluar calificación por sector, rachas con respuestas de audio y efectos progresivos, contrarreloj, supervivencia con modificadores y enemigos de élite.
+Explorar armas a elección, equipo secundario y especializaciones que cambien la forma de jugar sin obligar a abandonar el arma favorita.
+
+| Especialización | Estilo | Habilidad a probar |
+|---|---|---|
+| Granadero | Control de grupos | Granada de fragmentación múltiple |
+| Tirador | Precisión | Concentración con ralentización temporal |
+| Artillero | Fuego sostenido | Munición reforzada y enfriamiento acelerado |
+| Comando | Movilidad | Rodada ofensiva y recarga en movimiento |
+
+- [ ] Probar sinergias entre tarjetas, habilidades y armas. Por ejemplo, combinar precisión y recarga para recuperar munición al encadenar disparos a la cabeza.
+
+## 2.2 · Condecoraciones
+
+- [ ] Calificar cada sector de S a D, explicar la nota y registrar estadísticas históricas, récords por arma y especialización, grados persistentes y medallas ilustradas.
+- [ ] Probar desbloqueos cosméticos y variantes de equipo.
+- [ ] Generar una tarjeta de resultados en PNG que se pueda descargar sin conexión.
+
+## 2.3 · Guerra sin fin
+
+1. Jefes consecutivos con los encuentros de la campaña.
+2. Supervivencia con modificadores a partir de Balcón infinito.
+3. Desafío diario con semilla y condiciones comunes, reproducible sin conexión.
+4. Contrarreloj por sector o campaña completa.
+5. Enemigos de élite con comportamientos propios.
 
 ## Ideas pendientes de decisión
 

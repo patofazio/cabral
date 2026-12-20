@@ -50,7 +50,7 @@ window.addEventListener('keydown',unlock,{once:true});
 
 // Cartela de historieta al empezar cada oleada: chica, para dejar libre la plaza.
 function chapter(){
- const a=clamp((intro-.3)*2,0,1),entry=window.reducedMotion?1:smooth((2.2-intro)*4.8);
+ const a=clamp((intro-1.2)*3,0,1),entry=window.reducedMotion?1:smooth((2.2-intro)*4.8);
  const name=sc.name;
  const tag=practica?'ENTRENAMIENTO  /  OLEADA '+round:campaign?'CAP. 0'+wave+'    /    OLEADA '+round+' DE '+roundsPerStage:'BALCÓN   /   OLEADA '+wave;
  c.save();c.globalAlpha=a*entry;c.translate(800-(1-entry)*190,236);

@@ -1,6 +1,6 @@
 'use strict';
 /* Todo lo que sobrevive al cerrar el juego: opciones, récords, partida guardada y medallas. */
-const VERSION='1.9.2';
+const VERSION='1.9.5';
 let practica=false; // nivel elegido a mano: no toca partida guardada, récords ni medallas
 const store={
  get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},
@@ -44,23 +44,45 @@ if(!DIFICULTAD[opciones.dificultad])opciones.dificultad='soldado';
 const dif=()=>challenge?DIFICULTAD.soldado:DIFICULTAD[opciones.dificultad]; // el desafío 32 es igual para todos
 const recordKey=()=>'cabral-record-'+(campaign?'campana':challenge?'desafio32':'balcon')+(challenge||opciones.dificultad==='soldado'?'':'-'+opciones.dificultad);
 
-// ───────── partida guardada: el comienzo de cada nivel de la campaña ─────────
+// El mismo espacio de guardado admite los inicios de nivel de 1.9.2 y 1.9.3.
+// Se convierte a v2 recién cuando se continúa una campaña válida.
 const PARTIDA='cabral-partida';
+const jefeDeNivel=n=>n===7?'jefe':n===3||n===6?'capitan':null;
+const cantidadValida=n=>Number.isFinite(n)&&n>=0;
+function controlValido(c,n){
+ const sc=SCENES[routeIds[n-1]],jefe=jefeDeNivel(n);
+ return jefe&&(c.mejorRacha===undefined||Number.isSafeInteger(c.mejorRacha)&&c.mejorRacha>=0)&&
+  c.round===roundsPerStage&&Array.isArray(c.pendientes)&&c.pendientes.length<=64&&
+  c.pendientes[0]===jefe&&c.pendientes.slice(1).every(k=>['soldado','tirador','pesado','granadero','demoledor'].includes(k))&&
+  Array.isArray(c.sacos)&&c.sacos.length===sacos.length&&c.sacos.every(h=>[0,1,2].includes(h))&&
+  Array.isArray(c.coberturas)&&c.coberturas.length===sc.covers.length&&c.coberturas.every(cantidadValida)&&
+  Array.isArray(c.barriles)&&c.barriles.length===sc.drums.length&&c.barriles.every(cantidadValida)&&
+  [c.bombs,c.reserva,c.x,c.golpes,c.base?.puntos,c.base?.bajas,c.total].every(cantidadValida);
+}
 function partida(){
  const p=store.get(PARTIDA);
- return p&&p.v===1&&p.wave>=1&&p.wave<=routeIds.length&&DIFICULTAD[p.dificultad]&&p.pk&&p.stat?p:null;
+ if(!p||![1,2].includes(p.v)||!Number.isInteger(p.wave)||p.wave<1||p.wave>routeIds.length||
+    !Object.hasOwn(DIFICULTAD,p.dificultad)||!p.pk||!p.stat||!p.maxHp||
+    ![p.points,p.hp,p.maxHp,p.fury,p.air,p.bestCombo].every(cantidadValida))return null;
+ if(!PERKS.every(([k])=>p.pk[k]===undefined||[0,1,2,3].includes(p.pk[k])))return null;
+ if(!['kills','shots','hits','heads','shot','reintentos'].every(k=>p.stat[k]===undefined||cantidadValida(p.stat[k])))return null;
+ if(p.v===1)return {...p,control:null};
+ return !p.control||controlValido(p.control,p.wave)?p:null;
 }
-function guardarPartida(){
- if(campaign&&!practica)store.set(PARTIDA,{v:1,wave,points,hp,maxHp,fury,air,bestCombo,pk,stat,dificultad:opciones.dificultad});
+function guardarPartida(control=null){
+ if(!campaign||practica)return;
+ const carga=furyT>0?Math.min(100,fury+100*furyT/furyDuration()):fury;
+ store.set(PARTIDA,{v:2,wave,points,hp,maxHp,fury:carga,air,bestCombo,pk,stat,dificultad:opciones.dificultad,control});
 }
 function cargarPartida(reintento){
- const p=partida();if(!p)return false;
+ const p=partida();if(!p)return null;
  campaign=true;challenge=false;opciones.dificultad=p.dificultad;reset();
  ({wave,points,maxHp,bestCombo,fury,air}=p);
  for(const k in pk)pk[k]=p.pk[k]||0;
- Object.assign(stat,p.stat);if(reintento)stat.reintentos++;
- hp=Math.max(p.hp,Math.round(maxHp*.6)); // volver a empezar un nivel casi muerto no es un desafío, es un castigo
- nextWave();guardarPartida();return true;
+ for(const k in stat)stat[k]=p.stat[k]||0;
+ if(reintento)stat.reintentos++;
+ hp=Math.max(p.hp,Math.round(maxHp*.6));
+ nextWave(p.control);guardarPartida(p.control);return p;
 }
 const borrarPartida=()=>{if(!practica)store.del(PARTIDA)};
 
@@ -87,10 +109,12 @@ const avisos=[];
 function medalla(id){
  if(practica||ganadas.has(id)||Instruccion.activa())return;
  ganadas.add(id);store.set('cabral-medallas',[...ganadas]);
- avisos.push(MEDALLAS.find(m=>m[0]===id));if(avisos.length===1)mostrarAviso();
+ avisos.push(MEDALLAS.find(m=>m[0]===id));
 }
+let mostrandoMedalla=false;
 function mostrarAviso(){
- const m=avisos[0],t=document.querySelector('#toast');if(!m)return;
+ if(state==='play'||mostrandoMedalla||!avisos.length)return;
+ const m=avisos.shift(),t=document.querySelector('#toast');mostrandoMedalla=true;
  t.querySelector('b').textContent=m[1];t.classList.add('on');SFX.reward();
- setTimeout(()=>{t.classList.remove('on');setTimeout(()=>{avisos.shift();mostrarAviso()},350)},2800);
+ setTimeout(()=>{t.classList.remove('on');setTimeout(()=>{mostrandoMedalla=false;mostrarAviso()},350)},2800);
 }

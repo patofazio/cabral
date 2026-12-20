@@ -113,21 +113,24 @@ function reset(){
 function build(){
  sc=SCENES[sector()];setupStage();
  covers=sc.covers.map(([sx,s,type])=>{const d=COVER[type];return{type,d,e:ART.props[type+'_'+sc.v],X:(sx-800)/s,Z:F/s,hp:d.hp,max:d.hp,foe:null,jolt:0,img:null,box:null}});covers.forEach(v=>c.drawImage(tex(v),0,0));
- drums=sc.drums.slice(0,wave>1?3:2).map(([sx,s])=>({X:(sx-800)/s,Z:F/s,hp:3,e:ART.props['explosivo_'+sc.v],box:null}));
+ drums=sc.drums.slice(0,wave>1?3:2).map(([sx,s],indice)=>({indice,X:(sx-800)/s,Z:F/s,hp:3,e:ART.props['explosivo_'+sc.v],box:null}));
 }
-function nextWave(){
- sacos.fill(2);limpiarCombate();enfriarDeGolpe();apagarFuria();
+function nextWave(control){
+ sacos.fill(2);reiniciarPostura();limpiarCombate();enfriarDeGolpe();apagarFuria();
+ boca=fpv?[800,655]:[858,652];
  round=1;
- dir=1;cover=roll=rest=reload=fire=hit=hurt=shake=transition=walking=slow=freeze=bloom=kick=kickV=flashT=comboT=tokens=yaw=0;
- combo=0;if(furyT>0)fury=Math.min(100,fury+100*furyT/furyDuration());furyT=0;soltarVista();x=800;agache=agacheV=asoma=asomo=asomoV=sosten=temblor=0;rolls=[0,0,0];rollNo=0;calm=9;recent=[];boss=null;gunX=800;gunY=640;reloadStep=3;
+ dir=1;cover=roll=rest=reload=fire=hit=hurt=shake=transition=walking=slow=freeze=bloom=kick=kickV=flashT=tokens=yaw=0;
+ Rachas.comenzar(true,control?.mejorRacha);if(furyT>0)fury=Math.min(100,fury+100*furyT/furyDuration());furyT=0;soltarVista();x=800;agache=agacheV=asoma=asomo=asomoV=sosten=temblor=0;rolls=[0,0,0];rollNo=0;calm=9;recent=[];boss=null;gunX=800;gunY=640;reloadStep=3;
  foes=[];shots=[];nades=[];fx=[];drops=[];decals=[];tracers=[];casings=[];late=[];flights=[];camion=null;charcos=[];lente=[];muerte=gatillo=0;strike=null;bombas=[];nextJet=rand(9,22);
  build();if(automatica())c.drawImage(brasa(),0,0);ammo=capacity();bombs=3+2*pk.granadas+reserva;reserva=0;
- beginRound();
+ if(control){
+  Profundidad.iniciar();restaurarEncuentro(control);cabeceraOleada();
+ }else beginRound();
 }
 function reinforce(){
  round++;
  hp=Math.min(maxHp,hp+10);bombs=Math.max(bombs,1+pk.granadas);
- combo=comboT=fire=hit=slow=freeze=tokens=0;
+ Rachas.comenzar(false);fire=hit=slow=freeze=tokens=0;
  recent=[];boss=null;alarm=null;foes=[];shots=[];nades=[];drops=[];
  for(const v of covers)v.foe=null;
  limpiarCombate();beginRound();SFX.wave()
@@ -153,8 +156,12 @@ function beginRound(){
  if(!campaign&&wave>=8&&wave%5!==0)queue.splice(8,0,'capitan');
  if(campaign&&(wave===3||wave===6)&&!hasNextRound())queue.splice(5,0,'capitan');
  if(campaign?wave===total()&&!hasNextRound():wave%5===0)queue.splice(campaign?queue.length:6,0,'jefe');
+ baseOleada.total=queue.length;
  spawn=0;intro=2.2;announce=null;botin=-1;pedirCamion();
  for(let i=0;i<3;i++)if(enlist(queue[0],round===1))queue.shift();
+ cabeceraOleada();
+}
+function cabeceraOleada(){
  $('#place').innerHTML='<i class="flag"></i>'+(practica?'ENTRENAMIENTO · ':campaign?'NIVEL '+wave+'/'+total()+' · ':'')+sc.name;
  $('#wave').textContent=String(campaign?round:wave).padStart(2,'0');$('#total').textContent=campaign?' / 03':'  ∞';
  const bars=campaign?roundsPerStage:5;$('#bars').innerHTML='<i></i>'.repeat(bars);
@@ -184,7 +191,7 @@ function enlist(kind,placed){
  if(kind==='demoledor'){f.tm=2.6;f.way=[[pick([-3,3]),13]]}
  if(cv)cv.foe=f;
  for(const i of[0,1])f.feet.push({X:f.X+(i?.17:-.17),Y:0,Z:f.Z,sx:0,sz:0,sw:0,on:true});
- if(kind==='jefe'||kind==='capitan'){boss=f;$('#boss').classList.toggle('commander',kind==='jefe');if(kind==='jefe')iniciarDuelo(f);$('#bossName').textContent=kind==='jefe'?'COMANDANTE':'CAPITÁN';if(kind==='jefe'){announce=null;SFX.entrada()}else{SFX.wave()}}
+ if(kind==='jefe'||kind==='capitan'){boss=f;f.golpesInicio=golpes;$('#boss').classList.toggle('commander',kind==='jefe');if(kind==='jefe')iniciarDuelo(f);$('#bossName').textContent=kind==='jefe'?'COMANDANTE':'CAPITÁN';if(kind==='jefe'){announce=null;SFX.entrada()}else{SFX.wave()}}
  foes.push(f);presentar(f);return true;
 }
 function route(f,cv){
@@ -310,12 +317,15 @@ function gait(f,dt,big){
   else{o.sw+=dt/.2;const e=smooth(o.sw);o.X=lerp(o.sx,tx,e);o.Z=lerp(o.sz,tz,e);o.Y=Math.sin(Math.PI*clamp(o.sw,0,1))*.09;if(o.sw>=1){o.on=true;o.Y=0;o.sw=0}}
  });
 }
-function die(f,from,head){
+function die(f,from,head,golpe){
+ if(from)f.reaccion=null;
  f.dead=.0001;f.arde=furyT>0;if(f.arde)SFX.incendio(panOf(f.X));release(f);leave(f);f.thr=-1;f.lock=0;f.h+=f.alto||0;f.alto=0;f.estela=[];
  if(f===boss){boss=null;ondas=[];cohetes=[];musica()}
  f.fall=Math.sign(f.leanV)||pick([-1,1]);f.vy=0;f.air=false;f.fv=0;
  if(from&&!f.k.big){
   const d=Math.hypot(f.X-from.X,f.Z-from.Z)||1;f.air=true;f.vx=(f.X-from.X)/d*rand(2,4.5);f.vz=(f.Z-from.Z)/d*2+.6;f.vy=rand(3.2,5.2);f.fall=Math.sign(f.vx)||1;f.spin=f.fall*rand(4,9);
+ }else if(golpe&&!from){
+  iniciarCaida(f,golpe);
  }else{
   f.vx=f.vx*.6+f.fall*rand(.2,.7);f.vz=f.vz*.4+rand(.3,1.1);
   if(head&&!f.k.big){f.leanV+=f.fall*rand(5,9);f.vz+=1.3;f.vx+=f.fall*.8} // latigazo hacia atrás
@@ -325,6 +335,7 @@ function die(f,from,head){
 const tendido=f=>{if(!f.ahogado)charco(f.X+Math.sign(Math.sin(f.lean))*.35,f.Z-.06,rand(1.5,2.2)*f.size,.5)}; // el charco crece bajo el cuerpo
 function corpse(f,dt){
  quemar(f,dt);f.Z=Math.min(f.Z,fondo());f.dead+=dt;f.flash-=dt;f.muzzle-=dt;f.age+=dt;
+ f.recoil=damp(f.recoil,0,16,dt);
  if(f.air){
   f.vy-=13*dt;f.h+=f.vy*dt;f.X+=f.vx*dt;f.Z+=f.vz*dt;f.lean+=f.spin*dt;
   if(f.h<.16&&f.vy<0){
@@ -339,10 +350,11 @@ function corpse(f,dt){
   }
   f.fv+=9.5*dt;if(f.h>.16)f.h=Math.max(.16,f.h-f.fv*dt);else if(!f.down){f.down=1;splash(f.X,f.Z,12);tendido(f);if(f.k.big)shake=Math.max(shake,.4)}
   const to=f.to??f.fall*1.48;f.leanV+=((to-f.lean)*34-f.leanV*7)*dt;f.lean+=f.leanV*dt;f.gun=damp(f.gun,1.1,5,dt);
-  for(const o of f.feet)o.Y=damp(o.Y,0,9,dt);
+  if(f.down)reposarPiernas(f,dt);
+  else for(const o of f.feet)o.Y=damp(o.Y,0,9,dt);
  }
 }
-function damage(f,n,head,from){
+function damage(f,n,head,from,golpe){
  if(f.dead||f.hp<=0||cine)return;
  if(f.escudo>0){golpeEscudo(f,n*(from?2.4:1));return} // las explosiones lo castigan más
  if(f.kind==='jefe'){if(f.exhausted)n*=NUCLEO_EXPUESTO;f.recibido+=n;if(f.aguante>0&&(f.aguante-=n)<=0)aturdir(f)}
@@ -351,29 +363,24 @@ function damage(f,n,head,from){
  if(!big)f.stag=Math.max(f.stag,.2);
  if(f.hp>0){head?SFX.head():big?SFX.armor():SFX.hit();return}
  if(f.kind==='jefe'&&f.phase<4){retorno(f);return}
- f.ahogado=f.agua;desangrar(f,head);die(f,from,head);kill(f,head,from);
+ f.ahogado=f.agua;desangrar(f,head);die(f,from,head,golpe);kill(f,head,from);
 }
 function kill(f,head,from){
- stat.kills++;hit=.25;marca=head?'cabeza':'baja';combo++;comboT=comboMax();bestCombo=Math.max(bestCombo,combo);
- const v=Math.round(f.k.score*(head?1.5:1)*mult()*dif().puntos);points+=v;
+ stat.kills++;hit=.25;marca=head?'cabeza':'baja';Rachas.baja(f,head);
  if(combo>=15)medalla('racha');if(f.kind==='capitan')medalla('capitan');if(f.kind==='jefe')medalla('comandante');if(bombardeando&&++bajasAire>=5)medalla('bombardeo');
- charge((head?9:6)*(f.k.big?3:1));if(!from)support((2.2+mult()*.9)*(head?1.3:1)*(f.k.big?2:1)); // las bombas no recargan el apoyo
+ charge((head?9:6)*(f.k.big?3:1));if(!from)support((2.2+escalaApoyo()*.9)*(head?1.3:1)*(f.k.big?2:1)); // las bombas no recargan el apoyo
  if(head){
-  stat.heads++;SFX.head();if(stat.heads>=25)medalla('ojo');freeze=.045;
+  stat.heads++;SFX.head();if(stat.heads>=25)medalla('ojo');freeze=window.reducedMotion?.045:.06;
   if(healDelay<=0&&hp<maxHp&&pk.sangre){hp=Math.min(maxHp,hp+4*pk.sangre*sustain());healDelay=.65*pressure()}
  }
- SFX.kill(combo);
  recent=recent.filter(t=>time-t<1.1);recent.push(time);
  const r=recent.length;if(r>=4)medalla('masacre');
- if(r>=2){points+=r*100;if(r===3&&slow<=0)slow=.55/(1+pressure())}
+ if(r>=2)points+=r*100;
  if(Math.random()<(f.k.big?1:.13)&&drops.length<2)
   drops.push({X:clamp(f.X,-5,5),Z:Math.max(6.6,f.Z-1.1),y:2.4,v:0,t:9.5,type:hp<45?'botiquin':pick(['botiquin','municion','granadas']),box:null});
- if(f.kind==='jefe'){slow=1.3;shake=1;for(let i=0;i<3;i++)late.push({t:.12+i*.2,fn:()=>explode(f.X+rand(-.6,.6),rand(.5,1.5),f.Z,1)})}
- if(!queue.length&&!foes.some(o=>!o.dead))slow=Math.max(slow,.52);
+ if(f.kind==='jefe'){shake=1;for(let i=0;i<3;i++)late.push({t:.12+i*.2,fn:()=>explode(f.X+rand(-.6,.6),rand(.5,1.5),f.Z,1)})}
 }
 let late=[];
-const comboMax=()=>3.4+1.5*pk.combo;
-const mult=()=>Math.min(8,1+Math.floor(combo/3));
 function charge(n){if(furyT<=0){const was=fury;fury=Math.min(100,fury+n*(1+.3*pk.furia)/(1+pressure()*.47));if(was<100&&fury>=100){say('Furia lista');SFX.perk()}}}
 function support(n){if(!strike){const was=air;air=Math.min(100,air+n*(1+.3*pk.enlace)/(1+pressure()*.51));if(was<100&&air>=100){say('Apoyo disponible');SFX.perk()}}}
 function say(t){announce={t,life:1.2}}
@@ -385,7 +392,7 @@ const nearPx=gx=>fpv?800+(gx-x):gx;
 const nearX=gx=>worldX(nearPx(gx),NEARZ);
 function lob(f,off){
  const h=f.pose?.hand||proj(f.X,1.6,f.Z);
- nades.push({foe:true,X0:worldX(h.x,f.Z),Y0:worldY(h.y,f.Z),Z0:f.Z-.2,gx:clamp(x+(off??rand(-50,50))+direction()*60,minX()+20,maxX()-20),t:0,T:1.75,rot:rand(0,12),fuse:Math.max(.7,1.15-pressure()*.13),st:'fly',trail:0});
+ nades.push({foe:true,lanzador:f,X0:worldX(h.x,f.Z),Y0:worldY(h.y,f.Z),Z0:f.Z-.2,gx:clamp(x+(off??rand(-50,50))+direction()*60,minX()+20,maxX()-20),t:0,T:1.75,rot:rand(0,12),fuse:Math.max(.7,1.15-pressure()*.13),st:'fly',trail:0});
  SFX.toss();
 }
 function aimWorld(){ // punto del mundo bajo la mira
@@ -408,7 +415,7 @@ function updateNade(n,dt){
   n.X=lerp(n.X0,X1,t);n.Z=lerp(n.Z0,Z1,t);n.Y=lerp(n.Y0,Y1,t)+4*(n.foe?(heavy()?1.5:2):1.7)*t*(1-t);
   if((n.trail-=dt)<=0){n.trail=.03;puff('smoke',n.X,n.Y,n.Z,{vy:.15,r:.07,gr:.22,life:.55,a:n.foe?.5:.3})}
   if(n.t>=1){
-   if(!n.foe){if(n.practica){boomFx(n.X,.2,n.Z,.55);SFX.boom(panOf(n.X),.5)}else explode(n.X,.2,n.Z,1+.15*pk.granadas);n.dead=true} // la de práctica no rompe nada
+   if(!n.foe){if(n.practica){boomFx(n.X,.2,n.Z,.55);SFX.boom(panOf(n.X),.5)}else explode(n.X,.2,n.Z,1+.15*pk.granadas,n.lanzador);n.dead=true} // la de práctica no rompe nada
    else{n.st='land';n.t=0;n.spin=9;n.hop=0;SFX.clink(clamp((n.gx-x)/500,-1,1))}
   }
  }else{
@@ -423,11 +430,14 @@ function blastPlayer(n){
  if(d<225)wound((d<110?40:24)*(protegido()?.45:1)*(roll>0?.5:1),n.gx-x);
  else points+=50;
 }
-function explode(X,Y,Z,size=1){
+function explode(X,Y,Z,size=1,lanzador){
  const R0=3.1*size;SFX.boom(panOf(X),1);shake=Math.max(shake,clamp(9/Z,.35,.9));boomFx(X,Y,Z,size);decals.push({X,Z,r:1.5*size,t:14});
  if(Instruccion.activa()){Instruccion.onda(X,Z,R0);return} // en la instrucción no se rompe nada
  Profundidad.onda(X,Y,Z,R0);
+ const antes=stat.kills,devuelta=lanzador&&!lanzador.dead;
  for(const f of foes)if(!f.dead){const d=Math.hypot(f.X-X,(f.Z-Z)*.75);if(d<R0)damage(f,f.k.big?15:14*(1.35-d/R0),false,{X,Z})}
+ if(stat.kills-antes>=4)Rachas.especial('MASACRE',3);
+ if(devuelta&&lanzador.dead)Rachas.especial('DEVOLUCIÓN AL REMITENTE',4);
  for(const v of covers)if(v.hp>0){const d=Math.hypot(Math.max(0,Math.abs(v.X-X)-v.d.w/2),(v.Z-Z)*.8);if(d<R0*.8)hurtCover(v,110*size*(1-d/R0))}
  for(const b of drums)if(b.hp>0&&Math.hypot(b.X-X,b.Z-Z)<R0*.85){b.hp=0;b.boom=.13}
  for(const o of nades)if(o.foe&&o.st==='fly'&&!o.dead&&Math.hypot(o.X-X,o.Y-Y,o.Z-Z)<R0*.7){o.dead=true;points+=200}
@@ -456,14 +466,16 @@ const timbre=()=>Math.min(wave,arsenal.length)-1;
 function shoot(){
  const fast=1+.18*pk.cadencia+(furyT>0?.35:0);fire+=weapon().interval/fast*pesadez();stat.shots++;
  if(furyT<=0)ammo=Math.max(0,ammo-1);
- SFX.gun(timbre(),automatica()&&furyT<=0?heat:0);if(!ammo&&furyT<=0)SFX.finCarga();flashT=.045;kickV+=wave>=6?300:wave<3?335:240;calentar();shake=Math.max(shake,.12);if(asomado())polvoDeSacos();
- casings.push({tier:timbre(),x:gunX+70,y:gunY+120,vx:rand(240,430),vy:rand(-520,-330),r:rand(0,6),vr:rand(-22,22),life:1});
+ SFX.gun(timbre(),automatica()&&furyT<=0?heat:0);if(!ammo&&furyT<=0)SFX.finCarga();flashT=.045;
+ kickV+=ARMAS_WEB[timbre()].retroceso;
+ calentar();shake=Math.max(shake,.12);if(asomado())polvoDeSacos();
+ expulsarVaina();
  const sp=(3+bloom*25)/(1+.8*pk.pulso),a=rand(0,6.283),q=Math.sqrt(Math.random())*sp,[ax,ay]=asistir(),px=ax+Math.cos(a)*q,py=ay+Math.sin(a)*q;
  bloom=Math.min(1,bloom+.13);tracers.push({x:px,y:py,life:.05});
  const dm=weapon().power*(1+.2*pk.perfora)*(furyT>0?2:1);
  for(const n of nades)if(n.foe&&n.st==='fly'&&!n.dead&&n.sr&&Math.hypot(px-n.sx,py-n.sy)<Math.max(30,n.sr*1.5)){
   n.dead=true;const v=250*mult();points+=v;charge(18);stat.shot++;stat.hits++;if(stat.shot>=3)medalla('aire');freeze=.05;
-  explode(n.X,n.Y,n.Z,n.Z>6?.95:.6);confirmarGranada();return;
+  explode(n.X,n.Y,n.Z,n.Z>6?.95:.6);Rachas.especial('REFLEJOS',1);confirmarGranada();return;
  }
  if(cohetes.length&&derribarCohete(px,py))return;
  if(Instruccion.impacto(px,py))return; // blancos de cartón de la instrucción
@@ -483,12 +495,13 @@ function shoot(){
   }
   if(o.k){ // soldado
    const z=o.pose,head=Math.hypot((px-z.hx)/z.hr,(py-z.hy)/(z.hr*1.2))<1,body=seg(px,py,z.nx,z.ny,z.px,z.py)<z.r;
-   const leg=!head&&!body&&z.legs.some(l=>seg(px,py,l[0],l[1],l[2],l[3])<z.r*.5||seg(px,py,l[2],l[3],l[4],l[5])<z.r*.42);
+   const pierna=!head&&!body&&z.legsM.find(({pts:l})=>seg(px,py,l[0],l[1],l[2],l[3])<z.r*.5||seg(px,py,l[2],l[3],l[4],l[5])<z.r*.42);
+   const leg=!!pierna;
    if(!head&&!body&&!leg)continue;
    if(o.escudo>0){golpeEscudo(o,dm*power,X,Y);stat.hits++;return}
    if(o.accion==='retorno'){hitFx('metal',X,Y,o.Z-.2);SFX.armor();return}
-   sacudir(o,px,leg,head);
-   impactoFurioso(X,Y,o.Z-.25);bloodFx(X,Y,o.Z-.2,head,o.k.big);damage(o,(head?(o.k.big?2.5:4):leg?.7:1)*dm*power,head);return;
+   const golpe=sacudir(o,px,leg,head,leg?(pierna.r.n==='L'?-1:1):0);
+   impactoFurioso(X,Y,o.Z-.25);bloodFx(X,Y,o.Z-.2,head,o.k.big);damage(o,(head?(o.k.big?2.5:4):leg?.7:1)*dm*power,head,undefined,golpe);return;
   }
   const b=o.box;if(!b)continue;
   if(o.e&&o.hp!==undefined){ // barril explosivo
@@ -514,7 +527,7 @@ function wound(n,from){
  golpes++;n=Math.max(1,Math.round(n*(furioso?FURIA_DANO:1)*dif().dano*Math.pow(.8,pk.chaleco)));hp=Math.max(0,hp-n);hurt=furioso?.16:Math.min(.75,.28+n*.02);hurtDir=from||0;calm=0;shake=Math.max(shake,.35+n*.012);
  if(furioso){latido=1;SFX.armor();return} // el golpe rebota en el fuego
  SFX.hurt();
- if(n>15)combo=Math.floor(combo/2);
+ if(n>15)Rachas.golpeFuerte();
  salpicarLente(n>15?3:1);if(!fpv&&opciones.sangre){const X=worldX(x,NEARZ),Y=worldY(690,NEARZ);puff('blood',X,Y,NEARZ,{r:.04,gr:.4,life:.4,a:.8,vy:.1});gotas(X,Y,NEARZ,8,.8)}
 }
 
@@ -525,12 +538,12 @@ function hud(){
  q('#hp',String(Math.ceil(hp)));$('#health').style.clipPath='inset(0 '+(100-hp/maxHp*100)+'% 0 0)';$('#hp').style.color=hp<30?'#ff5546':'';
  q('#score',String(points).padStart(6,'0'));q('#count',furyT>0?'∞':String(Math.max(0,ammo)).padStart(3,'0'));q('#gren','×'+bombs);
  [...$('#ammo').children].forEach((e,i)=>e.style.opacity=furyT>0||i<ammo/capacity()*15?1:.2);
- medidorCalor();$('#combo').style.opacity=combo>1?1:0;if(combo>1){q('#mult','×'+mult());q('#chain',combo+' BAJAS')}$('#comboT').style.width=clamp(comboT/comboMax(),0,1)*100+'%';
+ medidorCalor();
  $('#fury i').style.width=(furyT>0?furyT/furyDuration()*100:fury)+'%';$('#fury').className=furyT>0?'on':fury>=100?'full':'';
  const rs=[...rolls].sort((a,b)=>a-b);[...$('#rolls').children].slice(1).forEach((e,i)=>{e.className=rs[i]<=0?'ok':'';e.firstChild.style.width=(1-rs[i]/ROLL_CD)*100+'%'});$('#rolls').className=rollNo>0?'no':'';
  document.body.classList.toggle('furia',furyT>0);$('#air i').style.width=air+'%';$('#air').className=air>=100?'full':'';
  const quedan=queue.length+foes.filter(f=>!f.dead).length;
- q('#left',quedan+(quedan===1?' ENEMIGO':' ENEMIGOS'));
+ q('#left',objetivoOleada(quedan));
  $('#boss').hidden=!boss;if(boss){
   $('#boss').classList.toggle('ira',boss.phase===4);
   const vida=boss.accion==='retorno'?cargaNucleo(boss):boss.hp/boss.max;
@@ -563,20 +576,29 @@ function show(s){
  // Con una campaña en curso, la dificultad ya está elegida: en su lugar se ofrece empezar de nuevo.
  $('#dificultad').hidden=s!=='ready'||!!guardada||challenge;$('#dificultad').textContent='DIFICULTAD  ·  '+dif().name;
  if(practica&&fin)$('#action').textContent='▶  REPETIR OLEADA '+round;
+ $('#action').classList.toggle('control',!!guardada?.control);
+ if(guardada?.control&&(s==='ready'||s==='lost')){
+  const nombre=guardada.control.pendientes[0]==='jefe'?'COMANDANTE':'CAPITÁN';
+  $('#action').textContent='▶  '+(s==='lost'?'REINTENTAR':'CONTINUAR')+' · '+nombre;
+  if(s==='ready')$('#best').textContent='PUNTO DE CONTROL · NIVEL '+guardada.wave+' · OLEADA '+guardada.control.round;
+ }
  $('#nueva').hidden=s!=='ready'||!guardada;$('#inicio').hidden=!fin;$('#extras').hidden=s!=='ready';
  $('#niveles').hidden=s!=='ready'&&!(practica&&fin);
  $('#niveles').textContent=s==='ready'?'ENTRENAMIENTO':'ELEGIR OTRA OLEADA';
  $('#medallas').textContent='MEDALLAS  '+ganadas.size+'/'+MEDALLAS.length;
  $('#pause').disabled=s!=='play'&&s!=='pause';musica();
+ mostrarAviso();
 }
 function start(){
  if($('#action').disabled||state==='play'||state==='perk')return;
  SFX.resume();
  if(state==='prize')return offer();
  if(state==='pause'){ayudaT=4;return show('play')}
- if(state==='parte'){SFX.wave();show('play');if(wave===1&&round===1&&!Instruccion.hecha())Instruccion.empezar();return}
+ if(state==='parte'){SFX.wave();show('play');return}
  if(practica)return jugarNivel(wave,round);
- if(!(campaign&&state!=='win'&&cargarPartida(state==='lost')))reset();
+ const guardada=campaign&&state!=='win'&&cargarPartida(state==='lost');
+ if(!guardada){reset();guardarPartida()}
+ if(guardada?.control){show('play');entrarJefe();hud();return}
  entrar();
 }
 function entrar(){if(campaign)presentarParte();else{show('play');SFX.wave()}}
@@ -672,8 +694,9 @@ function tick(rdt){
  if(cine){pasoCine(rdt);return}
  pasoImpacto(rdt);
  freeze-=rdt;slow-=rdt;const dt=rdt*(freeze>0?.04:slow>0||muerte>0?.32:1);time+=dt;
- Instruccion.paso(dt);advanceStage(dt);camera(rdt);pasoFuria(rdt);pasoRadio(rdt);pasoFichas(rdt);intro=Math.max(0,intro-dt);if(announce&&(announce.life-=rdt)<=0)announce=null;
+ Instruccion.paso(dt);advanceStage(dt);camera(rdt);pasoFuria(rdt);pasoRadio(rdt);intro=Math.max(0,intro-dt);if(announce&&(announce.life-=rdt)<=0)announce=null;
  // jugador
+ const terminoRodada=roll>0&&roll<=dt;
  if(roll>0&&roll<=dt&&fpv){shake=Math.max(shake,.3);kickV+=260}roll-=dt;rest-=dt;rollNo-=rdt;rolls=rolls.map(t=>{const n=Math.max(0,t-dt);if(t>0&&!n)SFX.ready();return n});fire-=dt;gatillo-=rdt;if(!keys.has('fire'))gatillado=false;hit-=rdt;hurt-=rdt;flashT-=rdt;calm+=dt;
  shake=damp(shake,0,7,rdt);bloom=damp(bloom,0,keys.has('fire')?1.2:7,dt);pasoCalor(dt);
  const move=direction(),running=keys.has('ShiftLeft')||keys.has('ShiftRight');if(move&&roll<=0)dir=move;
@@ -684,16 +707,18 @@ function tick(rdt){
   if(era<.86&&agache>=.86&&!fpv)for(const s of[-1,1])puff('dust',worldX(x+s*70,NEARZ),worldY(838,NEARZ),NEARZ,{vx:s*.35,vy:.12,r:.05,gr:.35,life:.45,a:.35});
  }
  pasoAsomo(dt);temblor=damp(temblor,0,11,rdt);
- x=clamp(x+dt*(roll>0?dir*rollSpeed():move*(running?530:290)*(1-cover*.65)),minX(),maxX());if(move)walking+=dt*(running?15:9);
+ const xAntes=x;
+ x=clamp(x+dt*(roll>0?dir*rollSpeed():move*(running?530:290)*(1-cover*.65)),minX(),maxX());
+ pasoPostura(dt,x-xAntes,terminoRodada);
  gunX=damp(gunX,800+(aim.x-800)*.31,18,rdt);gunY=damp(gunY,612+(aim.y-450)*.2,18,rdt);
- kickV+=(-kick*520-kickV*26)*rdt;kick+=kickV*rdt;
+ pasoRetroceso(rdt);
  if(reload>0){
   const p=1-reload/reload0;[.08,.5,.82].forEach((a,i)=>{if(reloadStep===i&&p>a){SFX.reload(i,timbre(),reload0);reloadStep++}});
   if((reload-=dt)<=0)ammo=capacity();
  }
  if(furyT>0){if((furyT-=dt)<=0)SFX.furiaFin()}else if(roll<=0)soltarVista();
  corte=Math.max(0,corte-rdt);
- if(comboT>0&&(comboT-=dt)<=0)combo=0;
+ Rachas.paso(dt,rdt);
  const regen=Math.round(40*sustain());
  if(calm>4.5&&hp<regen&&!muerte)hp=Math.min(regen,hp+7*dt*sustain());
  if(hp<30&&!muerte&&(heartT-=rdt)<0){heartT=.85;SFX.heart()}
@@ -710,14 +735,17 @@ function tick(rdt){
  drums=drums.filter(b=>!b.gone);
  for(const l of late)if((l.t-=dt)<=0&&!l.done){l.done=true;l.fn()}late=late.filter(l=>!l.done);
  const alive=foes.filter(f=>!f.dead).length;
- if(queue.length&&!Instruccion.activa()&&alive<maxAlive()&&intro<=1.2&&(spawn-=dt)<=0){
+ if(antesDelJefe()){
+  if(!alive&&entradaSegura()){guardarEncuentro();entrarJefe();hud()}
+ }else if(queue.length&&!Instruccion.activa()&&alive<maxAlive()&&intro<=1.2&&(spawn-=dt)<=0){
   const group=Math.min(queue.length,maxAlive()-alive,1+Math.floor(pressure()));
   for(let i=0;i<group;i++){
    if(enlist(queue[0]))queue.shift();
-   else {const b=queue.findIndex(k=>KIND[k].big);if(b<0||!enlist(queue[b]))break;queue.splice(b,1)}
+   else {const b=queue.findIndex(k=>KIND[k].big);if(b<0||campaign&&esJefe(queue[b])||!enlist(queue[b]))break;queue.splice(b,1)}
   }
   spawn=group*Math.max(.29,1.1-(round-1)*.115-Math.min(wave,9)*.075-pressure()*.044);
  }
+ if(cine)return; // el primer cuadro de la presentación también congela los proyectiles
  // proyectiles
  for(const s of shots){
   s.t+=dt*s.speed;const off=s.target-x;

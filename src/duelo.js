@@ -34,7 +34,7 @@ function hombreras(ira,lados=[-1,1]){
  }
 }
 // La armadura va intercalada con el cuerpo: coraza sobre el torso, brazos y arma por delante, hombreras sobre cada brazo.
-const respiracion=f=>f.exhausted?Math.sin((f.age||0)*8)*2.4:Math.sin((f.age||0)*2.1)*.7;
+const respiracion=f=>f.dead?0:f.exhausted?Math.sin((f.age||0)*8)*2.4:Math.sin((f.age||0)*2.1)*.7;
 function cuerpoComandante(f){
  const p=f.pose,w=f.k,ira=f.phase===4,lanza=f.thr>=0;
  piece('torso',p.T,w);coraza(f);

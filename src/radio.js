@@ -33,9 +33,9 @@ const alzaRadio=()=>radio?smooth(Math.min((radio.t-.13)/.26,(radio.T-.12-radio.t
 const transmite=()=>!!radio&&!radio.sin&&(radio.t<1.07||radio.t>1.28&&radio.t<1.97);
 const ruidoRadio=()=>Math.sin(time*61)*.6+Math.sin(time*97)*.4;
 // El arma se dibuja en dos partes: la mano que la suelta cae hacia afuera y el resto queda en la derecha.
-function armaConRadio(at){
- const u=sueltaArma();if(!u)return drawEquipment(at);
- const corte=-74;
+function armaConRadio(at,u=sueltaArma()){
+ if(!u)return drawEquipment(at);
+ const corte=wave>=6?-44:-74;
  c.save();c.beginPath();c.rect(corte,-60,900,700);c.clip();drawEquipment(at);c.restore();
  if(u<.98){c.save();c.translate(-130*u,330*u);c.rotate(-.35*u);c.beginPath();c.rect(corte-700,-60,700,700);c.clip();drawEquipment(at);c.restore()}
 }

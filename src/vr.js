@@ -23,23 +23,27 @@ const VR=(()=>{
 
  // ───────── enganches con el juego ─────────
  // Las funciones declaradas en los otros archivos son globales: se envuelven sin tocar su código.
- const juego={camera,shoot,throwNade,callStrike,pause,nextWave,wound,frame,player,tumble,parapet,drawGlove,drawNade,show};
+ const juego={camera,shoot,throwNade,callStrike,pause,nextWave,wound,frame,player,tumble,parapet,drawNade,show};
  camera=function(dt){
   if(!activo)return juego.camera(dt);
   walk3=K;yaw=lookX=0;ponerCamara(cabeza);
   if(blanco){const p=proj(blanco.X,blanco.Y,blanco.Z);aim.x=p.x;aim.y=p.y}else{aim.x=-999;aim.y=-999}
  };
- shoot=function(){if(!activo)return juego.shoot();if(conArma(mira,juego.shoot))pulso(manos.right,.5,30)};
+ shoot=function(){
+  if(!activo)return juego.shoot();
+  if(!conArma(mira,juego.shoot))return;
+  ubicarVaina(casings.at(-1),manos.right.rayo);
+  pulso(manos.right,.5,30);
+ };
  throwNade=function(){if(!activo)return juego.throwNade();conArma(mira,juego.throwNade)};
  callStrike=function(){if(!activo)return juego.callStrike();conArma(mira,juego.callStrike)};
  pause=function(){if(!activo)juego.pause()}; // en VR no hay pausa: salir del casco termina la sesión
- nextWave=function(){juego.nextWave();if(activo){xPalanca=800;x=800+cabeza[0]/K}};
+ nextWave=function(control){juego.nextWave(control);if(activo){xPalanca=800;x=800+cabeza[0]/K}};
  wound=function(n,from){const antes=hp;juego.wound(n,from);if(activo&&hp<antes){pulso(manos.left,.8,90);pulso(manos.right,.8,90)}};
  frame=function(t){if(activo){detenido=true;return}juego.frame(t)};
  player=function(){if(!activo)juego.player()}; // el arma está en la mano
  tumble=function(){return activo?0:juego.tumble()};
  parapet=function(){if(!activo)juego.parapet()}; // los sacos son 3D y están al alcance
- drawGlove=function(...a){if(!activo)juego.drawGlove(...a)};
  drawNade=function(n){if(activo&&n.foe&&(n.st!=='fly'||n.Z<6))return;juego.drawNade(n)}; // las que llegan hasta vos son 3D
  show=function(s){juego.show(s);desde=performance.now();botonVR.hidden=s!=='ready'||!modo};
 
@@ -140,7 +144,7 @@ const VR=(()=>{
   if(blanco){const p=proj(blanco.X,blanco.Y,blanco.Z);aim.x=p.x;aim.y=p.y}else{aim.x=-999;aim.y=-999}
   const s=[shake,corte,agacheV,asomoV];shake=corte=agacheV=asomoV=0; // nada de sacudir la cámara dentro del casco
   Math.random=azar(semilla); // los dos ojos ven las mismas chispas
-  try{draw()}finally{Math.random=aleatorio;[shake,corte,agacheV,asomoV]=s;sc.camH=altura()}
+  try{draw(true)}finally{Math.random=aleatorio;[shake,corte,agacheV,asomoV]=s;sc.camH=altura()}
  }
  function actualizar(dt,ojos){
   acumulado+=dt;postura(dt);botones();
@@ -261,7 +265,7 @@ if(c.a<.004)discard;c.rgb*=mix(1.,luz,ilum);c.rgb=mix(c.rgb,niebla*c.a,1.-exp(-d
   g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
   g.useProgram(pr);g.uniform1i(U.tex,0);g.uniform3fv(U.niebla,NIEBLA);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
   const r={g,U,buf,gotas,ojo:[textura(),textura()],tablero:textura(),cartel:textura(),fogonazo:textura(FLASH[0]),
-   piso:textura(PISO()),fachada:textura(FACHADA()),herida:textura(HERIDA()),granada:textura(IMGslice(ART.props.g0)),
+   piso:textura(PISO()),fachada:textura(FACHADA()),herida:textura(HERIDA()),granada:textura(IMGslice(ART.props.g0)),humo:textura(PUFF.smoke[0]),
    luz:textura(GLOW.naranja),rojo:textura(GLOW.rojo),sacos:[0,1,2].map(e=>textura(SACOS3D(e))),props:{}};
   for(const n of new Set(UTILERIA.map(u=>u[2])))r.props[n]=textura(recorte(ART.props[n+'_l']));
   atributos(g,buf);return r;
@@ -317,6 +321,41 @@ if(c.a<.004)discard;c.rgb*=mix(1.,luz,ilum);c.rgb=mix(c.rgb,niebla*c.a,1.-exp(-d
  // arma en el espacio del rayo del control (-z hacia adelante): centro, tamaño y color
  const PISTOLA=[[0,.012,-.03,.032,.036,.19,[.17,.18,.2]],[0,-.004,-.03,.026,.012,.17,[.1,.1,.11]],[0,-.05,.04,.03,.1,.045,[.22,.15,.1]],[0,-.03,0,.006,.03,.03,[.08,.08,.08]],[0,.035,-.115,.006,.008,.006,[1,.55,.15]]];
  const BOCA=[0,.012,-.13];
+ // El origen queda en la sala al disparar. Cada ojo lee la misma trayectoria,
+ // incluso si después el jugador gira la muñeca o se agacha.
+ const pxMetro=GRAVEDAD_VAINA/9.81;
+ function ubicarVaina(q,r){
+  const puerto=M.mul(r,M.tr(.018,.016,-.025)),boca=M.mul(r,M.tr(...BOCA));
+  q.x=800+puerto[12]*pxMetro;
+  q.sala={x:puerto[12],z:puerto[14],dx:r[0],dz:r[2],inicio:q.x,boca};
+  q.vy*=.6;q.vx*=.55;
+  q.piso=q.y+Math.max(0,puerto[13]-piso)*pxMetro;
+ }
+ function efectosArma(){
+  if(window.reducedMotion)return;
+  for(const q of casings){
+   const s=q.sala;if(!s)continue;
+   const d=(q.x-s.inicio)/pxMetro,y=piso+.006+(q.piso-q.y)/pxMetro;
+   dibujar(M.cadena(M.tr(s.x+d*s.dx,y,s.z+d*s.dz),M.rz(q.r),M.esc(.009,.021,.009)),[.95,.68,.24,1]);
+   const u=(VIDA_VAINA-q.life)/.38;
+   if(u>=1||furyT>0||heat>.38)continue;
+   const b=s.boca,k=.04+.12*u,a=ARMAS_WEB[q.tier].humo*(1-u);
+   dibujar(M.cadena(M.tr(b[12],b[13]+.11*u,b[14]),M.ry(mirando(b[12],b[14])),M.esc(k,k,1)),[a,a,a,a],R.humo);
+  }
+ }
+ function pistola(r){
+  const p=reload>0?1-reload/reload0:0;
+  const {retira,tiron}=fasesRecarga(p);
+  const extrae=window.reducedMotion?0:retira;
+  const desliza=window.reducedMotion?0:.034*tiron+clamp(kick,0,12)*.002;
+  // Solo se mueve la corredera con su guion. El rayo sigue al control.
+  for(const [i,[x,y,z,w,h,l,col]] of PISTOLA.entries()){
+   dibujar(M.cadena(r,M.tr(x,y,z+(i===0||i===4?desliza:0)),M.esc(w,h,l)),[...col,1]);
+  }
+  const cargador=M.cadena(r,M.tr(-.035*extrae,-.077-.125*extrae,.04),M.rz(-.22*extrae));
+  dibujar(M.mul(cargador,M.esc(.024,.078,.038)),[.14,.16,.19,1]);
+  dibujar(M.cadena(cargador,M.tr(0,-.039,0),M.esc(.034,.009,.049)),[.08,.09,.1,1]);
+ }
  let pv=null;
  function dibujar(modelo,color,tex,op={}){
   const {g,U}=R;g.uniformMatrix4fv(U.mvp,false,M.mul(pv,modelo));g.uniformMatrix4fv(U.modelo,false,modelo);
@@ -364,9 +403,10 @@ if(c.a<.004)discard;c.rgb*=mix(1.,luz,ilum);c.rgb=mix(c.rgb,niebla*c.a,1.-exp(-d
   g.drawArrays(g.LINES,0,LLUVIA*2);atributos(g,R.buf);
   sumar(false);
   // El arma, la mira láser y el fogonazo.
+  efectosArma();
   const r=manos.right?.rayo;
   if(r){
-   for(const [x,y,z,w,h,l,col] of PISTOLA)dibujar(M.cadena(r,M.tr(x,y,z),M.esc(w,h,l)),[...col,1]);
+   pistola(r);
    sumar(true);
    const L=.55;dibujar(M.cadena(r,M.tr(BOCA[0],BOCA[1],BOCA[2]-L/2),M.esc(.0025,.0025,L)),[.5,.12,.04,1],null,{ilum:0});
    if(flashT>0&&state==='play')for(const a of[0,1.57])dibujar(M.cadena(r,M.tr(BOCA[0],BOCA[1],BOCA[2]-.05),M.rz(a+time*40),M.esc(.16,.16,1)),[1,1,1,1],R.fogonazo);
@@ -398,10 +438,23 @@ if(c.a<.004)discard;c.rgb*=mix(1.,luz,ilum);c.rgb=mix(c.rgb,niebla*c.a,1.-exp(-d
   texto(g,'×'+bombs,494,42,34,'#f1ead8','right');texto(g,'GRANADAS',415,40,18,'#79c5d6','right');
   texto(g,furyT>0?'∞':String(Math.max(0,ammo)).padStart(3,'0')+' / '+capacity(),18,88,34,reload>0?'#9aa4ad':ammo<=0?'#ff5546':'#f1ead8');
   texto(g,String(points).padStart(6,'0'),494,88,34,'#ffce4c','right');
+  if(reload>0){
+   g.fillStyle='#53616e';g.fillRect(216,68,124,14);
+   if(!intento){g.fillStyle='#57efb3';g.fillRect(216+124*VERDE_INICIO,68,124*(VERDE_FIN-VERDE_INICIO),14)}
+   g.fillStyle='#fff';g.fillRect(214+124*(1-reload/reload0),64,5,22);
+  }
   const q=queue.length+foes.filter(f=>!f.dead).length;texto(g,'OLEADA '+round+'/3  ·  QUEDAN '+q,18,124,20,'#79c5d6');
   texto(g,'FURIA '+Math.round(furyT>0?100:fury)+'%  APOYO '+Math.round(air)+'%',494,124,20,fury>=100||air>=100?'#ffbf57':'#79c5d6','right');
   const aviso=nades.some(n=>n.foe&&n.st==='land')?'¡GRANADA! AGARRALA CON EL GRIP Y TIRALA':$('aside').textContent;
   if(aviso)texto(g,aviso.slice(0,40),W/2,162,aviso.length>30?20:24,'#ffbf57','center');
+  else if(Rachas.hazana)texto(g,Rachas.hazana,W/2,162,23,'#ffcb58','center');
+  else if(combo>1||Rachas.precision>1){
+   const r=combo>1?'×'+mult()+'  ·  '+combo+' BAJAS':'';
+   const p=Rachas.precision>1?Rachas.precision+' A LA CABEZA':'';
+   const color=HITOS_RACHA[mult()-1].color;
+   texto(g,[r,p].filter(Boolean).join('  /  '),W/2,157,22,color,'center');
+   if(combo>1){g.fillStyle=color;g.fillRect(18,164,476*clamp(comboT/comboMax(),0,1),4)}
+  }
   texto(g,costo.toFixed(1)+' ms · '+Math.round(hz/cadencia)+' cuadros/s'+(agacheBoton?'  · AGACHADO':agachado?'  · A CUBIERTO':''),W/2,192,16,'#79c5d688','center','normal');
  }
  const mostrarCartel=()=>activo&&(espera||state!=='play');
@@ -413,7 +466,7 @@ if(c.a<.004)discard;c.rgb*=mix(1.,luz,ilum);c.rgb=mix(c.rgb,niebla*c.a,1.-exp(-d
    'Agachate detrás de los sacos, o tocá el grip derecho (otra vez para pararte).','Gatillo derecho: disparar · A: recargar · B: granada',
    'Si cae una granada cerca, agarrala con el grip y tirala de vuelta.','Stick izquierdo: moverte · Grip izquierdo: rodar',
    'X: furia · Y: apoyo aéreo · Clic del stick izquierdo: recalibrar','','▶  APRETÁ EL GATILLO PARA EMPEZAR'];
-  else if(state==='win')l=['OLEADA '+oleadaVR+' SUPERADA',points+' PUNTOS  ·  '+stat.kills+' BAJAS  ·  '+stat.heads+' A LA CABEZA  ·  '+ac+'% PUNTERÍA','',
+  else if(state==='win')l=['OLEADA '+oleadaVR+' SUPERADA'+(!golpes?' · INTOCABLE':''),points+' PUNTOS  ·  '+stat.kills+' BAJAS  ·  '+stat.heads+' A LA CABEZA  ·  '+ac+'% PUNTERÍA','',
    '▶  GATILLO: REPETIR'+(oleadaVR<3?'  ·  B: OLEADA '+(oleadaVR+1):''),'Y: SALIR DE VR'];
   else l=['CAÍSTE EN COMBATE',points+' PUNTOS  ·  '+stat.kills+' BAJAS  ·  '+ac+'% PUNTERÍA','','▶  GATILLO: REINTENTAR','Y: SALIR DE VR'];
   l.forEach((t,i)=>texto(g,t,W/2,(espera?62:150)+i*(espera?50:62),i===0?46:i===1?28:i===l.length-1&&espera?32:espera?24:26,i===0||t.startsWith('▶')?'#ffce4c':'#f1ead8','center',i<2||t.startsWith('▶')?'bold':'normal'));

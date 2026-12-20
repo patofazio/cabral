@@ -85,6 +85,10 @@ function crearBalcon({entonar,azul,rosa,trazo,metal,placa,luces,tiempo,roturas,c
  }
  const alto={
   objetos:focos.map(f=>[f.Z,()=>dibujarFoco(f,tiempo()),f]),
+  guardar:()=>focos.map(f=>f.danos),
+  restaurar(danos){
+   if(Array.isArray(danos))focos.forEach((f,i)=>{f.danos=[1,2].includes(danos[i])?danos[i]:0;f.desde=stageTime-3});
+  },
   iniciar(n){if(n===1)for(const f of focos)f.danos=0},
   impacto(px,py){
    for(const f of focos){

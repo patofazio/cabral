@@ -1,12 +1,6 @@
 'use strict';
-/* Instrucción. Antes de la primera oleada, el sargento enseña por radio lo básico en el andén de
-   Constitución, una cosa por vez: cada paso avanza cuando el jugador lo hace. Lo avanzado (furia, apoyo,
-   recalentamiento, tiradores) se explica la primera vez que aparece en combate.
-   Todo se nombra con el control que se está usando y se recuerda entre partidas. */
+// Exclusiva de Entrenamiento. La campaña no abre carteles de instrucción.
 const Instruccion=(()=>{
- const CLAVE='cabral-aprendido';
- const aprendido=Object.assign({},store.get(CLAVE));
- const guardar=()=>store.set(CLAVE,aprendido);
  // Los textos pueden depender del estado: nombran el control en uso y lo que falta.
  const quedan=()=>{const n=blancos.filter(b=>!b.tumbado).length;return n===1?'Queda uno.':'Quedan '+n+'.'};
  const PASOS=[
@@ -39,15 +33,9 @@ const Instruccion=(()=>{
     :'Podés pelear en tercera o en primera persona. Apretá '+boton('camara')+' para probar la primera persona.'},
   {id:'fin',titulo:'LISTO, SOLDADO',chips:[],texto:'La Legión viene por las vías. Cubrite, devolvé sus granadas y guardá la furia para cuando te rodeen. ¡A la carga!'}
  ];
- const LECCIONES={
-  furia:{titulo:'FURIA LISTA',texto:'Primera persona, balas infinitas y el doble de daño. Mientras dura, casi no te lastiman.',chips:[['furia','Furia']]},
-  apoyo:{titulo:'APOYO AÉREO',texto:'Apuntá donde querés el bombardeo y pedilo por radio: los F-16 bombardean donde apuntaste.',chips:[['apoyo','Apoyo aéreo']]},
-  calor:{titulo:'ARMA RECALENTADA',texto:'Las automáticas se traban si no soltás el gatillo. Tirá en ráfagas cortas: recargar la enfría más rápido.',chips:[['recargar','Recargar']]},
-  tirador:{titulo:'TIRADOR',texto:'La línea verde es su puntería. Cuando se pone blanca, dispara: cubrite antes.',chips:[['cubrir','Cubrirse']]}
- };
  // Blancos de cartón: posición en metros sobre el andén.
  const LUGARES={tirar:[[-5.2,14],[3.7,10.5],[8,14.5]],asomar:[[1.9,9.6]],barril:[[-5.4,12.6],[-2.6,11]],furia:[[-5.2,14],[-2.6,11],[3.7,10.5],[8,14.5]],apoyo:[[-1.8,13],[1.6,13.5]]};
- let paso=-1,t=0,espera=0,visto=false,barril=null,blancos=[],cubierto=0,perfecta=false,recargas=0,recargaAntes=0,granada=null,vista=null,guardado=null,leccion=null,boton$=null;
+ let paso=-1,t=0,espera=0,visto=false,barril=null,blancos=[],cubierto=0,perfecta=false,recargas=0,recargaAntes=0,granada=null,guardado=null,boton$=null;
 
  // ───────── blanco de cartón ─────────
  let carton;
@@ -102,8 +90,8 @@ const Instruccion=(()=>{
   if(id==='rodar')rolls=[0,0,0];
   if(id==='granada')lanzarGranada();
   barril=id==='barril'?{X:-3.9,Z:12,hp:3,e:ART.props['explosivo_'+sc.v],box:null}:null;
-  if(id==='furia'){fury=100;aprendido.furia=true;guardar()}
-  if(id==='apoyo'){air=100;aprendido.apoyo=true;guardar()}
+  if(id==='furia')fury=100;
+  if(id==='apoyo')air=100;
   SFX.radio();
  }
  function lanzarGranada(){
@@ -112,13 +100,13 @@ const Instruccion=(()=>{
  }
  function siguiente(){if(paso+1<PASOS.length)ir(paso+1);else terminar()}
  function empezar(){
-  if(state!=='play')return;
+  if(!practica||wave!==1||round!==1||state!=='play'||paso>=0)return;
   guardado={points,stat:{...stat},bombs};
   // Los enemigos que ya estaban en posición esperan detrás de las vías.
   const quietos=foes.filter(f=>!f.dead);
   for(const f of quietos){leave(f);release(f)}
   queue.unshift(...quietos.map(f=>f.kind));foes=[];shots=[];tokens=0;boss=null;
-  aprendido.instruccion=true;guardar();mostrarBoton(true);ir(0);
+  mostrarBoton(true);ir(0);
  }
  function terminar(){
   if(paso<0)return;
@@ -132,7 +120,7 @@ const Instruccion=(()=>{
   SFX.wave();
  }
  const saltear=()=>{if(paso>=0){terminar();return true}return false};
- function cancelar(){if(paso>=0){paso=-1;blancos=[];granada=null;barril=null;guardado=null;mostrarBoton(false)}leccion=null}
+ function cancelar(){if(paso>=0){paso=-1;blancos=[];granada=null;barril=null;guardado=null;mostrarBoton(false)}}
  const activa=()=>paso>=0;
 
  function impacto(px,py){
@@ -208,20 +196,6 @@ const Instruccion=(()=>{
   if(id==='fin'&&t>3.6)terminar();
  }
 
- // ───────── lecciones en combate ─────────
- function enseñar(id){
-  if(aprendido[id]||leccion)return;
-  aprendido[id]=true;guardar();leccion={id,t:0};
- }
- function vigilar(dt){
-  if(leccion&&(leccion.t+=dt)>6)leccion=null;
-  if(paso>=0||state!=='play'||cine||transition||muerte)return;
-  if(fury>=100&&furyT<=0)enseñar('furia');
-  else if(air>=100&&!inside()&&!strike)enseñar('apoyo');
-  else if(recalentada)enseñar('calor');
-  else if(foes.some(f=>!f.dead&&f.kind==='tirador'&&f.pose&&f.st!=='run'))enseñar('tirador');
- }
-
  // ───────── carteles ─────────
  function partir(texto,ancho){
   const palabras=texto.split(' '),lineas=[];let l='';
@@ -264,9 +238,6 @@ const Instruccion=(()=>{
    const p=actual(),u=Math.min(1,t/.35),avance=p.id==='cubrir'?Math.min(1,cubierto/1.2):p.id==='tirar'||p.id==='asomar'?blancos.filter(b=>b.tumbado).length/blancos.length:undefined;
    const pie=p.id==='fin'?'':boton('saltear')+' · SALTEAR';
    cartel(p,'RADIO · SARGENTO  '+(paso+1)+'/'+PASOS.length,800,150-(window.reducedMotion?0:14*(1-u)),720,smooth(u),pie,avance);
-  }else if(leccion){
-   const u=leccion.t,a=smooth(u/.3)*smooth((6-u)/.5);
-   cartel(LECCIONES[leccion.id],'NUEVO',800,150,640,a);
   }
  }
  // Flecha de historieta sobre cada blanco pendiente. Va por encima de todo para que nada la tape.
@@ -294,7 +265,6 @@ const Instruccion=(()=>{
   boton$.hidden=!si;
  }
  return {empezar,saltear,cancelar,activa,impacto,onda,evento,objetos,dibujar,
-  paso(dt){if(paso>=0)pasoInstruccion(dt);vigilar(dt)},
-  etapa:()=>paso>=0?PASOS[paso].id:null,leccion:()=>leccion?.id||null,
-  hecha:()=>!!aprendido.instruccion,aprendido};
+  paso(dt){if(paso>=0)pasoInstruccion(dt)},
+  etapa:()=>paso>=0?PASOS[paso].id:null};
 })();

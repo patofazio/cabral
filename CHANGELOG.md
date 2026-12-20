@@ -1,5 +1,36 @@
 # Cambios
 
+## 1.9.5 · Racha de fuego (web, cerrada)
+
+- Segunda tanda con seis distinciones, un único aviso lateral y cámara lenta selectiva sin zoom. En WebXR se mantiene la prioridad de las alertas de peligro en la muñeca.
+
+- El multiplicador de puntos sube de ×2 a ×8 al llegar a 2, 3, 5, 8, 12, 15 y 20 bajas. Se mantiene la escala de carga del apoyo aéreo de 1.9.4.
+- El indicador lateral cambia de color, muestra el tiempo restante y se atenúa cerca de la mira. En WebXR aparece en la muñeca cuando no hay un aviso de combate.
+- Cada baja tiene una nota ascendente y los hitos desde Imparable llevan percusión. Los tiros a la cabeza se distinguen por el sonido seco y la doble cruz carmesí. Las bajas de precisión suman un contador aparte y muestran los puntos en dorado.
+- La reacción del cuello se acentúa en la caída. La breve pausa de impacto pasa de 45 a 60 ms al abatir de un tiro a la cabeza. Con movimiento reducido se conservan los 45 ms y se omiten los gestos y desplazamientos adicionales.
+- El cierre del nivel muestra la mejor racha. Los nuevos puntos de control recuerdan ese máximo sin reanudar combos activos. Siguen funcionando las partidas de 1.9.4.
+
+## 1.9.4 · Línea de frente (web, cerrada)
+
+- La campaña guarda al inicio de los siete niveles y antes de los jefes de los niveles 3, 6 y 7. La portada y la pantalla de derrota indican qué encuentro se retoma.
+- Continuar una partida de 1.9.2 o 1.9.3 actualiza el guardado en el mismo lugar. El reintento conserva las mejoras, la dificultad, las bajas y los puntos del último guardado.
+- Al retomar un jefe vuelven las roturas del escenario y los enemigos pendientes. Cabral tiene el cargador lleno, al menos el 60 % de vida y como mínimo una granada más las de la mejora.
+- El avance de la oleada y el objetivo de cada enfrentamiento se leen bajo el número de oleada.
+
+## 1.9.3 · Peso del combate (web, cerrada)
+
+- La instrucción y la guía de combate se abren desde Entrenamiento. Se retiraron los consejos automáticos y las fichas que tapaban la acción al aparecer un Pesado o un Demoledor.
+- Las medallas se anuncian fuera del combate. Las entradas del Capitán y el Comandante congelan la acción desde el primer cuadro y se pueden saltear.
+
+- Los rivales reaccionan con el brazo, la pierna o la cabeza según dónde pegó la bala. El lado del golpe y el arma influyen en la caída. Las explosiones conservan su impulso propio.
+- Cabral carga el hombro sobre los sacos que quedan. Al cambiar de cámara manualmente, el arma o el cuerpo entran en cuadro sin ampliar el escenario.
+- Las seis armas tienen retroceso y humo propios. Las vainas suenan al tocar el piso. En primera persona se ve el cambio de cargador con el guante del atlas, también desde cobertura.
+- En WebXR la pistola mueve la corredera y el cargador, las vainas salen del control y la muñeca señala el momento de la recarga perfecta.
+- Se mantienen la cadencia, el daño, los tiempos de recarga y el formato de guardado.
+- La zancada acompaña el desplazamiento real y se detiene contra los bordes. Cabral flexiona las piernas al salir de la rodada y acomoda el torso al recargar.
+- El retroceso y el descenso por calor dependen del tiempo transcurrido. Se corrigió el encuadre del arma al apuntar a las esquinas superiores.
+- Al cruzarse los pies, el tropiezo sigue la pierna alcanzada. Al caer de costado, las botas acompañan el arrastre de la cadera hasta quedar apoyadas.
+
 ## Sin publicar · Prototipo de realidad virtual
 
 - En Meta Quest 2 aparece **JUGAR EN VR · CONSTITUCIÓN** en la portada. Se juegan las tres oleadas de la estación con profundidad real para cada ojo.
@@ -11,12 +42,14 @@
 - Si el casco no llega a 72 cuadros, la escena del juego baja a 36 o 24 cuadros y la sala sigue a ritmo completo. El tablero muestra cuánto tarda cada cuadro.
 - Con `?vr` en la dirección aparece una vista de prueba en la pantalla, con los dos ojos lado a lado.
 
-## Sin publicar · Instrucción
+## Instrucción · Entrenamiento
 
-- Antes de la primera oleada de la campaña, el sargento enseña por radio en el andén de Constitución: disparar a blancos de cartón marcados con una flecha, cubrirse, disparar desde la cobertura, la recarga perfecta, correr, rodar, devolver una granada, los barriles explosivos, la furia, el apoyo aéreo y el cambio de cámara, que termina de vuelta en tercera persona. Cada paso avanza cuando lo hacés. Se ofrece una sola vez y se saltea con Enter, Back o el botón de pantalla.
-- Durante la instrucción no se rompen coberturas, barriles ni decorado.
-- Si salteaste la instrucción, la furia y el apoyo aéreo se explican la primera vez que están listos. El recalentamiento y los tiradores, la primera vez que aparecen.
-- Todo se nombra con el control que estás usando. La instrucción se puede repetir desde Entrenamiento y no da puntos ni medallas.
+- El sargento enseña en Constitución a disparar, cubrirse, recargar, correr, rodar, devolver granadas, usar barriles, activar la furia, pedir apoyo aéreo y cambiar la cámara. Cada paso avanza cuando lo hacés y muestra el control que usás.
+- La instrucción se puede saltear y repetir. No da puntos ni medallas y mantiene intactas las coberturas, los barriles y el decorado.
+- La guía reúne consejos para enfrentarse al Tirador, al Pesado y al Demoledor, controlar el calor del arma y usar la furia y el apoyo aéreo.
+
+## Escenarios
+
 - Los objetos rompibles de los seis niveles toman la luz de cada pintura: semáforo, nomenclador y taxi en la 9 de Julio, cartel del café, hidrantes, jacarandá, arañas y reflectores.
 
 ## 1.9.2 · Buenos Aires bajo fuego

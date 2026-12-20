@@ -3,7 +3,7 @@
    gx: posición sobre la barricada, igual que los pulsos. */
 let ondas=[],cohetes=[];
 const ONDA_ANCHO=150,COHETE_RADIO=112;
-function limpiarCombate(){ondas=[];cohetes=[];fichas=[];radio=null;cortarCine();limpiarDerrumbes();limpiarTactica()}
+function limpiarCombate(){ondas=[];cohetes=[];radio=null;cortarCine();limpiarDerrumbes();limpiarTactica()}
 function ondaVisual(f,col){
  fx.push({k:'ring',X:f.X,Y:1.1,Z:f.Z,r:.4,gr:12,life:.55,max:.55});
  for(let i=0;i<18;i++)spark(f.X,1.3,f.Z-.1,6,col,.7,4);shake=Math.max(shake,.4);

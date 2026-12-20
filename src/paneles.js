@@ -8,13 +8,29 @@ function abrirPanel(tipo){
  $('#panelTitulo').textContent=titulo;$('#panelCuerpo').innerHTML=html();
  $('#panel').className=tipo;$('#panel').hidden=false;
  if(tipo==='opciones')conectarOpciones();
- if(tipo==='niveles')for(const b of document.querySelectorAll('#panelCuerpo button'))b.onclick=()=>{cerrarPanel();if(b.dataset.instruccion){jugarNivel(1);Instruccion.empezar()}else jugarNivel(+b.dataset.n,+b.dataset.o)};
+ if(tipo==='niveles'){
+  const guia=$('#guia'),boton=$('[aria-controls="guia"]');
+  boton.onclick=()=>{guia.hidden=!guia.hidden;boton.setAttribute('aria-expanded',String(!guia.hidden))};
+  for(const b of document.querySelectorAll('#panelCuerpo [data-n],#panelCuerpo [data-instruccion]'))b.onclick=()=>{
+   cerrarPanel();
+   if(b.dataset.instruccion){jugarNivel(1);Instruccion.empezar()}else jugarNivel(+b.dataset.n,+b.dataset.o);
+  };
+ }
  $('#panelCerrar').focus();
 }
 function cerrarPanel(){$('#panel').hidden=true;if(volverA?.isConnected)volverA.focus()}
 const htmlMedallas=()=>'<ul>'+MEDALLAS.map(([id,n,d])=>'<li class="'+(ganadas.has(id)?'si':'')+'"><i aria-hidden="true">'+(ganadas.has(id)?'★':'')+'</i><div><b>'+n+'</b><small>'+d+(ganadas.has(id)?'':' <span class="oculto">Sin ganar.</span>')+'</small></div></li>').join('')+'</ul>';
 const htmlNiveles=()=>'<p>Elegí una oleada para practicar con el arma del nivel, sin mejoras. Tu partida, récords y medallas quedan intactos.</p>'
- +'<div class="nivel"><span>INSTRUCCIÓN<small>Lo básico, paso a paso</small></span><button type="button" data-instruccion="1" aria-label="Instrucción básica en Constitución">EMPEZAR</button></div>'+routeIds.map((id,i)=>'<div class="nivel"><span>'+ROMANOS[i]+' · '+SCENES[id].name+'<small>'+weapon(i+1).name+'</small></span>'
+ +'<div class="nivel"><span>INSTRUCCIÓN<small>Lo básico, paso a paso</small></span><button type="button" aria-controls="guia" aria-expanded="false">GUÍA DE COMBATE</button><button type="button" data-instruccion="1" aria-label="Instrucción básica en Constitución">EMPEZAR</button></div>'
+ +'<dl id="guia" hidden>'+[
+  ['Tirador','Cubrite antes de que su línea verde se vuelva blanca.'],
+  ['Pesado','Apuntá a la cabeza para evitar el blindaje.'],
+  ['Demoledor','Frená la carga o cambiá de tramo antes del pulso.'],
+  ['Calor','Tirá en ráfagas cortas. Recargar enfría el arma más rápido.'],
+  ['Furia','Con la barra llena, activala para tener balas infinitas y daño doble.'],
+  ['Apoyo aéreo','Cuando esté listo, apuntá al objetivo y pedí el bombardeo.']
+ ].map(([titulo,dato])=>'<dt>'+titulo+'</dt><dd>'+dato+'</dd>').join('')+'</dl>'
+ +routeIds.map((id,i)=>'<div class="nivel"><span>'+ROMANOS[i]+' · '+SCENES[id].name+'<small>'+weapon(i+1).name+'</small></span>'
  +Array.from({length:roundsPerStage},(_,o)=>'<button type="button" data-n="'+(i+1)+'" data-o="'+(o+1)+'" aria-label="Nivel '+(i+1)+', oleada '+(o+1)+'">OLEADA '+(o+1)+'</button>').join('')+'</div>').join('');
 const DESLIZABLES=[['general','Volumen general'],['efectos','Efectos'],['musica','Música']];
 const LLAVES=[

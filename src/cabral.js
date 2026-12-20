@@ -43,7 +43,11 @@ function dibujarCabral(a,v,zancada,paso,ovillo=0,tira=0,golpe=0){
   piezaEn('muslo'+p.l,bone(H,K,p.cad,p.rod,1));
  }
  // la espalda se encorva hacia adelante (se acorta) y acompaña el envión con un pequeño balanceo
- const T=mul(trs(155,330+cad+vaiven,.055*enc-.03*tira-clamp(golpe,-4,14)*.011*tira+clamp(v*.011,-.07,.07),1+.03*u,lerp(1,.87,enc)+clamp(-v*.006,-.03,.03)),[1,0,0,1,-155,-330+resp]);
- const C=mul(T,mul([1,0,0,1,-4*enc+3*tira,23*enc+6*tira+clamp(v*1.1,-6,6)],rotAt(215,72,.1*enc+.05*tira-.07*alzaRadio())));
+ // Los pies siguen clavados. Al asomarse el hombro carga sobre la fila de sacos que quede.
+ const apoyo=clamp(tira,0,1)*apoyoSacos;
+ const retroceso=clamp(golpe,-4,14)*lerp(.46,1,tira)*(1-.48*apoyo);
+ const recarga=window.reducedMotion?0:poseCarga*(1-ovillo);
+ const T=mul(trs(155+apoyo*9,330+cad+vaiven+18*(tira-apoyo),.055*enc-.03*tira+.085*apoyo-retroceso*.011+clamp(v*.011,-.07,.07)+recarga*.065,1+.03*u,lerp(1,.87,enc)+clamp(-v*.006,-.03,.03)-recarga*.04),[1,0,0,1,-155,-330+resp]);
+ const C=mul(T,mul([1,0,0,1,-4*enc+3*tira,23*enc+6*tira+clamp(v*1.1,-6,6)],rotAt(215,72,.1*enc+.05*tira-.07*alzaRadio()+recarga*.16)));
  brazoRadio(T,C);piezaEn('cabeza',C);piezaEn('torso',T);
 }

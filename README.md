@@ -8,6 +8,40 @@ Cloná o descargá el repositorio y abrí `index.html` con doble clic. No se ins
 
 Para compartirlo como un solo archivo, corré `npm run build` y pasá `dist/CABRAL.html`.
 
+### 1.9.5 · Racha de fuego (versión estable)
+
+Es la última versión cerrada de la campaña clásica. La 2.0 se desarrolla en la rama `2.0-ultimo-tren`.
+
+**Bajas especiales.** Encadená tres bajas a la cabeza para lograr Francotirador, eliminá a cuatro con una explosión para Masacre o devolvé una granada y abatí al lanzador para Devolución al remitente. Reflejos premia derribar una granada en vuelo, Intocable exige terminar la oleada sin daño y Héroe de la patria exige vencer a un jefe sin recibir daño desde su entrada.
+
+La cámara lenta se activa en la tercera baja de precisión, al rematar a un Pesado o cerrar la oleada de un tiro a la cabeza y al vencer a un jefe. Movimiento reducido desactiva estas ralentizaciones.
+
+Probá **Entrenamiento → Constitución → Oleada 3**. Encadená dos bajas en 3,4 segundos para llegar a ×2. Cada baja renueva el tiempo de la barra de la derecha. En campaña, cada nivel de **Instinto** suma 1,5 segundos. Un golpe de más de 15 de daño reduce la racha a la mitad.
+
+Las bajas 2, 3, 5, 8, 12, 15 y 20 activan los multiplicadores de ×2 a ×8. Cada baja sube el tono y desde la quinta hay un redoble al alcanzar cada hito. El contador se atenúa si apuntás hacia él. En WebXR consultalo en la muñeca.
+
+La doble cruz carmesí confirma un tiro a la cabeza. Si abatís al rival, aparece en dorado el valor de esa baja con la bonificación del 50 % incluida. El contador **A LA CABEZA** sigue aunque se agote la barra. Se corta con una baja de otro tipo o al terminar la oleada. El resumen del nivel muestra tu mejor racha.
+
+La escala de puntos está en prueba. Los récords existentes se conservan y los puntajes de esta versión pueden subir más rápido. El apoyo aéreo se carga al mismo ritmo que en 1.9.4.
+
+### 1.9.4 · Línea de frente
+
+En **Campaña**, mirá debajo del número de oleada para ver cuántos enemigos despejaste o qué jefe tenés que vencer. El juego guarda al empezar cada nivel y antes de los capitanes de Avenida de Mayo y Plaza de Mayo y del Comandante del Cabildo.
+
+Si caés después de un punto de control, **Reintentar** te lleva al encuentro con las mejoras y el puntaje que tenías al llegar. Se mantienen las roturas del escenario. Volvés con el cargador lleno, al menos un 60 % de vida y un mínimo de una granada más las de la mejora.
+
+Para continuar una partida de 1.9.2, 1.9.3 o 1.9.4 usá el mismo navegador, perfil y dirección. Si jugás con doble clic, conservá el nombre y la ubicación del HTML al actualizar. La partida se convierte al continuar.
+
+### 1.9.3 · Peso del combate
+
+Desde **Entrenamiento** elegí **Guía de combate** para consultar consejos o **Empezar** en la fila de Instrucción para practicar paso a paso. Los tutoriales se abren únicamente desde ese menú. Las presentaciones de jefes detienen el combate y se pueden saltear con Enter, Espacio o clic.
+
+En **Entrenamiento**, probá Constitución con la pistola, Plaza del Congreso con la carabina y Plaza de Mayo con la MG. Usá **V** para cambiar de vista y **R** después de tirar para ver el cambio de cargador. Si volvés a pulsar en el verde, la recarga termina en el acto.
+
+En tercera persona, mantené **S** y dispará desde los sacos. Compará la postura sobre un tramo entero y uno roto. Probá tiros a la pierna, al torso y a la cabeza. Cada arma tiene su propio retroceso y las vainas suenan al primer rebote. Con movimiento reducido se mantiene la señal de recarga y se omiten los gestos y efectos secundarios.
+
+Corré hacia un extremo con **Shift** y **A** o **D**. Al llegar, Cabral deja de dar pasos aunque mantengas la tecla. Rodá hacia el centro con **Espacio** para ver cómo flexiona las piernas al recuperar el equilibrio.
+
 ### 1.9.2 · Buenos Aires bajo fuego
 
 Entrá a **Entrenamiento → Estación Constitución → Oleada 1** con **Escenarios en 2.5D** activado. Mirá detrás de las rejas cuando escuches la bocina. Probá dispararles a los dos faroles suspendidos, al reloj y a la vidriera del arco.
@@ -36,7 +70,7 @@ Fijate cómo pasan los faroles de Constitución, el semáforo de la 9 de Julio y
 | Cambiar cámara | V | B o R3 | Vista |
 | Pausa | Esc | Start | Botón de pausa |
 
-**Modos:** Campaña (7 niveles, 21 oleadas, se guarda al empezar cada nivel), Balcón infinito y Desafío 32.
+**Modos:** Campaña (7 niveles, 21 oleadas y 3 puntos de control antes de los jefes), Balcón infinito y Desafío 32.
 **Dificultades:** Recluta, Soldado y Heroico. Cada una tiene su propio récord.
 
 **Entrenamiento.** Elegí cualquiera de las 21 oleadas desde la portada. Empezás con el arma del nivel sin mejoras y al final podés repetir o elegir otra. No afecta la campaña, los récords ni las medallas.
@@ -45,7 +79,9 @@ Fijate cómo pasan los faroles de Constitución, el semáforo de la 9 de Julio y
 
 La barra de teclado se desvanece durante la partida. Para volver a verla, llevá la mira al borde inferior o pausá. En las tarjetas de mejora, el segmento rojo indica el nivel que vas a obtener. Elegí con 1, 2 o 3, con clic, tocando la tarjeta o con el mando.
 
-### Realidad virtual (prototipo)
+### WebXR (prototipo del navegador)
+
+WebXR forma parte de CABRAL web y comparte su motor. En Constitución, la pistola anima el cargador y la corredera. El tablero de la muñeca izquierda marca en verde cuándo volver a pulsar **A** para la recarga perfecta. El proyecto nativo de Quest está separado en `quest/`.
 
 En el navegador de Meta Quest 2 aparece **JUGAR EN VR · CONSTITUCIÓN** en la portada. Ponete de pie con espacio libre alrededor y mirá hacia donde querés tener la tronera al tocar el botón.
 
@@ -70,7 +106,10 @@ Hace falta Node 22 o superior, Python (solo para el servidor local) y Chrome. No
 npm run dev      # http://127.0.0.1:8123, sobre el código
 npm run build    # arma dist/CABRAL.html
 npm test         # arma y juega el juego entero en Chrome, sobre el código y sobre el archivo final
+npm run medir    # mide el ritmo de cuadros en Chrome sin interfaz, en ambas cámaras
 ```
+
+Para medir el último HTML generado, usá `npm run medir -- --portatil`. Cada pasada incluye un jefe, lluvia, ráfagas y explosiones. Después de 600 ms de calentamiento, se miden unos 3,5 segundos. El resultado muestra cuadros por segundo y el percentil 95 del intervalo entre cuadros en milisegundos. Es una referencia local para comparar cambios. El rendimiento sostenido en teléfonos y visores se comprueba en esos dispositivos.
 
 ### Carpetas
 | | |
@@ -89,9 +128,13 @@ Son scripts clásicos que comparten ámbito y se cargan en el orden de `index.ht
 | `progreso.js` | Opciones, dificultad, partida guardada, récords y medallas |
 | `game.js` | Simulación: cámara, enemigos, disparos, estados y controles |
 | `campana.js` | Armas, escenarios, orden de los niveles y derrumbes |
+| `objetivos.js` | Progreso de la oleada y puntos de control antes de los jefes |
+| `instruccion.js` | Práctica guiada opcional en Constitución |
 | `historia.js` | Textos de cada nivel, final y grados |
 | `render.js` | Dibujo de la escena y bucle principal |
+| `rachas.js` | Hitos, multiplicadores, reloj del combo, precisión y puntos junto al blanco |
 | `impacto.js` | Recarga perfecta, reacción al impacto, barra de controles y resumen de oleada |
+| `peso.js` | Retroceso por arma, caídas, gestos de impacto, humo y física de vainas |
 | `constitucion.js` | Capas de la estación, iluminación, sombras y pavimento mojado |
 | `cielo.js`, `aviones.js`, `ambiente.js` | Tormenta, F-16 y clima |
 | `camiones.js` | Hidrante y blindado |
@@ -113,7 +156,7 @@ Son scripts clásicos que comparten ámbito y se cargan en el orden de `index.ht
 | `asedio.js` | Demoledor, pulsos y estado de los sacos |
 | `tactica.js` | Lo que los enemigos entienden de vos, y el capitán |
 | `comandante.js`, `maniobras.js`, `duelo.js` | El jefe: decisiones, ataques que cruzan la calle y armadura |
-| `presentacion.js` | Entrada en escena de los enemigos grandes |
+| `presentacion.js` | Presentaciones salteables del Capitán y del Comandante |
 | `art.js` | Coordenadas de los sprites. Lo genera `empaquetar.py`: no editar a mano |
 
 **Agregar un nivel:** sumá el escenario en `SCENES` (con `suelo`, la altura en pantalla donde empieza el piso pintado), su id en `routeIds`, un parte en `PARTES`, un número romano en `ROMANOS` y la cantidad de enemigos en `beginRound`.

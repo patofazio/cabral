@@ -1,20 +1,17 @@
 'use strict';
 /* Cómo entran en escena los enemigos grandes.
    Comandante y capitán: la acción se detiene, la cámara los busca y los nombra (Enter, Espacio o clic lo saltean).
-   Pesado y Demoledor: la primera vez que aparecen en la partida, una ficha al margen y un marco sobre ellos. */
+ */
 const FICHAS={
  jefe:{nombre:'EL COMANDANTE',alias:'MANDO DE LA LEGIÓN',dato:'Cuando se agota, el núcleo queda expuesto.',luz:'#67edff',T:4.3},
  capitan:{nombre:'EL CAPITÁN',alias:'VOZ DE MANDO',dato:'Con el silbato hace atacar a todos juntos.',luz:'#c98bff',T:3},
- demoledor:{nombre:'DEMOLEDOR',alias:'ROMPE BARRICADAS',dato:'Frenale la carga o movete.',luz:'#ffb02e',T:3.4},
- pesado:{nombre:'PESADO',alias:'BLINDAJE FRONTAL',dato:'Tirale a la cabeza.',luz:'#c98bff',T:3.2}
 };
-let cine=null,fichas=[],vistos=new Set(); // vistos: los que ya se presentaron en esta partida
+let cine=null,vistos=new Set();
 const aceCine=()=>cine?smooth(Math.min(cine.t/.45,(cine.k.T-cine.t)/.35)):0;
 function cortarCine(){cine=null;delete document.body.dataset.cine}
 function presentar(f){
  const k=FICHAS[f.kind];if(!k||state!=='play'||muerte>0)return;
  if(f.kind!=='jefe'){if(vistos.has(f.kind))return;vistos.add(f.kind)}
- if(f.kind==='pesado'||f.kind==='demoledor'){fichas.push({f,k,t:0});return}
  cine={f,k,t:0};document.body.dataset.cine='1';f.vis=1;f.senal=false;
  if(f.kind==='jefe'){ // cae del cielo frente a la Casa Rosada
   f.X=0;f.Z=13.4;f.alto=19;f.h=.8;f.encendido=0;f.vx=f.vz=0;
@@ -72,35 +69,4 @@ function drawCine(){
  c.font="italic 112px Impact,'Arial Narrow',sans-serif";c.lineJoin='round';c.lineWidth=16;c.strokeStyle='#03060cdd';c.strokeText(k.nombre,px-4,688,700);c.fillStyle='#fff6df';c.fillText(k.nombre,px-4,688,700);
  c.globalAlpha=e*clamp((q.t-en-.25)/.3,0,1);c.font='600 25px system-ui,sans-serif';c.fillStyle='#e6edf5';c.shadowColor='#000';c.shadowBlur=6;c.fillText(k.dato,px,728,700);c.restore();
  if(v<1&&q.t<en+.3&&!window.reducedMotion)add(()=>{c.globalAlpha=(1-v)*.5;c.fillStyle=k.luz;c.fillRect(0,600,1600*(1-v),64);c.globalAlpha=1});
-}
-
-// ───────── ficha al margen ─────────
-function pasoFichas(dt){
- const q=fichas[0];if(!q)return;
- if(!q.t)SFX.radio();
- if(q.f.dead)q.t=Math.max(q.t,q.k.T-.3); // si ya cayó, se retira
- if((q.t+=dt)>q.k.T)fichas.shift();
-}
-function drawFicha(){
- const q=fichas[0];if(!q||cine||transition||muerte>0)return;
- const {f,k,t}=q,u=clamp(Math.min(t*5,(k.T-t)*4),0,1),p=f.pose;
- if(p&&!f.dead){ // marco que se cierra sobre el enemigo
-  const e=1-(1-clamp(t/.45,0,1))**3,w=p.s*.78*f.size*(1+(1-e)*2.5),y0=p.hy-p.hr*2.1-(1-e)*80,y1=p.gy+8+(1-e)*60,l=Math.min(24,w*.4);
-  c.save();c.globalAlpha=u*(t>.5&&t<1.1&&Math.sin(t*38)<0?.35:.95);
-  for(const[w0,col]of[[6,'#05080ec0'],[2.6,k.luz]]){
-   c.strokeStyle=col;c.lineWidth=w0;
-   for(const s of[-1,1])for(const[y,d]of[[y0,1],[y1,-1]]){c.beginPath();c.moveTo(p.hx+s*w,y+d*l);c.lineTo(p.hx+s*w,y);c.lineTo(p.hx+s*(w-l),y);c.stroke()}
-  }
-  c.restore();
- }
- c.save();c.globalAlpha=u;c.translate(window.reducedMotion?0:-330*(1-u)**2,215);
- c.beginPath();c.moveTo(0,0);c.lineTo(540,-18);c.lineTo(476,142);c.lineTo(0,160);c.closePath();c.fillStyle='#0a121dee';c.fill();c.strokeStyle=k.luz;c.lineWidth=4;c.stroke();c.save();c.clip();
- c.globalAlpha=u*.3;c.fillStyle=k.luz;for(let i=0;i<19;i++)c.fillRect(0,i*9,150+70*Math.cos(i*31),2.5);c.globalAlpha=u;
- c.beginPath();c.rect(0,-20,226,200);c.clip();c.save();c.translate(112,86);c.scale(1.22,1.22);c.translate(-178,-74);
- const m=[1,0,0,1,0,0];for(const n of['torso','head','upL','gun'])piece(n,m,f.k);
- if(f.kind==='demoledor')blindajeDemoledor({...f,pose:{T:m},accion:null});
- add(()=>{const e=EYE[f.kind];spr(e,160,58,34,34,u);spr(e,188,57,34,34,u)});c.restore();c.restore();
- c.globalAlpha=u;c.textAlign='left';c.fillStyle=k.luz;c.font='bold 17px Consolas,monospace';c.fillText(k.alias,244,38,240);
- c.font="italic 50px Impact,'Arial Narrow',sans-serif";c.fillStyle='#fff2d0';c.fillText(k.nombre,240,88,240);
- c.font='600 18px system-ui,sans-serif';c.fillStyle='#dce6ee';c.fillText(k.dato,242,119,232);c.restore();
 }

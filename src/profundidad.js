@@ -27,6 +27,8 @@ const Profundidad=(()=>{
  // Los cambios de oleada no reconstruyen el escenario. La comparación con B
  // oculta los efectos y desactiva sus blancos, pero no borra el daño acumulado.
  const iniciar=()=>lugar().iniciar?.(round);
+ const guardar=()=>lugar().guardar?.();
+ const restaurar=datos=>lugar().restaurar?.(datos);
  const paso=dt=>lugar().paso?.(dt,activa());
  const impacto=(px,py)=>activa()&&lugar().impacto?.(px,py);
  const onda=(X,Y,Z,r)=>{if(activa())lugar().onda?.(X,Y,Z,r)};
@@ -122,5 +124,5 @@ const Profundidad=(()=>{
   }
   c.restore();
  }
- return {activa,iniciar,paso,impacto,onda,fondo,piso,frente,objetos,iluminarCobertura};
+ return {activa,iniciar,guardar,restaurar,paso,impacto,onda,fondo,piso,frente,objetos,iluminarCobertura};
 })();
