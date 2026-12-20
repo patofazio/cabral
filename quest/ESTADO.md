@@ -2,11 +2,47 @@
 
 Actualizado el 19/12/2026. Repo: `E:\cabal_congreso_fpv`, rama `main`, remoto `https://github.com/patofazio/cabral` (privado o con Pages activo). Los textos del juego van en español rioplatense con voseo.
 
-## Estado actual · Constitución V6.2
+## Estado actual · Constitución V7.0 (19/12/2026)
+
+Al usuario le encantaron los soldados nuevos en el casco ("se ven re bien, tenemos muy buen material") y pidió armar el juego así. V7 lleva el combate a la escena horneada:
+- **Mundo:** `principal.gd::_crear_mundo` instancia `escenas/plaza.tscn`, la arma `herramientas/rincon.gd -- --plaza` y se hornea con `HORNEAR=res://escenas/plaza.tscn`. Es la escena del rincón sin sacos ni utilería en la calle, más dos faroles y una luz a tus espaldas. Las luces de la plaza se apagan al cargar porque su luz ya está en el lightmap. Se retiraron la fachada fotográfica, el reflejo, los edificios planos, Kenney, el colectivo y el patrullero.
+- **Lo dinámico:** coberturas, barriles, sacos, manos y arma pasan por `_dinamico()`: usan las sondas y la capa 2. Una única OmniLight de relleno en tiempo real (`light_cull_mask = 2`, alcance 4,5 m) ilumina lo que tenés cerca. La luna queda apagada y solo prende con los relámpagos.
+- **Enemigos:** `enemigo.gd` usa `recluta.gd`. Se agacha detrás de la cobertura (Crouch_Idle, cabeza a 0,85 m contra coberturas de 0,95 m), se para para tirar (Pistol_Aim_Neutral y Pistol_Shoot), corre mirando hacia donde va (Jog_Fwd), lanza la granada con Punch_Cross, acusa el impacto en cabeza o pecho y cae (Death01). Ya no hunde el cuerpo en el piso para esconderse. Las áreas de impacto siguen los huesos Head, spine_02 y pelvis. Los disparos salen de la boca de la pistola. El granadero lleva casco naranja.
+- **Destello de los soldados:** pasó de cuadrado a redondo (GradientTexture2D radial en `recluta.gd::chispa()`).
+- `--prueba` da OK. Cambió lo que verifica: los clips nuevos por estado y que la plaza tenga luz horneada (ya no revisa el patrullero). Capturas en `build/juego/`. El menú dice V7.0 y Android 0.7.0.
+- `build/cabral_constitucion_v7.apk` (109 MB) instalado en el Quest 2. SHA-256 local y del visor idénticos (a38df29e3556a5d0095873786c4ba7dbe7906ea67cd07ad1f0a55e0d8100d325). Godot se colgó después de exportar y lo cortó el timeout, pero el APK estaba completo. Falta probarlo en el casco: FPS en combate con 10 soldados, legibilidad y que las coberturas los tapen agachados.
+
+## Constitución V6.2
 
 - El menú muestra V6.2. La fachada y su reflejo comparten arte/estacion_lowpoly.png (1672 × 613, RGBA, mipmaps, ETC2 en Android). Se compensó el margen transparente inferior al posicionar ambos planos. La versión fotográfica se conserva como respaldo fuera del APK.
 - Prueba automática de Godot superada. Revisadas las capturas de escritorio [menú](build/godot_menu_quest.png) y [combate](build/godot_2_combate.png). Falta medir el rendimiento durante el combate en el visor.
 - [APK V6.2](build/cabral_constitucion_v62.apk) firmado e instalado en Quest 2 por ADB. Android confirmó 0.6.2. SHA-256 local y del visor idénticos (cd2879aff6289985a3ed83c0a0d899bdb0a6257044768b3306164d2e6e02e1d0). El visor bloqueó el arranque automático al no detectar los mandos. Pendiente confirmar el inicio en VR. Mantener este archivo actualizado con cada cambio.
+
+## Prueba de luz horneada (19/12/2026)
+
+El usuario dijo que el juego en VR se ve feo y que cada elemento parece de un estilo distinto. Para probar otro camino hay una escena aparte que no toca el juego:
+- `herramientas/rincon.gd` arma `escenas/rincon.tscn`: calle, veredas, dos edificios con balcones y vidrieras, la estación en volúmenes 3D (arco, vidriera con reloj, alas, torres con cúpula), cuatro faroles de sodio, reflectores, utilería y sacos a escala real. Una sola paleta. Todo lo estático se agrupa por material en 42 mallas con UV2.
+- `addons/hornear/` es un complemento del editor que hornea el LightmapGI desde la línea de comandos. Solo actúa si existe la variable `HORNEAR`. El horneado en calidad alta tarda unos 25 s.
+- `scripts/rincon.gd` es el jugador de la prueba. A o X alterna entre luz horneada (las luces se apagan y todo sale del lightmap; los objetos móviles usan las sondas) y luz en tiempo real sin sombras, como el juego actual. Muestra los FPS en la muñeca izquierda y escribe `RINCON ... fps=` en logcat cada segundo. Stick izquierdo para caminar, stick derecho para girar, B para volver, gatillo para un fogonazo.
+- Exportación aparte: preset "Quest luz", paquete `com.patofazio.cabralluz`, app "CABRAL Luz", `build/cabral_luz.apk`. Usa `run/main_scene.rincon` y solo exporta la escena con sus dependencias.
+- Capturas de escritorio en `build/rincon/`.
+- `build/cabral_luz.apk` exportado y revisado (incluye la escena, el lightmap en ASTC, la pistola, el soldado y su shader). Instalado por ADB en el Quest 2 (0.0.1); SHA-256 local y del visor idénticos (f9bf31af32e0edbddc5c022ca162a6ddb84cb0a3862521877c4a6dd6317acfb2). El usuario la abrió desde la biblioteca (por ADB el visor pedía los mandos).
+- **Medición en el Quest 2 (logcat, 19/12/2026):** el visor corre a 90 Hz. Con luz horneada se mantiene en 90 FPS (11,1 ms) mirando la escena. Con las mismas luces en tiempo real y sin sombras cae a 42–49 FPS (20–24 ms) al mirar la calle. Los segundos que mezclan las dos luces vienen de los cambios con A. La luz horneada entra holgada en el presupuesto y el tiempo real no.
+- **Veredicto del usuario en el casco: "mucho mejor"** que el juego actual. Queda elegido este camino: un solo estilo, la estación en 3D y luz horneada. El juego principal todavía usa la escena vieja y sigue pasando `--prueba`.
+- Para los soldados se bajaron, con permiso del usuario, Universal Base Characters y Universal Animation Library de Quaternius (versiones gratis, CC0) a `biblioteca/ubc` y `biblioteca/ual1`. Ver [biblioteca](biblioteca/README.md). Comparten esqueleto. La versión gratis trae animaciones de pistola pero no de fusil, y solo los cuerpos Superhero. 
+- **Soldado de prueba (`scripts/recluta.gd`, CABRAL Luz 0.0.2):** cuerpo Superhero_Male y animaciones copiados a `constitucion/universal/`. Tres soldados detrás de coberturas en el rincón. Se agachan (Crouch_Idle), se asoman a apuntar y tiran ráfagas de 3 (Pistol_Aim_Neutral y Pistol_Shoot, con destello), recargan, acusan el impacto (Hit_Chest y Hit_Head) y caen (Death01). Reaparecen a los 4 s. El gatillo del jugador les pega: con 3 tiros al pecho caen, con uno en la cabeza también. Las coberturas todavía no frenan esos tiros. El shader `recluta.gdshader` les suma un brillo de contorno frío para que se lean de noche.
+- **El usuario rechazó el chaleco y el cinturón hechos con cajas** ("malísima") y prefiere el cuerpo original sin ropa, con casco nomás. Se sacaron el chaleco, el cinturón y el uniforme pintado por huesos. Quedan el casco (media esfera con ala) y la pistola en la mano.
+- Instalado en el Quest con SHA-256 verificado (7fac362276a2fe076694afd2571eb328abf849c57a869c08487ac8d4513a92bf). Godot se colgó después de exportar y lo cortó el timeout, pero el APK estaba completo. El usuario la abrió en el casco. En 90 s de logcat no hubo errores de script. Promedió 87,9 FPS, casi siempre en 90 (11,1 ms), con 10 segundos por debajo de 85: el arranque (mínimo 44,9) y una racha de 70–80 FPS de unos 5 s, sin causa identificada. Falta la opinión del usuario sobre cómo se ven.
+- Próximo paso propuesto: llevar el combate (enemigos, coberturas, barriles, granadas) a una escena horneada como esta y retirar la fachada fotográfica, los edificios de Kenney y los sacos gigantes.
+- La primera vez que se abrió el editor, Godot cambió `detect_3d/compress_to` de 1 a 0 en varios `.import` de texturas. Es lo normal cuando el editor detecta que una textura se usa en 3D.
+
+```powershell
+& "C:\Program Files\Godot\Godot_v4.7.2-stable_win64_console.exe" --headless --xr-mode off --path . --script herramientas/rincon.gd
+```
+```powershell
+$env:HORNEAR="res://escenas/rincon.tscn"; & "C:\Program Files\Godot\Godot_v4.7.2-stable_win64_console.exe" --editor --xr-mode off --path .; Remove-Item Env:HORNEAR
+```
+Al cerrarse, el editor reescribe `project.godot`: le saca el comentario inicial y `hand_tracking=false`. Hay que revisarlo después de cada horneado.
 
 ## Cambios incluidos desde V6.1
 

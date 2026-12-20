@@ -1,6 +1,7 @@
 extends Node3D
-## Personaje articulado. Las áreas de impacto comparten el desplazamiento de cobertura.
-const Infanteria := preload("res://scripts/infanteria.gd")
+## Soldado de Quaternius (recluta.gd). Se agacha detrás de la cobertura y se para para tirar.
+## Las áreas de impacto van enganchadas a los huesos, así siguen cada pose.
+const Recluta := preload("res://scripts/recluta.gd")
 
 const TIPOS := {
 	"soldado": {"vida": 3.0, "escala": 1.0, "velocidad": 4.3},
@@ -27,7 +28,7 @@ var golpe := 0.0
 var caida := 0.0
 
 var cuerpo: Node3D
-var figura: Infanteria
+var figura: Recluta
 var aviso: Sprite3D
 var partes: Array = []
 var meta_pos := Vector3.ZERO
@@ -39,7 +40,7 @@ func _ready() -> void:
 	escala = d.escala
 	cuerpo = Node3D.new()
 	add_child(cuerpo)
-	figura = Infanteria.new()
+	figura = Recluta.new()
 	figura.granadero = tipo == "granadero"
 	figura.scale = Vector3.ONE * escala
 	cuerpo.add_child(figura)
@@ -49,29 +50,27 @@ func _ready() -> void:
 	aviso.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	aviso.shaded = false
 	aviso.modulate = Color(1, 0.8, 0.3, 0)
-	aviso.position = Vector3(-0.12, 1.24, 1.18)
-	figura.add_child(aviso)
-	# dónde pega la bala: cabeza, torso y piernas
-	for p in [["cabeza", 0.254, 0.0, 1.60], ["cuerpo", 0.28, 0.62, 1.2], ["cuerpo", 0.17, 0.6, 0.5]]:
+	figura.boca.add_child(aviso)
+	# dónde pega la bala: cabeza, torso y piernas, cada una en su hueso
+	for p in [["cabeza", "Head", 0.17, 0.0, 1.69], ["cuerpo", "spine_02", 0.25, 0.66, 1.22], ["cuerpo", "pelvis", 0.18, 0.85, 0.52]]:
 		var a := Area3D.new()
 		a.collision_layer = juego.CAPA_MUNDO
 		a.collision_mask = 0
 		a.monitoring = false
 		var f := CollisionShape3D.new()
-		if p[2] > 0:
+		if p[3] > 0:
 			var c := CapsuleShape3D.new()
-			c.radius = p[1] * escala
-			c.height = p[2] * escala
+			c.radius = p[2]
+			c.height = p[3]
 			f.shape = c
 		else:
 			var s := SphereShape3D.new()
-			s.radius = p[1] * escala
+			s.radius = p[2]
 			f.shape = s
-		f.position.y = p[3] * escala
 		a.add_child(f)
 		a.set_meta("tipo", p[0])
 		a.set_meta("dueno", self)
-		cuerpo.add_child(a)
+		figura.enganchar(p[1], a, Transform3D(Basis(), Vector3(0, p[4], 0)))
 		partes.append(a)
 
 func punto_escondite() -> Vector3:
@@ -82,7 +81,7 @@ func empezar(en_posicion: bool) -> void:
 	if en_posicion:
 		estado = "oculto"
 		reloj = randf_range(0.4, 2.0)
-		cuerpo.position.y = _alto_oculto()
+		cuerpo.position.y = 0.0
 	elif cobertura:
 		estado = "correr"
 		meta_pos = punto_escondite()
@@ -94,6 +93,7 @@ func forzar_visible() -> void:  # para la prueba automática
 	estado = "abierto"
 	reloj = 99.0
 	cuerpo.position = Vector3.ZERO
+	figura.pose("Pistol_Aim_Neutral", 0.0)
 
 func sin_cobertura() -> void:
 	cobertura = null
@@ -101,9 +101,6 @@ func sin_cobertura() -> void:
 	if not muerto:
 		estado = "abierto"
 		reloj = 0.5
-
-func _alto_oculto() -> float:
-	return cobertura.alto - 1.9 * escala if cobertura else -0.45
 
 func _tomar_ficha() -> bool:  # nunca te atacan todos a la vez
 	if ficha:
@@ -125,6 +122,7 @@ func herir(n: float, en_cabeza: bool, punto: Vector3, explosion := false) -> voi
 		return
 	vida -= n
 	golpe = 0.09
+	figura.golpe_cabeza = en_cabeza
 	if vida <= 0:
 		_morir(punto, en_cabeza)
 	else:
@@ -171,9 +169,8 @@ func paso(dt: float) -> void:
 				reloj = randf_range(0.4, 1.2)
 			else:
 				position += hacia.normalized() * minf(hacia.length(), TIPOS[tipo].velocidad * dt)
-				meta_y = absf(sin(juego.tiempo * 9.0)) * 0.05
+				figura.rotation.y = atan2(hacia.x, hacia.z)
 		"oculto":
-			meta_y = _alto_oculto()
 			if reloj <= 0 and not espera:
 				if (tipo == "granadero" or juego.bajas > 1) and mecha_granada <= 0 and juego.lista_granadas.is_empty() and _tomar_ficha():
 					estado = "lanza"
@@ -197,9 +194,7 @@ func paso(dt: float) -> void:
 				else:
 					reloj = randf_range(0.2, 0.6)
 		"asoma", "lanza":
-			if lado_asomo.y > 0:
-				meta_y = cobertura.alto - 1.32 * escala
-			else:
+			if lado_asomo.y <= 0:
 				meta_x = lado_asomo.x * (cobertura.ancho / 2.0 + 0.3)
 			arriba += dt
 			if arriba > 0.22:
@@ -220,7 +215,6 @@ func paso(dt: float) -> void:
 					elif listo and rafaga <= 0 and reloj < -0.35:
 						_volver()
 		"abierto":
-			meta_y = -0.45
 			aviso.modulate.a = clampf(1.0 - reloj / 0.58, 0, 0.9)
 			if reloj <= 0 and not espera and _tomar_ficha():
 				blanco = Vector3.ZERO

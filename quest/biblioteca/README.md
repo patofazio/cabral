@@ -13,3 +13,11 @@ Fuentes CC0 originales guardadas en transporte/.
 - [Character Soldier de Quaternius](https://poly.pizza/m/PpLF4rt4ah) en soldier.glb. Desde quest, ejecutar python herramientas/soldado.py con NumPy para regenerar constitucion/soldado.glb.
 - [Public Transport Pack de Quaternius](https://quaternius.com/packs/publictransport). Bus y SchoolBus en FBX y Blend del [espejo](https://github.com/beep2bleep/FreeAssetsByKenneyNLandQuaternius/tree/dea756baf3b3a4889d8c245e456a4791f961578a). Sólo Bus se usa en la escena.
 - Kenney Car Kit (police.glb) y Mini Arena (mini.glb, alternativa sin uso) del mismo espejo de Kenney señalado arriba. Las fuentes para la conversión de vehículos están en constitucion/ciudad. Después de importar, ejecutar Godot con --headless --xr-mode off --script herramientas/transporte.gd para obtener colectivo.res y patrulla.res.
+
+## Personajes y animaciones universales de Quaternius (19/12/2026)
+
+Versiones gratis (Standard), CC0. Se bajaron de itch.io con "No thanks, just take me to the downloads". Los zip quedan fuera de git y lo extraído está en ual1/ y ubc/.
+
+- [Universal Animation Library](https://quaternius.itch.io/universal-animation-library), Standard v3.0 (16/06/2026), 15 MB. ual1/.../Unreal-Godot/UAL1_Standard.glb (sin root motion) y UAL1_Standard_RM.glb (con root motion). Trae 43 animaciones sobre un maniquí de 13.744 triángulos. Las útiles para combate son Pistol_Idle_Loop, Pistol_Aim_Up/Neutral/Down, Pistol_Shoot, Pistol_Reload, Crouch_Idle_Loop, Crouch_Fwd_Loop, Hit_Chest, Hit_Head, Death01, Jog_Fwd_Loop, Sprint_Loop, Walk_Loop y Roll. No hay animaciones de fusil. Pro (USD 9,99) trae las más de 120; no está verificado si incluye fusil.
+- [Universal Base Characters](https://quaternius.itch.io/universal-base-characters), Standard (16/12/2025), 122 MB. Solo trae los cuerpos Superhero_Male y Superhero_Female en glTF (14.318 triángulos el masculino), con texturas, cejas y 8 peinados. Las proporciones normales y adolescentes vienen en Source (USD 19,99).
+- Los dos usan el mismo esqueleto de 65 huesos (root, pelvis, spine_01…), así que las animaciones se aplican al personaje sin reasignar huesos.

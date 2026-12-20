@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ddkrkxki2fuxk"
-path="res://.godot/imported/construction-barrier_colormap.png-23b64dffdb9ee66bfc3880e751839436.ctex"
+path.s3tc="res://.godot/imported/construction-barrier_colormap.png-23b64dffdb9ee66bfc3880e751839436.s3tc.ctex"
+path.etc2="res://.godot/imported/construction-barrier_colormap.png-23b64dffdb9ee66bfc3880e751839436.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "9024a760dd1e13f0ccd0c2e2bd7e1811"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://constitucion/ciudad/construction-barrier_colormap.png"
-dest_files=["res://.godot/imported/construction-barrier_colormap.png-23b64dffdb9ee66bfc3880e751839436.ctex"]
+dest_files=["res://.godot/imported/construction-barrier_colormap.png-23b64dffdb9ee66bfc3880e751839436.s3tc.ctex", "res://.godot/imported/construction-barrier_colormap.png-23b64dffdb9ee66bfc3880e751839436.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

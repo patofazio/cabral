@@ -4,3 +4,5 @@ android/
 build/
 *.tmp
 biblioteca/*.zip
+biblioteca/ual1/
+biblioteca/ubc/

@@ -6,6 +6,7 @@ config_version=5
 config/name="CABRAL VR"
 config/description="Prueba de CABRAL en realidad virtual para Meta Quest 2: una oleada en la Estación Constitución."
 run/main_scene="res://escenas/principal.tscn"
+run/main_scene.rincon="res://escenas/rincon.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icono.png"
 
@@ -13,6 +14,10 @@ config/icon="res://icono.png"
 
 window/size/viewport_width=1600
 window/size/viewport_height=900
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/hornear/plugin.cfg")
 
 [physics]
 

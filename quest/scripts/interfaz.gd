@@ -106,7 +106,7 @@ func _menu() -> void:
 	texto("BUENOS AIRES    /    PLAZA CONSTITUCIÓN", 46, 55, 29, CELESTE, true)
 	texto("MISIÓN   01", 793, 55, 29, ORO, true, 180)
 	rect(986,24,2,36,MARCO)
-	texto("V6.2", 1000, 55, 29, GRIS, true, 109)
+	texto("V7.0", 1000, 55, 29, GRIS, true, 109)
 	if datos.estado == "espera":
 		texto("CABRAL", 39, 218, 153, MARFIL, true)
 		texto("Defendé la estación", 51, 282, 46, ORO, true)

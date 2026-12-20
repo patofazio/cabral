@@ -110,7 +110,6 @@ var brillos: Array = []
 var texturas := {}
 var sonidos := {}
 var antes := {}
-var balizas: Array[Sprite3D] = []
 var tiempo := 0.0
 var cuadros := 0
 var ms_cuadro := 0.0
@@ -409,155 +408,39 @@ func _crear_jugador() -> void:
 
 # ───────── el mundo ─────────
 func _crear_mundo() -> void:
-	var entorno := Environment.new()
-	entorno.background_mode = Environment.BG_COLOR
-	entorno.background_color = Color(0.035, 0.05, 0.085)
-	entorno.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	entorno.ambient_light_color = Color(0.35, 0.42, 0.55)
-	entorno.ambient_light_energy = 0.8
-	entorno.fog_enabled = true
-	entorno.fog_light_color = Color(0.05, 0.08, 0.12)
-	entorno.fog_density = 0.018
-	entorno.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	var we := WorldEnvironment.new()
-	we.environment = entorno
-	add_child(we)
+	# La plaza horneada (escenas/plaza.tscn, la arma herramientas/rincon.gd -- --plaza):
+	# calle, edificios, la estación en 3D, faroles y su luz ya calculada en el lightmap.
+	var plaza: Node3D = preload("res://escenas/plaza.tscn").instantiate()
+	add_child(plaza)
+	# Las luces sólo sirvieron para hornear: en el visor no cuestan nada.
+	for l in plaza.find_children("*", "Light3D", true, false):
+		l.visible = false
+	# La luna queda apagada y sólo se enciende con los relámpagos de la tormenta.
 	luna.light_color = Color(0.6, 0.7, 0.9)
-	luna.light_energy = 0.35
+	luna.light_energy = 0.0
 	luna.rotation = Vector3(-0.9, 0.5, 0)
 	add_child(luna)
-	# piso mojado
-	# el piso es un charco: deja ver, oscuro, el reflejo de la estación que está debajo
-	var piso := StandardMaterial3D.new()
-	piso.albedo_texture = preload("res://arte/texturas/baldosas.jpg")
-	piso.uv1_scale = Vector3(40, 16, 1)
-	piso.albedo_color = Color(0.63, 0.69, 0.79, 0.84)
-	piso.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	piso.roughness = 0.15
-	piso.metallic = 0.25
-	# La vereda termina en z=-2. La calle comparte el borde, sin doble transparencia.
-	cuadro(Vector2(80, 32), piso, Vector3(0, 0, 14)).rotation.x = -PI / 2
-	var calle := piso.duplicate() as StandardMaterial3D
-	calle.albedo_texture = preload("res://arte/texturas/asfalto.jpg")
-	calle.uv1_scale = Vector3(20, 12, 1)
-	calle.albedo_color = Color(0.91, 0.94, 1, 0.83)
-	calle.roughness = 0.28
-	cuadro(Vector2(80, 48), calle, Vector3(0, 0, -26)).rotation.x = -PI / 2
-	# la estación: la pintura del juego, sin niebla para que conserve su luz
-	var e: Dictionary = datos.estacion
-	var fondo: float = datos.fondo
-	# Los últimos siete píxeles transparentes quedan bajo el piso para unir el reflejo.
-	const FACHADA := preload("res://arte/estacion_lowpoly.png")
-	var centro_y: float = e.alto * (0.5 - 7.5 / FACHADA.get_height()) - 0.01
-	var me := material(FACHADA, true)
-	me.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	me.disable_fog = true
-	cuadro(Vector2(e.ancho, e.alto), me, Vector3(0, centro_y, -fondo))
-	var reflejo := me.duplicate()
-	# Dibujar el reflejo antes de ambos pisos, aunque el centro de la calle quede más lejos.
-	reflejo.render_priority = -2
-	reflejo.albedo_color = Color(0.55, 0.55, 0.6)
-	var r := cuadro(Vector2(e.ancho, e.alto), reflejo, Vector3(0, -centro_y, -fondo))
-	r.scale.y = -1
-	# edificios que cierran la plaza a los costados y atrás
-	var ventanas := _textura_ventanas()
-	for d in [[-22, -14, 16, 18, PI / 2], [22, -15, 16, 20, -PI / 2], [-20, 6, 16, 15, PI / 2], [20, 5, 16, 17, -PI / 2], [0, 16, 30, 14, PI], [-12, 14, 10, 12, PI * 0.8], [12, 14, 10, 13, -PI * 0.8]]:
-		var mf := StandardMaterial3D.new()
-		mf.albedo_texture = ventanas
-		mf.emission_enabled = true
-		mf.emission_texture = ventanas
-		mf.emission_energy_multiplier = 0.9
-		mf.uv1_scale = Vector3(d[2] / 8.0, d[3] / 16.0, 1)
-		mf.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		var f := cuadro(Vector2(d[2], d[3]), mf, Vector3(d[0], d[3] / 2.0, d[1]))
-		f.rotation.y = d[4]
-	# Dos siluetas laterales fuera del campo de tiro.
-	var puesto := preload("res://constitucion/puesto.glb").instantiate() as Node3D
-	puesto.position = Vector3(-8.8, 0, -10.9)
-	puesto.rotation.y = 0.58
-	add_child(puesto)
-	var subte := preload("res://constitucion/subte.glb").instantiate() as Node3D
-	subte.position = Vector3(8.4, 0, -10.5)
-	subte.rotation.y = -0.54
-	add_child(subte)
-	# Kenney. Las fachadas planas cierran el horizonte detrás de estas esquinas.
-	for lado in [-1,1]:
-		_urbano(preload("res://constitucion/ciudad/building-a.glb"),Vector3(lado*18,0,-16),-lado*PI/2,9)
-		_urbano(preload("res://constitucion/ciudad/building-d.glb"),Vector3(lado*17,0,-8),-lado*PI/2,8.5)
-		_urbano(preload("res://constitucion/ciudad/building-f.glb"),Vector3(lado*16,0,0),-lado*PI/2,9)
-		_urbano(preload("res://constitucion/ciudad/traffic-light.glb"),Vector3(lado*8.55,0,-8.3),1.48+lado*0.35,6.5)
-	_urbano(preload("res://constitucion/ciudad/taxi.glb"),Vector3(-7.65,0,-4.6),-0.48,1.15)
-	_urbano(preload("res://constitucion/ciudad/dumpster.glb"),Vector3(6.65,0,-5.5),0.6,5.2)
-	_urbano(preload("res://constitucion/ciudad/construction-barrier.glb"),Vector3(6.5,0,-3.4),1.1,7.0)
-	_transporte()
-	# faroles
-	for p in [Vector3(-4, 0, 2.5), Vector3(4, 0, 2.2), Vector3(-9, 0, -6), Vector3(9, 0, -6.5)]:
-		_urbano(preload("res://constitucion/ciudad/light-curved.glb"),p,signf(p.x)*PI/2,5.65)
-		var l := OmniLight3D.new()
-		l.light_color = Color(1, 0.62, 0.3)
-		l.light_energy = 1.6
-		l.omni_range = 7.0
-		l.position = p + Vector3(-signf(p.x)*0.96, 3.68, 0)
-		add_child(l)
-		var s := Sprite3D.new()
-		s.texture = textura_brillo()
-		s.pixel_size = 1.1 / 64.0
-		s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		s.modulate = Color(1, 0.6, 0.25, 0.8)
-		s.shaded = false
-		s.position = l.position
-		add_child(s)
-	# utilería del juego alrededor tuyo
-	for u in [[-3.4, 1.3, "barrera"], [-4.6, -1.0, "cajas"], [-3.8, -3.6, "tambores"], [3.3, 1.1, "cajas"], [4.4, -1.6, "bolsas"], [4.2, -4.0, "auto"], [-1.8, -5.6, "bolsas"], [2.0, -5.8, "barrera"]]:
-		_utileria(u[2], Vector3(u[0], 0, -u[1]), false)  # [x, cuánto adelante, qué es]
 	_armar_plaza()
 	_crear_sacos()
 	_crear_lluvia()
+	# Relleno cálido en tiempo real, sólo para lo que tenés cerca (capa 2): sacos, manos y arma.
+	var relleno := OmniLight3D.new()
+	relleno.light_color = Color(1.0, 0.72, 0.45)
+	relleno.light_energy = 1.3
+	relleno.omni_range = 4.5
+	relleno.light_cull_mask = 2
+	relleno.position = Vector3(0.3, 2.4, 1.2)
+	add_child(relleno)
+	_dinamico(origen)
 
-func _transporte() -> void:
-	var bondi := MeshInstance3D.new()
-	bondi.mesh = preload("res://constitucion/ciudad/colectivo.res")
-	bondi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	bondi.position = Vector3(10.15,0,-18.8)
-	bondi.rotation.y = 0.83
-	add_child(bondi)
-	var destino := Label3D.new()
-	destino.text = "60  CONSTITUCIÓN"
-	destino.font_size = 64
-	destino.pixel_size = 0.0036
-	destino.modulate = Color("#ffcf66")
-	destino.outline_size = 12
-	destino.position = Vector3(-5.74,2.92,0)
-	destino.rotation.y = -PI/2
-	bondi.add_child(destino)
-	var movil := MeshInstance3D.new()
-	movil.mesh = preload("res://constitucion/ciudad/patrulla.res")
-	movil.position = Vector3(-7.5,0,-14.2)
-	movil.rotation.y = 0.55
-	movil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(movil)
-	for lado in [-1,1]:
-		var luz := Sprite3D.new()
-		luz.texture = textura_brillo()
-		luz.pixel_size = 0.95/64.0
-		luz.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		luz.shaded = false
-		luz.modulate = Color("#358fff") if lado < 0 else Color("#ff473c")
-		luz.position = Vector3(lado*0.36,1.74,0)
-		movil.add_child(luz)
-		balizas.append(luz)
-
-func _urbano(escena: PackedScene, sitio: Vector3, giro: float, escala: float) -> void:
-	var objeto := escena.instantiate() as Node3D
-	objeto.position = sitio
-	objeto.rotation.y = giro
-	objeto.scale = Vector3.ONE * escala
-	for parte in objeto.find_children("*","MeshInstance3D",true,false):
-		parte.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var mat: StandardMaterial3D = parte.get_active_material(0).duplicate()
-		mat.albedo_color = Color("#5e6576") if escala >= 8 else Color("#acb1bd")
-		parte.material_override = mat
-	add_child(objeto)
+# Lo que el juego crea (coberturas, barriles, sacos) se rompe o se mueve: lo iluminan las sondas.
+func _dinamico(n: Node) -> void:
+	var lista := n.find_children("*", "GeometryInstance3D", true, false)
+	if n is GeometryInstance3D:
+		lista.append(n)
+	for g in lista:
+		g.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
+		g.layers |= 2
 
 func _armar_plaza() -> void:
 	# Cada partida recrea las coberturas y los barriles destruidos.
@@ -590,19 +473,8 @@ func _utileria(tipo: String, pos: Vector3, _juego: bool) -> Node3D:
 	_semilla += 1
 	var n := Construir.cobertura(tipo, pos, _semilla)
 	add_child(n)
+	_dinamico(n)
 	return n
-
-func _textura_ventanas() -> Texture2D:
-	var im := Image.create(128, 256, false, Image.FORMAT_RGB8)
-	im.fill(Color(0.035, 0.045, 0.065))
-	var r := RandomNumberGenerator.new()
-	r.seed = 5
-	for y in range(12, 250, 20):
-		for x in range(7, 120, 17):
-			var v := r.randf()
-			var c := Color(1, 0.69, 0.35) * r.randf_range(0.4, 0.8) if v < 0.2 else Color(0.5, 0.65, 0.9) * 0.25 if v < 0.28 else Color(0.015, 0.02, 0.03)
-			im.fill_rect(Rect2i(x, y, 10, 13), c)
-	return ImageTexture.create_from_image(im)
 
 func _crear_sacos() -> void:
 	# sacos de verdad, uno por uno, trabados como ladrillos y con dos hileras de fondo
@@ -611,6 +483,7 @@ func _crear_sacos() -> void:
 		var raiz := Construir.muro_sacos(TRAMO, 1.6, false, i + 1)
 		raiz.position = Vector3(x, 0, SACOS_Z - 0.12)
 		add_child(raiz)
+		_dinamico(raiz)
 		var cuerpo := cuerpo_fisico(Vector3(TRAMO, 1.0, 0.5), CAPA_SACOS, Vector3(x, 0.5, SACOS_Z - 0.18), "sacos", null)
 		var s := {"raiz": raiz, "cuerpo": cuerpo, "vida": 150.0, "alto": 1.3}
 		cuerpo.set_meta("dueno", s)
@@ -824,8 +697,6 @@ func murio_enemigo(e) -> void:
 # ───────── cada cuadro ─────────
 # Intervalo real entre frames de la app, independiente de los ticks de física.
 func _process(_delta: float) -> void:
-	for i in balizas.size():
-		balizas[i].modulate.a = 0.55 + 0.4*sin(tiempo*5.0+i*PI)
 	var ahora := Time.get_ticks_usec()
 	var intervalo := ahora - ultimo_frame
 	ultimo_frame = ahora
@@ -1349,7 +1220,7 @@ func _efectos(dt: float) -> void:
 			sonar("trueno",punto_trueno,-2)
 	if destello > 0:
 		destello = maxf(0,destello-dt)
-		luna.light_energy = 0.35 + sin(PI*destello/0.65)*0.9
+		luna.light_energy = sin(PI*destello/0.65)*0.9
 	fogonazo.light_energy = maxf(0, fogonazo.light_energy - dt * 60)
 	for b in brillos.duplicate():
 		b.t -= dt
@@ -1503,18 +1374,20 @@ func _capturar(carpeta: String) -> void:
 		await get_tree().process_frame
 	await foto.call("godot_11_final.png")
 	cartel.hide()
-	var muestra := preload("res://scripts/infanteria.gd").new()
+	var muestra := preload("res://scripts/recluta.gd").new()
 	add_child(muestra)
 	muestra.position = Vector3(0, 0, -5)
 	muestra.rotation.y = -0.52
 	muestra.animar(0.04, "asoma", 0, 0, 0)
-	camara.position = Vector3(0,1.13,-3.15)
-	camara.look_at(muestra.position + Vector3.UP*0.94)
+	for i in 8:
+		await get_tree().process_frame
+	camara.position = Vector3(0,1.4,-2.6)
+	camara.look_at(muestra.position + Vector3.UP*1.1)
 	await foto.call("godot_12_soldado.png")
 	camara.position = Vector3(0,1.62,-9)
-	for punto in [Vector3(9,1.5,-16),Vector3(-7.5,1.1,-14.2)]:
+	for punto in [Vector3(0,7,-30),Vector3(-11,2,-15.5)]:
 		camara.look_at(punto)
-		await foto.call("godot_13_bondi.png" if punto.x > 0 else "godot_14_patrulla.png")
+		await foto.call("godot_13_estacion.png" if punto.x == 0 else "godot_14_vereda.png")
 	get_tree().quit()
 
 # ───────── prueba automática (godot --headless -- --prueba) ─────────
@@ -1549,7 +1422,7 @@ func _prueba_automatica() -> void:
 	mano_d.look_at(e.global_position + Vector3.UP)
 	g.paso(0.01)
 	if g.objetivo == null or g.hasta.distance_to(g.desde) < 5.0:
-		fallas.append("asistencia sin alcance")
+		fallas.append("asistencia sin alcance (vida %.1f, muerto %s, objetivo %s)" % [e.vida, e.muerto, g.objetivo])
 	var llegada := g.hasta
 	_agarrar(mano_i, false, true, false)
 	if not g._arco(g.VUELO).is_equal_approx(llegada) or g.guia.visible:
@@ -1699,13 +1572,14 @@ func _prueba_automatica() -> void:
 	if izquierda.poses[1].size() < 15 or derecha.poses[2].size() < 15:
 		fallas.append("guantes")
 	for soldado in enemigos:
-		soldado.figura.animar(0.1,"correr",0.0,0.0,0.4)
-		for par in [["correr","Run_Gun"],["oculto","Duck"],["asoma","Idle_Shoot"],["lanza","Punch"],["muerto","Death"]]:
+		for par in [["correr","Jog_Fwd"],["oculto","Crouch_Idle"],["asoma","Pistol_Aim_Neutral"],["lanza","Punch_Cross"],["muerto","Death01"]]:
 			soldado.figura.animar(0.1,par[0],0.0,0.0,0.4)
 			if soldado.figura.reproductor.current_animation != par[1]:
 				fallas.append("soldado 3D " + par[0])
-	if balizas.size() != 2:
-		fallas.append("patrullero")
+	# la plaza llega con su luz horneada
+	var horno := find_children("*", "LightmapGI", true, false)
+	if horno.is_empty() or horno[0].light_data == null:
+		fallas.append("luz horneada")
 	# Los sonidos de los casos simulados pueden seguir activos al salir.
 	for nodo in get_children():
 		if nodo is AudioStreamPlayer3D:
