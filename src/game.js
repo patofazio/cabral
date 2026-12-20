@@ -122,7 +122,7 @@ function nextWave(control){
  dir=1;cover=roll=rest=reload=fire=hit=hurt=shake=transition=walking=slow=freeze=bloom=kick=kickV=flashT=tokens=yaw=0;
  Rachas.comenzar(true,control?.mejorRacha);if(furyT>0)fury=Math.min(100,fury+100*furyT/furyDuration());furyT=0;soltarVista();x=800;agache=agacheV=asoma=asomo=asomoV=sosten=temblor=0;rolls=[0,0,0];rollNo=0;calm=9;recent=[];boss=null;gunX=800;gunY=640;reloadStep=3;
  foes=[];shots=[];nades=[];fx=[];drops=[];decals=[];tracers=[];casings=[];late=[];flights=[];camion=null;charcos=[];lente=[];muerte=gatillo=0;strike=null;bombas=[];nextJet=rand(9,22);
- build();if(automatica())c.drawImage(brasa(),0,0);ammo=capacity();bombs=3+2*pk.granadas+reserva;reserva=0;
+ build();Misiones.nivel();if(automatica())c.drawImage(brasa(),0,0);ammo=capacity();bombs=3+2*pk.granadas+reserva;reserva=0;
  if(control){
   Profundidad.iniciar();restaurarEncuentro(control);cabeceraOleada();
  }else beginRound();
@@ -156,7 +156,7 @@ function beginRound(){
  if(!campaign&&wave>=8&&wave%5!==0)queue.splice(8,0,'capitan');
  if(campaign&&(wave===3||wave===6)&&!hasNextRound())queue.splice(5,0,'capitan');
  if(campaign?wave===total()&&!hasNextRound():wave%5===0)queue.splice(campaign?queue.length:6,0,'jefe');
- baseOleada.total=queue.length;
+ baseOleada.total=queue.length;Misiones.oleada(round);
  spawn=0;intro=2.2;announce=null;botin=-1;pedirCamion();
  for(let i=0;i<3;i++)if(enlist(queue[0],round===1))queue.shift();
  cabeceraOleada();
@@ -543,7 +543,7 @@ function hud(){
  const rs=[...rolls].sort((a,b)=>a-b);[...$('#rolls').children].slice(1).forEach((e,i)=>{e.className=rs[i]<=0?'ok':'';e.firstChild.style.width=(1-rs[i]/ROLL_CD)*100+'%'});$('#rolls').className=rollNo>0?'no':'';
  document.body.classList.toggle('furia',furyT>0);$('#air i').style.width=air+'%';$('#air').className=air>=100?'full':'';
  const quedan=queue.length+foes.filter(f=>!f.dead).length;
- q('#left',objetivoOleada(quedan));
+ q('#left',objetivoOleada(quedan));Misiones.hud();
  $('#boss').hidden=!boss;if(boss){
   $('#boss').classList.toggle('ira',boss.phase===4);
   const vida=boss.accion==='retorno'?cargaNucleo(boss):boss.hp/boss.max;
@@ -694,7 +694,7 @@ function tick(rdt){
  if(cine){pasoCine(rdt);return}
  pasoImpacto(rdt);
  freeze-=rdt;slow-=rdt;const dt=rdt*(freeze>0?.04:slow>0||muerte>0?.32:1);time+=dt;
- Instruccion.paso(dt);advanceStage(dt);camera(rdt);pasoFuria(rdt);pasoRadio(rdt);intro=Math.max(0,intro-dt);if(announce&&(announce.life-=rdt)<=0)announce=null;
+ Instruccion.paso(dt);advanceStage(dt);Misiones.paso(dt,rdt);camera(rdt);pasoFuria(rdt);pasoRadio(rdt);intro=Math.max(0,intro-dt);if(announce&&(announce.life-=rdt)<=0)announce=null;
  // jugador
  const terminoRodada=roll>0&&roll<=dt;
  if(roll>0&&roll<=dt&&fpv){shake=Math.max(shake,.3);kickV+=260}roll-=dt;rest-=dt;rollNo-=rdt;rolls=rolls.map(t=>{const n=Math.max(0,t-dt);if(t>0&&!n)SFX.ready();return n});fire-=dt;gatillo-=rdt;if(!keys.has('fire'))gatillado=false;hit-=rdt;hurt-=rdt;flashT-=rdt;calm+=dt;
@@ -764,11 +764,11 @@ function tick(rdt){
   if(!muerte)caer();
   if((muerte+=rdt)>2.15){finEn=performance.now();show('lost')}
  }
- else if(!transition&&!queue.length&&!foes.some(f=>!f.dead)&&!shots.length&&!nades.some(n=>n.foe)&&!late.length&&!strike&&!cornisas.length){
+ else if(!transition&&!queue.length&&!foes.some(f=>!f.dead)&&!shots.length&&!nades.some(n=>n.foe)&&!late.length&&!strike&&!cornisas.length&&Misiones.cumplida()){
   const won=wave>=total()&&!hasNextRound();
   if(botin<0)botin=drops.length&&!won&&!practica?BOTIN:0;
   if(botin>0&&drops.length){botin=Math.max(0,botin-rdt);for(const d of drops)d.t=botin<.7?botin+.1:3;return} // titilan justo antes de irse
-  botin=0;drops=[];transition=2.3;announce=null;points+=wave*250;SFX.win();medallasDeOleada(won);if(won){flights=[];launch(heavy()?'alto':'cruce',3,true);nextJet=3.5}
+  botin=0;drops=[];transition=2.3;announce=null;points+=wave*250;SFX.win();medallasDeOleada(won);Misiones.cierre(round);if(won){flights=[];launch(heavy()?'alto':'cruce',3,true);nextJet=3.5}
  }else if(transition>0&&(transition-=rdt)<=0){transition=0;
   if(practica)show('win');
   else if(hasNextRound())reinforce();

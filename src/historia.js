@@ -1,8 +1,9 @@
 'use strict';
 /* El relato de la campaña. Cada nivel abre con un parte: título, situación y lo nuevo que hay que saber. */
 const PARTES=[
- ['Último tren','La Legión tomó la ciudad en una sola noche. El último tren llegó a Constitución con un único soldado a bordo: Cabral. Trae una pistola, tres granadas y una orden que nadie alcanzó a terminar de dictar.',
-  'Cubrite con {cubrir}, rodá con {rodar}. Agachado también podés tirar, pero te asomás. Si te cae una granada cerca, devolvela con {granada}.'],
+ ['Último tren','La Legión tomó los accesos de Constitución en una sola noche. En el andén quedó detenido el último tren de evacuación y la gente todavía intenta subir. Cabral y su unidad tienen que mantener abierta la estación hasta que la formación consiga salir.',
+  'Cubrite con {cubrir}, rodá con {rodar}. Agachado también podés tirar, pero te asomás. Si te cae una granada cerca, devolvela con {granada}.',
+  'Despejá los accesos, cubrí la evacuación y protegé la partida del tren.'],
  ['Kilómetro cero','En la radio vuelve una voz: el Congreso todavía resiste. Para llegar hay que cruzar la avenida más ancha del mundo, y los tiradores de la Legión ya la tienen medida.',
   'Entre oleadas el arma no se carga sola: recargá con {recargar}. La línea verde es un tirador; cuando se pone blanca, dispara.'],
  ['Luces en la avenida','Los cafés de Avenida de Mayo quedaron con las mesas puestas. Al fondo asoma la cúpula. En el medio espera un capitán que no piensa dejar pasar a nadie.',
@@ -26,7 +27,8 @@ const BOTONES={
 const boton=a=>BOTONES[entrada][a];
 const ROMANOS=['I','II','III','IV','V','VI','VII'];
 function presentarParte(){
- const [titulo,texto,dato]=PARTES[wave-1];
+ const [titulo,texto,dato,objetivo]=PARTES[wave-1];
+ $('#parteObjetivo').hidden=!objetivo;$('#parteObjetivo').textContent=objetivo||'';
  $('#parteCap').textContent='CAPÍTULO '+ROMANOS[wave-1]+'  ·  '+sc.name;
  $('#parteTitulo').textContent=titulo;$('#parteTexto').textContent=texto;$('#parteDato').textContent=dato.replace(/\{(\w+)\}/g,(_,a)=>boton(a));
  show('parte');

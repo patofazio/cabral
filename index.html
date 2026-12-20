@@ -18,8 +18,8 @@
  <button id="record" title="Música de C. A. Silva · Versión arcade (N)"><i></i><span><small>♫ &nbsp; C. A. SILVA &nbsp; / &nbsp; VERSIÓN ARCADE</small><b id="track">MARCHA DE SAN LORENZO</b></span></button>
 </div>
 <header>
-<div><b id="brand">CABRAL</b><div id="place"></div></div>
-<div class="wave"><b>OLEADA <em id="wave">01</em><span id="total"> / 06</span></b><div id="bars"></div><small id="left"></small><div id="boss" hidden><span id="bossName">COMANDANTE</span><div><i></i><b class="phase phase65" aria-hidden="true"></b><b class="phase phase30" aria-hidden="true"></b></div></div></div>
+<div><b id="brand">CABRAL</b><div id="place"></div><div id="radioMision" hidden><small></small><span></span></div></div>
+<div class="wave"><b>OLEADA <em id="wave">01</em><span id="total"> / 06</span></b><div id="bars"></div><small id="left"></small><div id="progresoMision" hidden><i></i></div><div id="boss" hidden><span id="bossName">COMANDANTE</span><div><i></i><b class="phase phase65" aria-hidden="true"></b><b class="phase phase30" aria-hidden="true"></b></div></div></div>
 <div class="row"><div style="text-align:right;margin-right:1cqw"><small>PUNTAJE</small><div id="score">000000</div></div>
 <button id="music" aria-label="Música (N)"><svg viewBox="0 0 24 24"><path d="M9 18V6L21 3V15M9 10l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.4"/><ellipse cx="18" cy="15" rx="3" ry="2.4"/></svg></button>
 <button id="sound" title="Sonido (M)"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="audioIcon" d="M15 8q4 4 0 8M18 5q7 7 0 14"/></svg></button>
@@ -35,7 +35,7 @@
 <div id="touch"></div>
 <section>
  <div id="prize" aria-live="polite"><div class="laurel">★ &nbsp; ARMA DESBLOQUEADA &nbsp; ★</div><div id="prizeArt"></div><b id="prizeTitle"></b><div id="prizeInfo"></div></div>
- <div id="parte"><div id="parteCap"></div><h2 id="parteTitulo"></h2><p id="parteTexto"></p><p id="parteDato"></p></div>
+ <div id="parte"><div id="parteCap"></div><h2 id="parteTitulo"></h2><p id="parteTexto"></p><p id="parteObjetivo" hidden></p><p id="parteDato"></p></div>
  <div id="message" hidden></div><div id="epilogo" hidden></div><div id="stats" hidden></div><div id="reward"></div><div id="cards" hidden></div>
  <button id="action" disabled>CARGANDO…</button>
  <button id="inicio" class="linea" type="button" hidden>VOLVER AL INICIO</button>
@@ -62,6 +62,7 @@
 <script src="src/game.js"></script>
 <script src="src/campana.js"></script>
 <script src="src/objetivos.js"></script>
+<script src="src/misiones.js"></script>
 <script src="src/historia.js"></script>
 <script src="src/asedio.js"></script>
 <script src="src/asomo.js"></script>
@@ -88,6 +89,9 @@
 <script src="src/anden.js"></script>
 <script src="src/roturas.js"></script>
 <script src="src/constitucion.js"></script>
+<script src="src/ferrocarril.js"></script>
+<script src="src/evacuacion.js"></script>
+<script src="src/ultimoTren.js"></script>
 <script src="src/escenarios.js"></script>
 <script src="src/avenidas.js"></script>
 <script src="src/congreso.js"></script>

@@ -1,5 +1,13 @@
 # Cambios
 
+## 2.0.0-alpha.1 · Último tren (rama `2.0-ultimo-tren`)
+
+- Constitución pasa a ser una misión: el último tren de evacuación está detenido detrás de los arcos y hay que mantener abierta la estación. La primera oleada muestra **DESPEJÁ LOS ACCESOS** con el avance y una barra compacta.
+- Se ven la locomotora y cuatro coches sobre un andén elevado, con las ventanillas encendidas, puertas abiertas, faro, vapor y reflejos en el piso. La gente sale de detrás de los pilares y sube al tren, y un guarda revisa la formación con el farol. No se les puede disparar.
+- Mensajes breves de radio a la izquierda de la pantalla al empezar cada oleada y al despejar los accesos. No detienen el combate.
+- El parte de misión de Constitución cuenta la evacuación y su objetivo. En WebXR la muñeca muestra el objetivo.
+- Las otras seis misiones, Balcón infinito, Desafío 32, la instrucción guiada y los guardados de 1.9.2 a 1.9.5 siguen igual.
+
 ## 1.9.5 · Racha de fuego (web, cerrada)
 
 - Segunda tanda con seis distinciones, un único aviso lateral y cámara lenta selectiva sin zoom. En WebXR se mantiene la prioridad de las alertas de peligro en la muñeca.

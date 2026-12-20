@@ -211,6 +211,7 @@ function backdrop(){
  drawSky(viewX+off(b));
  c.fillStyle='rgba(5,9,20,.3)';c.fillRect(-40,-40,1680,980); // baja el fondo para que resalten los soldados
  if(Profundidad.activa())Profundidad.fondo();
+ Misiones.fondo();
  add(()=>{
   for(const[x0,y0,r]of sc.fires){const q=r*(4.6+Math.sin(time*13+x0)*.35+Math.sin(time*23)*.25);spr(GLOW.calor,x0+viewX+off(Math.max(b,y0)),y0+viewY,q,q,.36+Math.sin(time*17+x0)*.07)}
   if(lightning>0){c.globalAlpha=(window.reducedMotion?.22:1)*lightning*(Math.sin(lightning*26)>-.3?.3:.08);c.fillStyle='#9dbcff';c.fillRect(-40,-40,1680,980);c.globalAlpha=1}
@@ -396,6 +397,7 @@ function draw(enVisor=false){
  if(tumba){const a=1.2*caida+.07*Math.sin(clamp((muerte-1)/.35,0,1)*Math.PI),z=Math.cos(a)+Math.sin(a)*1.82;c.translate(800,450);c.rotate(ladoMuerte*a);c.scale(z,z);c.translate(-800,-450-caida*40)}
  const spin=tumble();backdrop();Ambiente.fondo();Ambiente.piso();drawDamage();if(!inside())drawJets();mundoFurioso();drawOndas();
  if(Profundidad.activa())Profundidad.piso();
+ Misiones.piso();
  const alFrente=botin>0;const objs=[...(Profundidad.activa()&&Profundidad.objetos()||[]),...(sc.objs?ART[sc.objs]:[]).map(v=>[F/((BY+v[5]*BW/1672-sc.hor)/sc.camH),drawFixture,v]),...covers.map(v=>[v.Z,drawCover,v]),...drums.map(v=>[v.Z,drawDrum,v]),...foes.map(v=>[v.Z,drawFoe,v]),...derrumbesEnEscena(),...drops.map(v=>[alFrente?4:v.Z,drawDrop,v]),...(camion?[[CALLE,drawCamion,camion]]:[]),...(camion?.fase==='riega'?[[camion.az-.5,drawChorro,camion]]:[]),...nades.filter(n=>n.Z>4&&n.st==='fly').map(v=>[v.Z,drawNade,v]),...Instruccion.objetos()].sort((a,b)=>b[0]-a[0]);
  for(const o of objs)o[1](o[2]);
  siluetasFuria();drawBombs();

@@ -123,6 +123,33 @@ Usar Constitución como nivel de referencia antes de extender el diseño. Conser
 
 Validar con jugadores nuevos que entienden qué defender, reconocen las amenazas y saben por qué ganaron o perdieron. Probar la misión completa en ambas cámaras antes de producir las otras seis.
 
+Se desarrolla en la rama `2.0-ultimo-tren`. Cada etapa deja el juego funcionando. Durante el combate no hay cuadros tutoriales ni mensajes que lo detengan.
+
+| Etapa | Entrega | Estado |
+|---|---|---|
+| Alpha 1 | Motor de misiones, Constitución con el tren detenido y primera oleada | Hecha (`2.0.0-alpha.1`) |
+| Alpha 2 | Evacuación, civiles, dos accesos y segunda oleada | Sigue |
+| Alpha 3 | Tren en movimiento, sabotajes, integridad y tercera oleada | Pendiente |
+| Alpha 4 | Radio, sonido ferroviario, cierre en viñeta y recompensas | Pendiente |
+| Alpha 5 | Equilibrio, rendimiento, guardado y revisión integral | Pendiente |
+
+#### Alpha 1 · Qué quedó
+
+- [x] `src/misiones.js`: cada escenario registra su misión con funciones opcionales de nivel, oleada, paso, objetivo, progreso, condición de cierre, cierre, capas gráficas y guardado. Los niveles sin misión, Balcón infinito, Desafío 32 y la instrucción guiada siguen como antes.
+- [x] `src/ultimoTren.js`: la misión de Constitución. La primera oleada muestra `DESPEJÁ LOS ACCESOS · 3/6` con una barra compacta bajo el número de oleada. Las oleadas 2 y 3 conservan el despeje clásico y ya tienen su comunicación de radio.
+- [x] `src/ferrocarril.js`: locomotora diésel y cuatro coches detenidos tras los arcos, sobre un andén elevado. Ventanillas encendidas que se llenan a medida que sube la gente, puertas corredizas, faro, luz de cola, vapor y reflejos en el piso mojado. Se ve en la vista 2.5D y en la clásica.
+- [x] `src/evacuacion.js`: siluetas de pasajeros con valijas, mochilas, bultos y chicos, más un guarda con farol. Salen de detrás de los pilares y suben por las puertas a la vista o siguen hacia los coches de atrás. No reciben balas.
+- [x] Radio breve a la izquierda, lejos de la mira, sin pausar el combate. Parte de misión reescrito con su objetivo. En WebXR la muñeca muestra el objetivo de la misión.
+- [x] El tren viejo que cruzaba en la primera oleada queda para la instrucción guiada. Entrenamiento juega la misión en cada oleada por separado. Se conserva el formato de guardado.
+- [x] Pruebas: misión activa solo en Constitución, radio, barra, evacuación sin puntos, pausa, ambas cámaras y aislamiento de los otros modos. En esta PC, la misión suma unos 0,45 ms de dibujo por cuadro.
+
+#### Alpha 2 · Qué sigue
+
+- [ ] `EVACUACIÓN · 64 %` con avance de 40 a 60 s que nunca retrocede. Dos accesos (oeste y este): uno bloqueado frena el embarque y los dos lo detienen. Sin derrota inevitable ni enemigos infinitos.
+- [ ] Asaltantes que avanzan hacia los accesos y granaderos que obligan a cambiar de cobertura. Indicadores discretos sobre el acceso amenazado y radio que nombra el lado.
+- [ ] Más pasajeros cuanto más avance la evacuación, puertas que se cierran al completarla y la ocupación visible en las ventanillas.
+- [ ] Practicar la segunda oleada desde Entrenamiento con la misma regla.
+
 ### Beta · Buenos Aires bajo asedio
 
 | Lugar | Objetivo especial | Momento clave |

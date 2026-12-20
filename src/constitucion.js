@@ -20,7 +20,7 @@ function crearEstacion({azar,ambar,azul,tiempo,roturas}){
   }
  }
  function paso(dt,visible){
-  if(round===1&&visible)anden.paso(dt);
+  if(round===1&&visible&&!Misiones.activa())anden.paso(dt);
  }
  function apagar(f){
   f.rota=true;f.desde=stageTime;
@@ -135,7 +135,7 @@ function crearEstacion({azar,ambar,azul,tiempo,roturas}){
    }
    spr(ambar,98,510,425,305,.34+.06*Math.sin(t*9));
   });
-  if(round===1)anden.fondo();
+  if(round===1&&!Misiones.activa())anden.fondo();
   dibujarRoturas();
   for(const f of faroles)if(f.rota){
    const p=proj(f.X,f.Y,f.Z);
@@ -150,7 +150,7 @@ function crearEstacion({azar,ambar,azul,tiempo,roturas}){
  }
 
  function piso(t,dx,y){
-  if(round===1)anden.piso(dx,y);
+  if(round===1&&!Misiones.activa())anden.piso(dx,y);
   for(const f of faroles){
    const p=proj(f.X,0,f.Z);
    if(f.rota)spr(GLOW.negro,p.x,y+71,510,360,.65);

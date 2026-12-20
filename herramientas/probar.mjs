@@ -79,7 +79,36 @@ const pruebas={
    }finally{opciones.escenarios25=antes;window.reducedMotion=reducido;SFX.mute(opciones.mudo);inicio()}
    return o;
   })()`);
-  igual(r,Array(2).fill(['DESPEJÁ · 0/6','DESPEJÁ · 1/6','SECTOR DESPEJADO']).flat());
+  igual(r,Array(2).fill(['DESPEJÁ LOS ACCESOS · 0/6','DESPEJÁ LOS ACCESOS · 1/6','ACCESOS DESPEJADOS']).flat());
+ },
+ 'último tren: Constitución juega su misión sin tocar los otros niveles ni la instrucción':async b=>{
+  const r=await b.ev(`(()=>{
+   SFX.mute(true);const o={};
+   jugarNivel(1);intro=0;tick(1/30);hud();
+   const radio=$('#radioMision'),barra=$('#progresoMision');
+   o.inicio=[Misiones.id,Misiones.radio.startsWith('Cabral, el último tren'),radio.hidden,barra.hidden,$('#left').textContent,Ferrocarril.puertas().length];
+   const puntos=points;
+   for(let i=0;i<450;i++){hp=100;tick(1/30);if(i%60===0)for(const v of[false,true]){fpv=v;draw()}}
+   o.evacuacion=[Evacuacion.subidos>0,Ferrocarril.ocupacion>.3,points===puntos,radio.hidden];
+   const vivo=foes.find(f=>!f.dead);damage(vivo,1000,false);tick(1/30);hud();
+   o.avance=[$('#left').textContent,+barra.firstChild.style.width.replace('%','')>0];
+   jugarNivel(1,2);tick(1/30);hud();
+   o.oleada2=[Misiones.radio.includes('acceso oeste'),$('#left').textContent.startsWith('DESPEJÁ · '),barra.hidden];
+   jugarNivel(2);tick(1/30);hud();
+   o.otro=[Misiones.id,radio.hidden,barra.hidden,$('#left').textContent.startsWith('DESPEJÁ · ')];
+   jugarNivel(1);Instruccion.empezar();tick(1/30);hud();
+   o.instruccion=[Misiones.id,radio.hidden,$('#left').textContent];
+   Instruccion.cancelar();campaign=false;practica=false;reset();show('play');tick(1/30);hud();
+   o.balcon=[Misiones.id,barra.hidden];
+   campaign=true;label();inicio();return o;
+  })()`);
+  igual(r.inicio,['constitucion',true,false,false,'DESPEJÁ LOS ACCESOS · 0/6',2]);
+  igual(r.evacuacion,[true,true,true,true]);
+  igual(r.avance,['DESPEJÁ LOS ACCESOS · 1/6',true]);
+  igual(r.oleada2,[true,true,true]);
+  igual(r.otro,[null,true,true,true]);
+  igual(r.instruccion,[null,true,'INSTRUCCIÓN']);
+  igual(r.balcon,[null,true]);
  },
  'morir vuelve al comienzo del nivel, no de la campaña':async b=>{
   const r=await b.ev(`(()=>{reset();wave=4;points=9000;pk.manos=2;nextWave();guardarPartida();show('play');points=15000;stat.kills=40;wound(9999,0);tick(1/60);const cae=state==='play'&&muerte>0;for(let i=0;i<200;i++)tick(1/60);if(!cae)throw Error('No hubo animación de muerte');
@@ -282,12 +311,12 @@ const pruebas={
   })()`);
   igual(errores,[]);
  },
- 'el tren respeta la pausa y la fachada no genera cortocircuitos':async b=>{
+ 'el tren de la misión respeta la pausa, no repite el paso del tren viejo y la fachada no genera cortocircuitos':async b=>{
   igual(await b.ev(`(()=>{
    const tren=SFX.tren,corto=SFX.corto;let bocinas=0,cortes=0;
    try{
     SFX.tren=(p,b)=>{if(b)bocinas++};SFX.corto=()=>cortes++;
-    jugarNivel(1);pause();for(let i=0;i<90;i++)tick(1/30);const quieto=stageTime===0&&bocinas===0;pause();
+    jugarNivel(1);pause();for(let i=0;i<90;i++)tick(1/30);const quieto=stageTime===0&&bocinas===0&&Ferrocarril.estado.t===0&&!Evacuacion.gente.length;pause();
     for(let n=1;n<=3;n++){
      if(n>1)reinforce();
      for(let i=0;i<95;i++){hp=100;tick(1/30)}
@@ -295,7 +324,7 @@ const pruebas={
     }
     return [quieto,bocinas,cortes]
    }finally{SFX.tren=tren;SFX.corto=corto;inicio()}
-  })()`),[true,1,0]);
+  })()`),[true,0,0]);
  },
  'los seis decorados reaccionan al tiro real y conservan el daño al cambiar de cámara':async b=>{
   const fallas=await b.ev(`(()=>{
@@ -884,11 +913,14 @@ const pruebas={
 };
 
 let fallas=0;
-for(const archivo of['index.html','dist/CABRAL.html']){
+// node herramientas/probar.mjs [texto]: corre solo las pruebas cuyo nombre lo contiene, únicamente sobre el código.
+const filtro=process.argv[2];
+for(const archivo of filtro?['index.html']:['index.html','dist/CABRAL.html']){
  console.log('\n'+archivo);const b=await open(new URL('../'+archivo,import.meta.url).href,{w:1366,h:768});
  try{
   await b.listo();
   for(const[nombre,fn]of Object.entries(pruebas)){
+   if(filtro&&!nombre.includes(filtro))continue;
    try{await fn(b);console.log('  ✓ '+nombre)}catch(e){fallas++;console.log('  ✗ '+nombre+'\n    '+e.message.split('\n').slice(0,12).join('\n    '))}
   }
   const errores=b.logs.filter(l=>/^(EXC|error)/.test(l));

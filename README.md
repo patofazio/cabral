@@ -8,6 +8,10 @@ Cloná o descargá el repositorio y abrí `index.html` con doble clic. No se ins
 
 Para compartirlo como un solo archivo, corré `npm run build` y pasá `dist/CABRAL.html`.
 
+### 2.0 · Último tren (en desarrollo)
+
+**Alpha 1.** Jugá **Campaña** o **Entrenamiento → Constitución → Oleada 1**. El tren de evacuación espera detrás de los arcos y la gente sube mientras peleás. Debajo del número de oleada vas a ver **DESPEJÁ LOS ACCESOS** con el avance, y a la izquierda aparecen mensajes breves de radio. Cambiá de cámara con **V** y mantené **B** para comparar con la vista clásica. El tren también se ve en esa vista. Las oleadas 2 y 3 todavía se ganan despejando, como en la 1.9.5.
+
 ### 1.9.5 · Racha de fuego (versión estable)
 
 Es la última versión cerrada de la campaña clásica. La 2.0 se desarrolla en la rama `2.0-ultimo-tren`.

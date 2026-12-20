@@ -1,13 +1,24 @@
 'use strict';
 // El tren queda detrás de las tres entradas. El recorte y las rejas se mueven
 // con la fachada, los coches pasan por una vía más lejana.
-function crearAnden(ambar,azul){
- const puertas=[[627,58],[808,73],[986,59]],vano=new Path2D();
- for(const [x,r] of puertas){
-  vano.moveTo(x-r,585);vano.lineTo(x-r,518);
-  vano.ellipse(x,518,r,43,0,Math.PI,TAU);
-  vano.lineTo(x+r,585);vano.closePath();
+// Arcos del andén en coordenadas de la fachada: [centro, radio].
+const ARCOS_ANDEN=[[627,58],[808,73],[986,59]];
+const VANO_ANDEN=new Path2D();
+for(const [x,r] of ARCOS_ANDEN){
+ VANO_ANDEN.moveTo(x-r,585);VANO_ANDEN.lineTo(x-r,518);
+ VANO_ANDEN.ellipse(x,518,r,43,0,Math.PI,TAU);
+ VANO_ANDEN.lineTo(x+r,585);VANO_ANDEN.closePath();
+}
+// Rejas de las tres entradas, por delante de lo que pase en el andén.
+function rejasAnden(){
+ for(const [cx,r] of ARCOS_ANDEN){
+  for(let j=-r;j<r;j+=9)line(cx+j,520,cx+j,590,'#0c0e15dd',2.6);
+  for(const y of [517,526,569])line(cx-r,y,cx+r,y,'#151318cc',4);
+  line(cx,466,cx,589,'#19141ae0',5);
  }
+}
+function crearAnden(ambar,azul){
+ const puertas=ARCOS_ANDEN,vano=VANO_ANDEN;
  const largo=296,coches=4;
  const tren=mk(largo*coches,85,g=>{
   const acero=g.createLinearGradient(0,0,0,85);
@@ -57,11 +68,7 @@ function crearAnden(ambar,azul){
    spr(azul,x+13,545,243,165,.86);spr(GLOW.oro,x-11,548,41,42,.99);
    spr(GLOW.rojo,x-tren.width+12,550,77,76,.95);
   });
-  for(const [cx,r] of puertas){
-   for(let j=-r;j<r;j+=9)line(cx+j,520,cx+j,590,'#0c0e15dd',2.6);
-   for(const y of [517,526,569])line(cx-r,y,cx+r,y,'#151318cc',4);
-   line(cx,466,cx,589,'#19141ae0',5);
-  }
+  rejasAnden();
   c.restore();
  }
  function piso(dx,y){

@@ -15,7 +15,7 @@ function guardarEncuentro(){
   bombs,reserva,x,fpv:vistaPrevia??fpv,clima:weatherEvent,
   sacos:[...sacos],coberturas:covers.map(v=>Math.max(0,v.hp)),
   barriles:sc.drums.map((_,i)=>drums.find(b=>b.indice===i)?.hp??0),
-  decorado:Profundidad.guardar()
+  decorado:Profundidad.guardar(),mision:Misiones.guardar()
  });
 }
 function restaurarEncuentro(c){
@@ -29,7 +29,7 @@ function restaurarEncuentro(c){
  sacos.splice(0,sacos.length,...c.sacos);
  covers.forEach((v,i)=>v.hp=Math.min(v.max,c.coberturas[i]));
  drums=drums.filter(b=>(b.hp=Math.min(3,c.barriles[b.indice]))>0);
- Profundidad.restaurar(c.decorado);
+ Profundidad.restaurar(c.decorado);Misiones.restaurar(c.mision);
  pedido=null;intro=0;announce=null;botin=-1;
 }
 function entrarJefe(){
@@ -39,6 +39,7 @@ function entrarJefe(){
 function objetivoOleada(quedan){
  if(!campaign)return quedan+(quedan===1?' ENEMIGO':' ENEMIGOS');
  if(Instruccion.activa())return 'INSTRUCCIÓN';
+ const mision=Misiones.objetivo(quedan);if(mision)return mision;
  if(boss)return boss.kind==='jefe'?'VENCÉ AL COMANDANTE':'VENCÉ AL CAPITÁN';
  if(!quedan)return transition||botin>=0?'SECTOR DESPEJADO':'RESISTÍ';
  const total=baseOleada.total;

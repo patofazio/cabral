@@ -443,8 +443,10 @@ if(c.a<.004)discard;c.rgb*=mix(1.,luz,ilum);c.rgb=mix(c.rgb,niebla*c.a,1.-exp(-d
    if(!intento){g.fillStyle='#57efb3';g.fillRect(216+124*VERDE_INICIO,68,124*(VERDE_FIN-VERDE_INICIO),14)}
    g.fillStyle='#fff';g.fillRect(214+124*(1-reload/reload0),64,5,22);
   }
-  const q=queue.length+foes.filter(f=>!f.dead).length;texto(g,'OLEADA '+round+'/3  ·  QUEDAN '+q,18,124,20,'#79c5d6');
-  texto(g,'FURIA '+Math.round(furyT>0?100:fury)+'%  APOYO '+Math.round(air)+'%',494,124,20,fury>=100||air>=100?'#ffbf57':'#79c5d6','right');
+  const q=queue.length+foes.filter(f=>!f.dead).length,mision=Misiones.objetivo(q),carga='FURIA '+Math.round(furyT>0?100:fury)+'%  APOYO '+Math.round(air)+'%';
+  // Con misión, el objetivo reemplaza al contador y la carga se compacta para que entren las dos cosas.
+  texto(g,mision||'OLEADA '+round+'/3  ·  QUEDAN '+q,18,124,mision?17:20,mision?'#ffce4c':'#79c5d6');
+  texto(g,carga,494,124,mision?17:20,fury>=100||air>=100?'#ffbf57':'#79c5d6','right');
   const aviso=nades.some(n=>n.foe&&n.st==='land')?'¡GRANADA! AGARRALA CON EL GRIP Y TIRALA':$('aside').textContent;
   if(aviso)texto(g,aviso.slice(0,40),W/2,162,aviso.length>30?20:24,'#ffbf57','center');
   else if(Rachas.hazana)texto(g,Rachas.hazana,W/2,162,23,'#ffcb58','center');

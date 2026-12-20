@@ -1,0 +1,65 @@
+'use strict';
+/* Misiones especiales de la 2.0. Cada escenario puede registrar una definición con sus
+   propias reglas para las tres oleadas. Los niveles sin misión siguen con el despeje clásico.
+
+   Una definición puede implementar, todas opcionales:
+    nivel()            el escenario se acaba de armar (comienzo de nivel o reintento)
+    oleada(n)          empieza la oleada n
+    paso(dt)           simulación, solo durante el combate
+    objetivo(quedan)   texto del HUD bajo el número de oleada
+    progreso()         0..1 para la barra compacta, o null
+    cumplida()         la oleada ya puede cerrarse (por defecto, al despejar)
+    cierre(n)          la oleada n terminó con victoria
+    fondo() piso()     capas gráficas, en la vista 2.5D y en la clásica
+    guardar() restaurar(datos)   estado para los puntos de control */
+const Misiones=(()=>{
+ const definiciones={};
+ let actual=null,radio=[],enAire=null;
+ const registrar=(id,def)=>{definiciones[id]=def};
+ // Entrenamiento también juega la misión. La instrucción guiada y los modos
+ // de supervivencia conservan sus reglas.
+ const activa=()=>!!actual&&!Instruccion.activa();
+ const llamar=(fn,...a)=>activa()?actual[fn]?.(...a):undefined;
+ function nivel(){
+  actual=campaign&&!challenge?definiciones[sc.id]||null:null;
+  callar();
+  if(actual)actual.nivel?.();
+ }
+ // Lo que no llegó a salir al aire pertenece a la oleada anterior y se descarta.
+ const oleada=n=>{radio=[];llamar('oleada',n)};
+ function paso(dt,real=dt){
+  if(!activa())return;
+  actual.paso?.(dt);
+  if(enAire&&(enAire.t-=real)<=0)enAire=null;
+  if(!enAire&&radio.length&&!cine){enAire=radio.shift();SFX.radio()}
+ }
+ // Comunicaciones breves. Nunca detienen el combate ni tapan la mira.
+ function hablar(texto,quien='CENTRAL'){
+  if(!activa())return;
+  radio.push({texto,quien,t:clamp(1.6+texto.length*.055,3,5.2)});
+ }
+ function callar(){radio=[];enAire=null}
+ const objetivo=quedan=>llamar('objetivo',quedan)??null;
+ const progreso=()=>llamar('progreso')??null;
+ const cumplida=()=>!activa()||actual.cumplida?.()!==false;
+ const cierre=n=>llamar('cierre',n);
+ const fondo=()=>llamar('fondo');
+ const piso=()=>llamar('piso');
+ const guardar=()=>activa()?actual.guardar?.()??null:null;
+ const restaurar=datos=>{if(datos)llamar('restaurar',datos)};
+ function hud(){
+  const p=progreso(),barra=$('#progresoMision');
+  if(barra.hidden!==(p===null))barra.hidden=p===null;
+  if(p!==null){const w=(clamp(p,0,1)*100).toFixed(1)+'%';if(barra.firstChild.style.width!==w)barra.firstChild.style.width=w}
+  const el=$('#radioMision'),en=activa()&&state==='play'&&!muerte&&!cine&&enAire;
+  if(!en){if(!el.hidden)el.hidden=true;return}
+  if(el.hidden||el.dataset.t!==enAire.texto){
+   el.dataset.t=enAire.texto;el.querySelector('small').textContent='RADIO · '+enAire.quien;
+   el.querySelector('span').textContent=enAire.texto;el.hidden=false;
+   el.classList.remove('entra');void el.offsetWidth;el.classList.add('entra');
+  }
+  el.classList.toggle('sale',enAire.t<.35);
+ }
+ return {registrar,activa,nivel,oleada,paso,hablar,callar,objetivo,progreso,cumplida,cierre,fondo,piso,guardar,restaurar,hud,
+  get radio(){return enAire?.texto||''},get id(){return activa()?sc.id:null}};
+})();
