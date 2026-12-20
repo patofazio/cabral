@@ -128,7 +128,7 @@ Se desarrolla en la rama `2.0-ultimo-tren`. Cada etapa deja el juego funcionando
 | Etapa | Entrega | Estado |
 |---|---|---|
 | Alpha 1 | Motor de misiones, Constitución con el tren detenido y primera oleada | Hecha (`2.0.0-alpha.1`) |
-| Alpha 2 | Evacuación, civiles, dos accesos y segunda oleada | Hecha (`2.0.0-alpha.2`) |
+| Alpha 2 | Evacuación, civiles, dos accesos y segunda oleada | Hecha (`2.0.0-alpha.2.1`, revisada tras jugarla) |
 | Alpha 3 | Tren en movimiento, sabotajes, integridad y tercera oleada | Sigue |
 | Alpha 4 | Radio, sonido ferroviario, cierre en viñeta y recompensas | Pendiente |
 | Alpha 5 | Equilibrio, rendimiento, guardado y revisión integral | Pendiente |
@@ -152,6 +152,18 @@ Se desarrolla en la rama `2.0-ultimo-tren`. Cada etapa deja el juego funcionando
 - [x] La gente solo entra por los arcos abiertos y vuelve detrás del pilar cuando cortan su acceso. Las ventanillas se llenan con el avance. Al completar suben los últimos, se cierran las puertas y la radio pide limpiar la plaza.
 - [x] La oleada termina con la evacuación completa y sin amenazas. Si se mata a todos antes, el embarque sigue hasta el final. Radio con prioridad: un aviso urgente corta al anterior si ya se leyó el comienzo.
 - [x] Entrenamiento → Constitución → Oleada 2 juega la misma regla. Dos pruebas nuevas: sin responder, el avance se detiene sin bajar; matando a todos, la oleada espera al último pasajero.
+
+#### Alpha 2.1 · Revisión después de jugarla
+
+Al jugarla aparecieron tiempos muertos de hasta 20 s entre escuadras, pocos enemigos para lo que duraba la oleada y asaltantes que se mataban con facilidad parados frente a la puerta.
+
+- [x] **Escuderos con pavés** (`src/paves.js`): el escudo frena de frente las balas que no pasan por encima, se abolla y se parte con unos 12 tiros de pistola. Agachados quedan cubiertos. Para tirar se asoman por encima con aviso del destello y dejan la cabeza expuesta cerca de un segundo. Una granada cercana les arranca el pavés. La munición perforante lo atraviesa como a una cobertura. Las chispas de los impactos usan el arte de Nano Banana.
+- [x] **Sin tiempos muertos:** la escuadra siguiente sale 1,2 s después de que cae la anterior, con al menos 3 s entre llamadas. Si la anterior sigue plantada, a los 13 s llega otra por el acceso libre: sin respuesta, el embarque se detiene en vez de completarse solo. Como mucho hay cuatro escuderos en pie y no llegan más después del último pasajero.
+- [x] Los escuderos no le quitan lugar a la oleada regular, que conserva sus ocho enemigos. En simulación, con 3 a 6 s de reacción, la oleada dura de 63 a 72 s, con 22 a 24 bajas y nunca más de 1,6 s sin enemigos en pie.
+- [x] La radio explica una sola vez cómo bajarlos. Los hitos que cierran la oleada cortan el mensaje anterior.
+- [x] **Arte de Nano Banana integrado** (`herramientas/procesar_nano.py` recorta, separa cuadros y pasa a WebP): locomotora y coches con puertas corredizas, pasajeros reales en las ventanillas, cinco tipos de pasajero con caminata de cuatro cuadros, guarda con farol y seña, humo del escape y chispas. El HTML portátil pasó de 10,7 a 11,0 MB.
+- [x] Nueva prueba del pavés: frena de frente, la cabeza asomada se puede bajar y la onda de una granada se lo arranca.
+- [ ] Reemplazar el pavés provisorio por `paves_legion.png` cuando llegue (prompt 12).
 
 #### Alpha 3 · Qué sigue
 

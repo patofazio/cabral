@@ -77,6 +77,16 @@ Sprite sheet in a single horizontal row of four frames of the same person, full 
 
 ---
 
+## 12 · Pavés de los escuderos · `paves_legion.png` (pedido nuevo)
+
+- Relación de aspecto: **9:16**. El escudo ocupa **todo el alto**, centrado, de frente a la cámara.
+- En el juego mide unos 37 × 60 px y está a 20 m. Ahora es un dibujo provisorio hecho en código. Con este archivo lo reemplazo sin tocar la jugabilidad.
+
+```
+Front view of a single heavy ballistic riot shield standing upright, seen straight on from the front, perfectly flat, no perspective, filling the full image height. Tall rectangle with rounded corners, matte dark gunmetal steel with a thick black rubber rim, a narrow armored glass viewport slot near the top, a horizontal dark-red stripe below the viewport and a simple abstract dark-red emblem in the middle (no letters), heavy rivets on the corners and edges, many bullet dents and scratches with bright bare metal in the impacts, rain droplets and grime, wet reflections of warm amber light on the lower half and cool blue light on the top edge.
+```
++ bloque de estilo
+
 ## Para Alpha 3 (cuando lleguemos)
 
 ### 10 · Humo de la locomotora · `humo_tren.png`

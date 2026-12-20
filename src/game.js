@@ -358,6 +358,7 @@ function corpse(f,dt){
 function damage(f,n,head,from,golpe){
  if(f.dead||f.hp<=0||cine)return;
  if(f.escudo>0){golpeEscudo(f,n*(from?2.4:1));return} // las explosiones lo castigan más
+ if(from&&f.paves&&!f.paves.caido){soltarPaves(f,false,from);n*=.45} // la onda le arranca el pavés
  if(f.kind==='jefe'){if(f.exhausted)n*=NUCLEO_EXPUESTO;f.recibido+=n;if(f.aguante>0&&(f.aguante-=n)<=0)aturdir(f)}
  const big=f.k.big;f.hp-=n;f.flash=.07;f.bar=2.2;if(!from)stat.hits++;hit=.14;marca=head?'cabeza':'impacto';
  if(from)f.leanV+=rand(-1,1)*(big?.5:3.4);
@@ -495,6 +496,7 @@ function shoot(){
    if(pk.perfora&&power===1){power=.6;continue}return;
   }
   if(o.k){ // soldado
+   if(o.paves&&!o.paves.caido){power=balaEnPaves(o,px,py,dm,power);if(!power)return}
    const z=o.pose,head=Math.hypot((px-z.hx)/z.hr,(py-z.hy)/(z.hr*1.2))<1,body=seg(px,py,z.nx,z.ny,z.px,z.py)<z.r;
    const pierna=!head&&!body&&z.legsM.find(({pts:l})=>seg(px,py,l[0],l[1],l[2],l[3])<z.r*.5||seg(px,py,l[2],l[3],l[4],l[5])<z.r*.42);
    const leg=!!pierna;
@@ -736,10 +738,12 @@ function tick(rdt){
  drums=drums.filter(b=>!b.gone);
  for(const l of late)if((l.t-=dt)<=0&&!l.done){l.done=true;l.fn()}late=late.filter(l=>!l.done);
  const alive=foes.filter(f=>!f.dead).length;
+ // Los enemigos con una tarea de misión (asaltantes) no le quitan lugar a la oleada regular.
+ const regulares=foes.filter(f=>!f.dead&&!f.tarea).length;
  if(antesDelJefe()){
   if(!alive&&entradaSegura()){guardarEncuentro();entrarJefe();hud()}
- }else if(queue.length&&!Instruccion.activa()&&alive<maxAlive()&&intro<=1.2&&(spawn-=dt)<=0){
-  const group=Math.min(queue.length,maxAlive()-alive,1+Math.floor(pressure()));
+ }else if(queue.length&&!Instruccion.activa()&&regulares<maxAlive()&&intro<=1.2&&(spawn-=dt)<=0){
+  const group=Math.min(queue.length,maxAlive()-regulares,1+Math.floor(pressure()));
   for(let i=0;i<group;i++){
    if(enlist(queue[0]))queue.shift();
    else {const b=queue.findIndex(k=>KIND[k].big);if(b<0||campaign&&esJefe(queue[b])||!enlist(queue[b]))break;queue.splice(b,1)}
@@ -759,7 +763,7 @@ function tick(rdt){
  for(const n of nades)updateNade(n,dt);nades=nades.filter(n=>!n.dead);
  for(const d of drops){d.t-=dt;if(d.y>0){d.v-=12*dt;d.y+=d.v*dt;if(d.y<=0){splash(d.X,d.Z,6);if(d.v<-2.2){d.v*=-.35;d.y=.01}else d.y=0}}}
  drops=drops.filter(d=>d.t>0);
- stepFx(dt);tickJets(dt);tickCamion(dt);pasoManiobras(dt);pasoRocas(dt);pasoCornisas(dt);
+ stepFx(dt);pasoPaves(dt);tickJets(dt);tickCamion(dt);pasoManiobras(dt);pasoRocas(dt);pasoCornisas(dt);
  hud();
  if(hp<=0){
   if(!muerte)caer();

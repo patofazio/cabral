@@ -1,5 +1,11 @@
 # Cambios
 
+## 2.0.0-alpha.2.1 · Último tren: escuderos y arte nuevo
+
+- Los asaltantes de la segunda oleada llevan pavés. Frena las balas de frente. Para tirar se asoman por encima y dejan la cabeza expuesta. Una granada se lo arranca y suficientes tiros lo parten.
+- Las escuadras llegan seguidas, sin pausas largas, y la oleada regular conserva todos sus enemigos. Si dejás una escuadra plantada, llega otra por el acceso libre.
+- El tren, los pasajeros, el guarda, el humo y las chispas usan arte nuevo. Los pasajeros caminan con cuatro cuadros y se ven en las ventanillas.
+
 ## 2.0.0-alpha.2 · Último tren: cubrir la evacuación
 
 - La segunda oleada de Constitución muestra **EVACUACIÓN · %**. La gente sube mientras los accesos oeste y este estén libres. Un acceso cortado frena el embarque a la mitad, los dos lo detienen y el avance nunca retrocede.

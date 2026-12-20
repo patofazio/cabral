@@ -1,6 +1,10 @@
 'use strict';
 // ───────── imágenes ─────────
-const SRC={nubes:'assets/nubes.webp',constitucion:'assets/constitucion.webp',constitucion_cielo:'assets/constitucion_cielo.webp',obelisco:'assets/obelisco.webp',obelisco_cielo:'assets/obelisco_cielo.webp',avenida:'assets/avenida.webp',avenida_cielo:'assets/avenida_cielo.webp',interior:'assets/interior.webp',plaza:'assets/plaza.webp',plaza_piso:'assets/plaza_piso.webp',mayo:'assets/mayo.webp',mayo_piso:'assets/mayo_piso.webp',mayo_frente:'assets/mayo_frente.webp',alto:'assets/alto.webp',alto_frente:'assets/alto_frente.webp',alto_obj:'assets/alto_obj.webp',props:'assets/props.webp',jets:'assets/jets.webp',plaza_cielo:'assets/plaza_cielo.webp',mayo_cielo:'assets/mayo_cielo.webp',soldado:'assets/soldado.webp',sprites:'assets/sprites.webp',camiones:'assets/camiones.webp'};
+const SRC={nubes:'assets/nubes.webp',constitucion:'assets/constitucion.webp',constitucion_cielo:'assets/constitucion_cielo.webp',obelisco:'assets/obelisco.webp',obelisco_cielo:'assets/obelisco_cielo.webp',avenida:'assets/avenida.webp',avenida_cielo:'assets/avenida_cielo.webp',interior:'assets/interior.webp',plaza:'assets/plaza.webp',plaza_piso:'assets/plaza_piso.webp',mayo:'assets/mayo.webp',mayo_piso:'assets/mayo_piso.webp',mayo_frente:'assets/mayo_frente.webp',alto:'assets/alto.webp',alto_frente:'assets/alto_frente.webp',alto_obj:'assets/alto_obj.webp',props:'assets/props.webp',jets:'assets/jets.webp',plaza_cielo:'assets/plaza_cielo.webp',mayo_cielo:'assets/mayo_cielo.webp',soldado:'assets/soldado.webp',sprites:'assets/sprites.webp',camiones:'assets/camiones.webp',
+ // Último tren (Nano Banana, procesados con herramientas/procesar_nano.py)
+ tren_coche:'assets/tren_coche.webp',tren_locomotora:'assets/tren_locomotora.webp',pasajeros_ventanilla:'assets/pasajeros_ventanilla.webp',guarda_farol:'assets/guarda_farol.webp',
+ pasajero_valija:'assets/pasajero_valija.webp',pasajero_madre:'assets/pasajero_madre.webp',pasajero_mochila:'assets/pasajero_mochila.webp',pasajero_anciano:'assets/pasajero_anciano.webp',pasajero_bulto:'assets/pasajero_bulto.webp',
+ humo_tren:'assets/humo_tren.webp',chispas_rieles:'assets/chispas_rieles.webp'};
 const IMG={};for(const k in SRC){IMG[k]=new Image();IMG[k].src=SRC[k]}
 const TAU=Math.PI*2;
 const mk=(w,h,fn)=>{const e=document.createElement('canvas');e.width=w;e.height=h;fn(e.getContext('2d'),w,h);return e};
@@ -98,6 +102,7 @@ function drawFoe(f){
  if(f.estela?.length)drawEstela(f);
  c.globalAlpha=alpha;body(f,!low);alRojo(f,!low);c.globalAlpha=alpha;if(f.kind==='jefe'){brillosComandante(f);drawEscudo(f)}if(f.kind==='demoledor'&&!f.dead)blindajeDemoledor(f);c.globalAlpha=1;
  if(f.flash>0)add(()=>{c.globalAlpha=alpha*(window.reducedMotion?.16:.32);body(f,!low);c.globalAlpha=1});
+ if(f.paves)dibujarPaves(f,alpha);
  if(f.dead)return;
  const aiming=(f.st==='peek'&&f.burst>0&&f.up>.05)||(f.st==='avance'&&!f.way.length&&f.tok)||(f.st==='plant'&&!f.mode)||f.lock>0;
  add(()=>{
@@ -409,7 +414,7 @@ function draw(enVisor=false){
  if(Profundidad.activa())Profundidad.frente(frenteX);
  drawShots();drawBarrido();parapet();drawRocas();
  for(const n of nades)if(n.Z<=4||n.st!=='fly')drawNade(n);
- drawFx(true);drawRain(1);c.restore();
+ dibujarChispasPaves();drawFx(true);drawRain(1);c.restore();
  if(spin>.02){ // estela de giro
   c.save();c.translate(800,450);for(let i=0;i<2;i++){c.rotate(dir*.022*spin);c.globalAlpha=.33*spin;c.drawImage(canvas,-800,-450)}c.restore();c.globalAlpha=1;tint(420,'0,0,0',.7*spin);
  }

@@ -12,7 +12,7 @@ Para compartirlo como un solo archivo, corré `npm run build` y pasá `dist/CABR
 
 **Alpha 1.** Jugá **Campaña** o **Entrenamiento → Constitución → Oleada 1**. El tren de evacuación espera detrás de los arcos y la gente sube mientras peleás. Debajo del número de oleada vas a ver **DESPEJÁ LOS ACCESOS** con el avance, y a la izquierda aparecen mensajes breves de radio. Cambiá de cámara con **V** y mantené **B** para comparar con la vista clásica. El tren también se ve en esa vista. 
 
-**Alpha 2.** En la **Oleada 2** la barra muestra cuánta gente subió. Mirá los carteles **OESTE** y **ESTE** sobre los arcos: si se ponen rojos, hay un asaltante parado delante y el embarque se frena. Bajalo para que la gente vuelva a pasar. La oleada termina con el último pasajero arriba y la plaza limpia. La **Oleada 3** todavía se gana despejando.
+**Alpha 2.** En la **Oleada 2** la barra muestra cuánta gente subió. Mirá los carteles **OESTE** y **ESTE** sobre los arcos: si se ponen rojos, hay un asaltante parado delante y el embarque se frena. Traen pavés: esperá a que se asomen para tirarles a la cabeza, partiles el escudo a tiros o tirales una granada. La oleada termina con el último pasajero arriba y la plaza limpia. La **Oleada 3** todavía se gana despejando.
 
 ### 1.9.5 · Racha de fuego (versión estable)
 

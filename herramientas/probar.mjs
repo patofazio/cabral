@@ -90,14 +90,42 @@ const pruebas={
    hud();o.quieto=[bajo,Evacuacion.cortados.join(),max<.6,$('#left').textContent.includes('CORTADO'),state,transition];
    // Matando a todos apenas aparecen, la oleada no termina antes de que suba la gente.
    jugarNivel(1,2);let antes=null;
-   for(let i=0;i<30*80&&!transition;i++){hp=100;tick(1/30);for(const f of foes)if(!f.dead&&f.age>.3)damage(f,1000,true);if(Misiones.radio)radios.add(Misiones.radio);if(!antes&&!queue.length&&!foes.some(f=>!f.dead))antes=Evacuacion.avance}
-   hud();o.rapido=[antes<1,Evacuacion.avance,!!transition,$('#left').textContent,Ferrocarril.estado.objetivo,stat.kills<=14];
+   // Sin tiempos muertos: aun matando a todos al instante, mientras no sube el último pasajero llega alguien en menos de 4 s.
+   let hueco=0,maxHueco=0;
+   for(let i=0;i<30*80&&!transition;i++){hp=100;tick(1/30);for(const f of foes)if(!f.dead&&f.age>.3)damage(f,1000,true);if(Misiones.radio)radios.add(Misiones.radio);if(!antes&&!queue.length&&!foes.some(f=>!f.dead))antes=Evacuacion.avance;
+    if(Evacuacion.avance<1&&!foes.some(f=>!f.dead)){hueco+=1/30;maxHueco=Math.max(maxHueco,hueco)}else hueco=0}
+   for(let i=0;i<60;i++){tick(1/30);if(Misiones.radio)radios.add(Misiones.radio)}
+   hud();o.rapido=[antes<1,Evacuacion.avance,!!transition,$('#left').textContent,Ferrocarril.estado.objetivo,stat.kills<=40,maxHueco<4];
    o.radios=[...radios].some(t=>t.includes('último pasajero'));
    inicio();return o;
   })()`);
   igual(r.quieto,[false,'true,true',true,true,'play',0]);
-  igual(r.rapido,[true,1,true,'EVACUACIÓN COMPLETA',0,true]);
+  igual(r.rapido,[true,1,true,'EVACUACIÓN COMPLETA',0,true,true]);
   assert.ok(r.radios,'falta el aviso de radio al completar la evacuación');
+ },
+ 'último tren: el pavés frena las balas de frente, la cabeza asomada se puede bajar y una granada se lo arranca':async b=>{
+  const r=await b.ev(`(()=>{
+   SFX.mute(true);jugarNivel(1,2);const o={};let f=null;
+   for(let i=0;i<30*20&&!f;i++){hp=100;camion=null;tick(1/30);for(const g of foes)if(!g.dead&&!g.tarea)damage(g,1000,true);f=foes.find(g=>!g.dead&&g.tarea?.en)}
+   if(!f)throw Error('No se plantó ningún escudero');
+   f.tm=99;f.tarea.rafaga=0;for(let i=0;i<20;i++){hp=100;tick(1/30)}draw();
+   const tirarA=(x,y)=>{aim.x=x;aim.y=y;bloom=0;fire=0;shoot()};
+   const b=cajaPaves(f),vida=f.hp;
+   for(let i=0;i<4;i++)tirarA(b.x+b.w/2,b.y+b.h*.55);
+   o.frena=[f.hp===vida,f.paves.hp<f.paves.max,!f.paves.caido,!!foes.find(g=>g===f&&!g.dead)];
+   // Se asoma a tirar: la cabeza queda por encima del pavés.
+   f.tarea.rafaga=4;f.next=9;for(let i=0;i<12;i++){hp=100;tick(1/30)}draw();
+   o.asoma=f.pose.hy+f.pose.hr*.3<cajaPaves(f).y;
+   tirarA(f.pose.hx,f.pose.hy);o.cabeza=!!f.dead;
+   // Otro escudero: la onda de una granada le arranca el pavés.
+   jugarNivel(1,2);f=null;
+   for(let i=0;i<30*20&&!f;i++){hp=100;camion=null;tick(1/30);f=foes.find(g=>!g.dead&&g.tarea?.en)}
+   f.hp=f.max=999;explode(f.X,.3,f.Z+.4,1);o.granada=[f.paves.caido,!f.dead];
+   inicio();return o;
+  })()`);
+  igual(r.frena,[true,true,true,true]);
+  igual([r.asoma,r.cabeza],[true,true]);
+  igual(r.granada,[true,true]);
  },
  'último tren: Constitución juega su misión sin tocar los otros niveles ni la instrucción':async b=>{
   const r=await b.ev(`(()=>{
@@ -120,7 +148,7 @@ const pruebas={
    o.balcon=[Misiones.id,barra.hidden];
    campaign=true;label();inicio();return o;
   })()`);
-  igual(r.inicio,['constitucion',true,false,false,'DESPEJÁ LOS ACCESOS · 0/6',2]);
+  igual(r.inicio,['constitucion',true,false,false,'DESPEJÁ LOS ACCESOS · 0/6',1]);
   igual(r.evacuacion,[true,true,true,true]);
   igual(r.avance,['DESPEJÁ LOS ACCESOS · 1/6',true]);
   igual(r.oleada2,[true,'EVACUACIÓN · 0 %',false]);

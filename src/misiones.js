@@ -35,11 +35,12 @@ const Misiones=(()=>{
  }
  // Comunicaciones breves. Nunca detienen el combate ni tapan la mira.
  // urgente: descarta lo que todavía no salió, para que la radio no llegue tarde a lo que pasa.
- function hablar(texto,quien='CENTRAL',urgente=false){
+// ahora: corta lo que esté en el aire sin esperar, para los hitos que cierran la oleada.
+ function hablar(texto,quien='CENTRAL',urgente=false,ahora=false){
   if(!activa())return;
   const t=clamp(1.6+texto.length*.055,3,5.2);
   // Lo urgente corta el mensaje en el aire si ya se alcanzó a leer el comienzo.
-  if(urgente){radio=[];if(enAire&&enAire.total-enAire.t>1.4)enAire.t=Math.min(enAire.t,.35)}
+  if(urgente||ahora){radio=[];if(enAire&&(ahora||enAire.total-enAire.t>1.4))enAire.t=Math.min(enAire.t,.35)}
   radio.push({texto,quien,t,total:t});
  }
  function callar(){radio=[];enAire=null}
