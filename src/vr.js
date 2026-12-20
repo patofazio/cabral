@@ -445,8 +445,12 @@ if(c.a<.004)discard;c.rgb*=mix(1.,luz,ilum);c.rgb=mix(c.rgb,niebla*c.a,1.-exp(-d
   }
   const q=queue.length+foes.filter(f=>!f.dead).length,mision=Misiones.objetivo(q),carga='FURIA '+Math.round(furyT>0?100:fury)+'%  APOYO '+Math.round(air)+'%';
   // Con misión, el objetivo reemplaza al contador y la carga se compacta para que entren las dos cosas.
-  texto(g,mision||'OLEADA '+round+'/3  ·  QUEDAN '+q,18,124,mision?17:20,mision?'#ffce4c':'#79c5d6');
-  texto(g,carga,494,124,mision?17:20,fury>=100||air>=100?'#ffbf57':'#79c5d6','right');
+  const t=mision||'OLEADA '+round+'/3  ·  QUEDAN '+q;let size=mision?17:20;
+  g.font='bold '+size+"px Consolas,'Arial Narrow',monospace";const ancho=g.measureText(carga).width;
+  // El objetivo se achica hasta entrar al lado de la carga, sin pisarla.
+  while(size>12){g.font='bold '+size+"px Consolas,'Arial Narrow',monospace";if(g.measureText(t).width+ancho*size/(mision?17:20)<462)break;size--}
+  texto(g,t,18,124,size,mision?'#ffce4c':'#79c5d6');
+  texto(g,carga,494,124,size,fury>=100||air>=100?'#ffbf57':'#79c5d6','right');
   const aviso=nades.some(n=>n.foe&&n.st==='land')?'¡GRANADA! AGARRALA CON EL GRIP Y TIRALA':$('aside').textContent;
   if(aviso)texto(g,aviso.slice(0,40),W/2,162,aviso.length>30?20:24,'#ffbf57','center');
   else if(Rachas.hazana)texto(g,Rachas.hazana,W/2,162,23,'#ffcb58','center');

@@ -1,5 +1,12 @@
 # Cambios
 
+## 2.0.0-alpha.2 · Último tren: cubrir la evacuación
+
+- La segunda oleada de Constitución muestra **EVACUACIÓN · %**. La gente sube mientras los accesos oeste y este estén libres. Un acceso cortado frena el embarque a la mitad, los dos lo detienen y el avance nunca retrocede.
+- Los asaltantes corren a pararse frente a un arco y lo cortan hasta que caen. Antes de cada ráfaga se ve el destello del arma. Llegan en escuadras según el avance, con un granadero que obliga a moverse.
+- Sobre cada arco hay un cartel celeste, ámbar o rojo, y la radio avisa qué acceso cortaron o liberaron. La gente de un acceso cortado vuelve detrás del pilar.
+- Al subir el último pasajero se cierran las puertas. La oleada termina cuando no quedan enemigos.
+
 ## 2.0.0-alpha.1 · Último tren (rama `2.0-ultimo-tren`)
 
 - Constitución pasa a ser una misión: el último tren de evacuación está detenido detrás de los arcos y hay que mantener abierta la estación. La primera oleada muestra **DESPEJÁ LOS ACCESOS** con el avance y una barra compacta.

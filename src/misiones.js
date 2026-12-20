@@ -34,14 +34,20 @@ const Misiones=(()=>{
   if(!enAire&&radio.length&&!cine){enAire=radio.shift();SFX.radio()}
  }
  // Comunicaciones breves. Nunca detienen el combate ni tapan la mira.
- function hablar(texto,quien='CENTRAL'){
+ // urgente: descarta lo que todavía no salió, para que la radio no llegue tarde a lo que pasa.
+ function hablar(texto,quien='CENTRAL',urgente=false){
   if(!activa())return;
-  radio.push({texto,quien,t:clamp(1.6+texto.length*.055,3,5.2)});
+  const t=clamp(1.6+texto.length*.055,3,5.2);
+  // Lo urgente corta el mensaje en el aire si ya se alcanzó a leer el comienzo.
+  if(urgente){radio=[];if(enAire&&enAire.total-enAire.t>1.4)enAire.t=Math.min(enAire.t,.35)}
+  radio.push({texto,quien,t,total:t});
  }
  function callar(){radio=[];enAire=null}
  const objetivo=quedan=>llamar('objetivo',quedan)??null;
  const progreso=()=>llamar('progreso')??null;
  const cumplida=()=>!activa()||actual.cumplida?.()!==false;
+ // Enemigos con una tarea de la misión: la definición decide cómo se mueven y disparan.
+ const pensar=(f,dt)=>actual?.pensar?.(f,dt)??{H:.86,L:0,gun:.35};
  const cierre=n=>llamar('cierre',n);
  const fondo=()=>llamar('fondo');
  const piso=()=>llamar('piso');
@@ -60,6 +66,6 @@ const Misiones=(()=>{
   }
   el.classList.toggle('sale',enAire.t<.35);
  }
- return {registrar,activa,nivel,oleada,paso,hablar,callar,objetivo,progreso,cumplida,cierre,fondo,piso,guardar,restaurar,hud,
+ return {registrar,activa,nivel,oleada,paso,hablar,callar,objetivo,progreso,cumplida,pensar,cierre,fondo,piso,guardar,restaurar,hud,
   get radio(){return enAire?.texto||''},get id(){return activa()?sc.id:null}};
 })();

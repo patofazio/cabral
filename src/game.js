@@ -228,6 +228,7 @@ function think(f,dt){
  if(f.kind==='jefe')({H,L,gun}=thinkCommander(f,dt));
  else if(f.kind==='capitan')({H,L,gun}=pensarCapitan(f,dt));
  else if(f.kind==='demoledor')({H,L,gun}=pensarDemoledor(f,dt));
+ else if(f.tarea)({H,L,gun}=Misiones.pensar(f,dt));
  else{
  if(f.cv&&f.cv.hp<=0){release(f);leave(f);f.thr=-1;f.lock=0;if(!relocate(f)){f.st='open';f.tm=.5}}
  const cv=f.cv;

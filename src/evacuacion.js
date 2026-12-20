@@ -1,36 +1,47 @@
 'use strict';
 /* Pasajeros y personal ferroviario en el andén de Constitución. Son siluetas detrás de las rejas:
    no reciben balas ni tapan a los enemigos. Aparecen detrás de los pilares, caminan hasta una
-   puerta del tren y suben. Cada pasajero que sube llena un poco más los coches. */
+   puerta del tren y suben. Cada pasajero que sube llena un poco más los coches.
+   Accesos: el oeste alimenta el arco izquierdo, el este el derecho y el central recibe de
+   cualquiera de los dos. Un acceso cortado frena el embarque y la gente de ese arco se vuelve. */
 const Evacuacion=(()=>{
  const azar=(a=0,b=1)=>a+Math.random()*(b-a),PISO=Ferrocarril.ANDEN_Y;
- let gente=[],ritmo=0,espera=0,subidos=0,guarda=null;
+ let gente=[],ritmo=0,espera=0,subidos=0,guarda=null,avance=0;
+ const cortados=[false,false]; // oeste, este
+ const abierto=arco=>arco===0?!cortados[0]:arco===2?!cortados[1]:!cortados[0]||!cortados[1];
+ const libres=()=>2-cortados[0]-cortados[1];
  const TIPOS=['adulto','adulto','valija','valija','mochila','bulto','familia','familia'];
- function preparar(){gente=[];subidos=0;espera=.3;guarda={x:1000,dir:-1,quieto:1.5,fase:0,senal:0};ritmo=0}
+ function preparar(){gente=[];subidos=0;avance=0;cortados.fill(false);espera=.3;guarda={x:1000,dir:-1,quieto:1.5,fase:0,senal:0};ritmo=0}
+ const cortar=(i,si)=>{cortados[i]=!!si};
+ // El embarque avanza al ritmo de los accesos libres y nunca retrocede.
+ const embarcar=(dt,duracion)=>avance=Math.min(1,avance+dt/duracion*[0,.5,1][libres()]);
  // Pasajeros por segundo y tope en pantalla según la oleada.
- const configurar=n=>{ritmo=[0,.9,1.2,.35][n]||0;espera=Math.min(espera,.4)};
+ const configurar=n=>{ritmo=[0,.9,1.2,0][n]||0;espera=Math.min(espera,.4);cortados.fill(false)};
  // Unos suben por las puertas que se ven. Otros cruzan el arco hacia los coches de atrás
  // y suben fuera de cuadro, detrás de los pilares.
  function sumar(){
-  const destinos=Ferrocarril.puertas(),tipo=TIPOS[Math.random()*TIPOS.length|0];
-  const [ax,r]=ARCOS_ANDEN[Math.random()<.75?Math.random()*2|0:2],lado=Math.random()<.5?-1:1;
+  const arcos=[0,0,1,1,1,2].filter(abierto);if(!arcos.length)return;
+  const destinos=Ferrocarril.puertas(),tipo=TIPOS[Math.random()*TIPOS.length|0],arco=arcos[Math.random()*arcos.length|0];
+  const [ax,r]=ARCOS_ANDEN[arco],lado=Math.random()<.5?-1:1;
   let desde=ax+lado*(r+azar(8,22)),destino=ax-lado*(r+azar(12,30));
   const cerca=destinos.filter(d=>Math.abs(d.x-ax)<r);
   if(cerca.length&&Math.random()<.65)destino=cerca[0].x+azar(-5,5);
   const v=azar(30,50)*(tipo==='valija'?.85:1),alto=azar(35,40);
-  gente.push({x:desde,dir:-lado,v,alto,tipo,fase:azar(0,1),destino,sube:0});
-  if(tipo==='familia')gente.push({x:desde+lado*13,dir:-lado,v,alto:alto*azar(.56,.64),tipo:'chico',fase:azar(0,1),destino:destino+lado*4,sube:0});
+  gente.push({x:desde,desde,arco,dir:-lado,v,alto,tipo,fase:azar(0,1),destino,sube:0});
+  if(tipo==='familia')gente.push({x:desde+lado*13,desde:desde+lado*13,arco,dir:-lado,v,alto:alto*azar(.56,.64),tipo:'chico',fase:azar(0,1),destino:destino+lado*4,sube:0});
  }
  function paso(dt){
-  if(ritmo>0&&gente.length<10&&(espera-=dt)<=0){sumar();espera=azar(.6,1.4)/ritmo}
+  if(ritmo>0&&gente.length<10&&(espera-=dt)<=0){sumar();espera=azar(.6,1.4)/ritmo/Math.max(.5,libres()/2)}
   for(const p of gente){
    if(p.sube>0){p.sube+=dt/.55;continue}
+   // Si cortan su acceso, vuelve por donde vino y se resguarda detrás del pilar.
+   if(!p.vuelve&&!abierto(p.arco)){p.vuelve=true;p.destino=p.desde;p.v*=1.35}
    const falta=p.destino-p.x;
-   if(Math.abs(falta)<2){p.sube=.001;continue}
+   if(Math.abs(falta)<2){if(p.vuelve)p.fuera=true;else p.sube=.001;continue}
    p.dir=Math.sign(falta);p.x+=p.dir*Math.min(Math.abs(falta),p.v*dt);p.fase+=p.v*dt/38;
   }
   for(const p of gente)if(p.sube>=1){subidos++;Ferrocarril.ocupacion+=p.tipo==='chico'?.008:.014}
-  gente=gente.filter(p=>p.sube<1);
+  gente=gente.filter(p=>p.sube<1&&!p.fuera);
   // El guarda revisa la formación con el farol y le hace señas al maquinista.
   const g=guarda;
   if(g.quieto>0){g.quieto-=dt;g.senal=Math.max(0,g.senal-dt)}
@@ -75,7 +86,8 @@ const Evacuacion=(()=>{
   for(const p of gente)figura(p,p.x+dx,p.sube>0?1-p.sube:1,p.fase,p.sube>0);
   if(guarda)dibujarGuarda();
  }
- const guardar=()=>({subidos});
- const restaurar=d=>{subidos=d?.subidos|0};
- return {preparar,configurar,paso,dibujar,guardar,restaurar,get subidos(){return subidos},get gente(){return gente}};
+ const guardar=()=>({subidos,avance});
+ const restaurar=d=>{subidos=d?.subidos|0;avance=clamp(+d?.avance||0,0,1)};
+ return {preparar,configurar,paso,dibujar,guardar,restaurar,cortar,embarcar,abierto,
+  get subidos(){return subidos},get gente(){return gente},get avance(){return avance},get cortados(){return [...cortados]}};
 })();

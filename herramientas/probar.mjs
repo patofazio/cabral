@@ -81,6 +81,24 @@ const pruebas={
   })()`);
   igual(r,Array(2).fill(['DESPEJÁ LOS ACCESOS · 0/6','DESPEJÁ LOS ACCESOS · 1/6','ACCESOS DESPEJADOS']).flat());
  },
+ 'último tren: la evacuación se frena con los accesos cortados, nunca retrocede y termina con la gente arriba':async b=>{
+  const r=await b.ev(`(()=>{
+   SFX.mute(true);const o={},radios=new Set();
+   // Sin responder: los asaltantes cortan los accesos y el embarque se detiene, sin bajar.
+   jugarNivel(1,2);let max=0,bajo=false;
+   for(let i=0;i<30*75;i++){hp=100;tick(1/30);if(Evacuacion.avance<max)bajo=true;max=Math.max(max,Evacuacion.avance)}
+   hud();o.quieto=[bajo,Evacuacion.cortados.join(),max<.6,$('#left').textContent.includes('CORTADO'),state,transition];
+   // Matando a todos apenas aparecen, la oleada no termina antes de que suba la gente.
+   jugarNivel(1,2);let antes=null;
+   for(let i=0;i<30*80&&!transition;i++){hp=100;tick(1/30);for(const f of foes)if(!f.dead&&f.age>.3)damage(f,1000,true);if(Misiones.radio)radios.add(Misiones.radio);if(!antes&&!queue.length&&!foes.some(f=>!f.dead))antes=Evacuacion.avance}
+   hud();o.rapido=[antes<1,Evacuacion.avance,!!transition,$('#left').textContent,Ferrocarril.estado.objetivo,stat.kills<=14];
+   o.radios=[...radios].some(t=>t.includes('último pasajero'));
+   inicio();return o;
+  })()`);
+  igual(r.quieto,[false,'true,true',true,true,'play',0]);
+  igual(r.rapido,[true,1,true,'EVACUACIÓN COMPLETA',0,true]);
+  assert.ok(r.radios,'falta el aviso de radio al completar la evacuación');
+ },
  'último tren: Constitución juega su misión sin tocar los otros niveles ni la instrucción':async b=>{
   const r=await b.ev(`(()=>{
    SFX.mute(true);const o={};
@@ -93,7 +111,7 @@ const pruebas={
    const vivo=foes.find(f=>!f.dead);damage(vivo,1000,false);tick(1/30);hud();
    o.avance=[$('#left').textContent,+barra.firstChild.style.width.replace('%','')>0];
    jugarNivel(1,2);tick(1/30);hud();
-   o.oleada2=[Misiones.radio.includes('acceso oeste'),$('#left').textContent.startsWith('DESPEJÁ · '),barra.hidden];
+   o.oleada2=[Misiones.radio.includes('acceso oeste'),$('#left').textContent,barra.hidden];
    jugarNivel(2);tick(1/30);hud();
    o.otro=[Misiones.id,radio.hidden,barra.hidden,$('#left').textContent.startsWith('DESPEJÁ · ')];
    jugarNivel(1);Instruccion.empezar();tick(1/30);hud();
@@ -105,7 +123,7 @@ const pruebas={
   igual(r.inicio,['constitucion',true,false,false,'DESPEJÁ LOS ACCESOS · 0/6',2]);
   igual(r.evacuacion,[true,true,true,true]);
   igual(r.avance,['DESPEJÁ LOS ACCESOS · 1/6',true]);
-  igual(r.oleada2,[true,true,true]);
+  igual(r.oleada2,[true,'EVACUACIÓN · 0 %',false]);
   igual(r.otro,[null,true,true,true]);
   igual(r.instruccion,[null,true,'INSTRUCCIÓN']);
   igual(r.balcon,[null,true]);

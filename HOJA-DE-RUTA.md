@@ -128,8 +128,8 @@ Se desarrolla en la rama `2.0-ultimo-tren`. Cada etapa deja el juego funcionando
 | Etapa | Entrega | Estado |
 |---|---|---|
 | Alpha 1 | Motor de misiones, Constitución con el tren detenido y primera oleada | Hecha (`2.0.0-alpha.1`) |
-| Alpha 2 | Evacuación, civiles, dos accesos y segunda oleada | Sigue |
-| Alpha 3 | Tren en movimiento, sabotajes, integridad y tercera oleada | Pendiente |
+| Alpha 2 | Evacuación, civiles, dos accesos y segunda oleada | Hecha (`2.0.0-alpha.2`) |
+| Alpha 3 | Tren en movimiento, sabotajes, integridad y tercera oleada | Sigue |
 | Alpha 4 | Radio, sonido ferroviario, cierre en viñeta y recompensas | Pendiente |
 | Alpha 5 | Equilibrio, rendimiento, guardado y revisión integral | Pendiente |
 
@@ -143,12 +143,22 @@ Se desarrolla en la rama `2.0-ultimo-tren`. Cada etapa deja el juego funcionando
 - [x] El tren viejo que cruzaba en la primera oleada queda para la instrucción guiada. Entrenamiento juega la misión en cada oleada por separado. Se conserva el formato de guardado.
 - [x] Pruebas: misión activa solo en Constitución, radio, barra, evacuación sin puntos, pausa, ambas cámaras y aislamiento de los otros modos. En esta PC, la misión suma unos 0,45 ms de dibujo por cuadro.
 
-#### Alpha 2 · Qué sigue
+#### Alpha 2 · Qué quedó
 
-- [ ] `EVACUACIÓN · 64 %` con avance de 40 a 60 s que nunca retrocede. Dos accesos (oeste y este): uno bloqueado frena el embarque y los dos lo detienen. Sin derrota inevitable ni enemigos infinitos.
-- [ ] Asaltantes que avanzan hacia los accesos y granaderos que obligan a cambiar de cobertura. Indicadores discretos sobre el acceso amenazado y radio que nombra el lado.
-- [ ] Más pasajeros cuanto más avance la evacuación, puertas que se cierran al completarla y la ocupación visible en las ventanillas.
-- [ ] Practicar la segunda oleada desde Entrenamiento con la misma regla.
+- [x] `EVACUACIÓN · 64 %` con barra compacta. El embarque dura 40, 46 o 54 s según la dificultad con los dos accesos libres. Con uno cortado avanza a la mitad, con los dos se detiene y nunca retrocede.
+- [x] Asaltantes: corren a pararse frente al arco oeste o este y lo cortan mientras sigan en pie. Avisan con el destello del arma antes de cada ráfaga corta. Si cae una granada cerca la esquivan y vuelven.
+- [x] Cuatro escuadras finitas que llegan con el avance del embarque (0 %, 34 % y 66 %), con un granadero que va a cobertura. Quedan cinco defensores fijos. En total son 12 enemigos, sin refuerzos infinitos ni derrota inevitable: matar al asaltante libera el acceso.
+- [x] Cartel sobre cada arco: celeste libre, ámbar amenazado y rojo cortado, con luz de emergencia. Sin parpadeo con movimiento reducido. El objetivo suma `· OESTE CORTADO`, y en WebXR el texto de la muñeca se achica hasta entrar.
+- [x] La gente solo entra por los arcos abiertos y vuelve detrás del pilar cuando cortan su acceso. Las ventanillas se llenan con el avance. Al completar suben los últimos, se cierran las puertas y la radio pide limpiar la plaza.
+- [x] La oleada termina con la evacuación completa y sin amenazas. Si se mata a todos antes, el embarque sigue hasta el final. Radio con prioridad: un aviso urgente corta al anterior si ya se leyó el comienzo.
+- [x] Entrenamiento → Constitución → Oleada 2 juega la misma regla. Dos pruebas nuevas: sin responder, el avance se detiene sin bajar; matando a todos, la oleada espera al último pasajero.
+
+#### Alpha 3 · Qué sigue
+
+- [ ] `PROTEGÉ EL TREN · 78 %`: cierre de puertas, bocina, luces y salida con aceleración progresiva. El movimiento del tren marca el progreso.
+- [ ] Integridad del tren aparte de la vida de Cabral. Saboteadores anunciados con anticipación que se interrumpen eliminándolos. Los disparos de Cabral no dañan el tren.
+- [ ] Derrota por tren destruido. Punto de control antes de la salida para reintentar desde ahí. La dificultad define la resistencia y la frecuencia de los ataques.
+- [ ] Incorporar las texturas de Nano Banana que lleguen (`arte/nano-banana/PROMPTS.md`).
 
 ### Beta · Buenos Aires bajo asedio
 
