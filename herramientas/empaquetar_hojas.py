@@ -17,6 +17,7 @@ HOJAS = {
                             ((150, 580), (240, 367)), ((445, 583), None), ((755, 550), None)]),
     'cuadrilla': (3, 2, .95, [((140, 278), None), ((430, 278), None), ((735, 272), (880, 103)),
                              ((160, 580), (200, 345)), ((455, 575), None), ((755, 590), (825, 360))]),
+    'baliza': (3, 1, .9, [((148.5, 556.5), (175.5, 208.5)), ((448.5, 556.5), (478.5, 208.5)), ((750.0, 511.5), None)]),
     'escotilla': (3, 1, .7, [((148, 365), None), ((442, 365), None), ((750, 365), None)]),
     'taller': (4, 2, 1.15, [((169, 220.5), None), ((396.6, 219.4), (374, 95.6)), ((620.4, 218.3), (590.6, 104)), ((842.6, 218.3), None),
                             ((174.4, 466.9), (152, 382.5)), ((399.4, 466.9), (365.6, 393.8)), ((621.6, 466.9), None), ((829.7, 471.4), None)]),
@@ -26,34 +27,39 @@ HOJAS = {
 CORTES = {'escotilla': [0, 291, 625, 900]}
 
 
-def giro():
+def giro(nombre='giro', guia_png='guia_torreta.png', cols=4, filas=4, celda=(413, 230), ppm=158, ancla=(180, 288), cuadros=16, frio=.4):
     """La hoja del giro respeta la guía 3D: celdas fijas, sin recortar, con el pivote siempre en el mismo punto."""
-    img = Image.open(RAIZ / 'arte/nano-banana/giro.jpg')
-    guia = Image.open(RAIZ / 'arte/nano-banana/guia_torreta.png').resize(img.size, Image.LANCZOS)
+    img = Image.open(RAIZ / 'arte/nano-banana' / (nombre + '.jpg'))
+    guia = Image.open(RAIZ / 'arte/nano-banana' / guia_png).resize(img.size, Image.LANCZOS)
     p, a = recortar(img)
     _, g = recortar(guia)
     a = a * np.clip(ndimage.gaussian_filter(ndimage.binary_dilation(g > .3, iterations=4).astype(np.float32), 1) * 1.6, 0, 1)
     # Acero frío, como los cascos. La lente conserva su rojo.
     lente = (p[..., 0] > 150) & (p[..., 1] < 80) & (p[..., 2] < 80)
     gris = (p @ np.array([.3, .59, .11], np.float32))[..., None]
-    p = np.where(lente[..., None], p, np.clip((p * .4 + gris * .6) * np.array([.95, 1.02, 1.12]), 0, 255))
+    p = np.where(lente[..., None], p, np.clip((p * frio + gris * (1 - frio)) * np.array([.95, 1.02, 1.12]), 0, 255))
+    if nombre == 'heli':  # vuela contra un cielo oscuro
+        sobra = np.clip(np.minimum(p[..., 0], p[..., 2]) - p[..., 1] - 6, 0, None)  # borde violeta en los patines
+        p[..., 0] -= sobra
+        p[..., 2] -= sobra
+        p = 255 * (p / 255) ** .72
     # Sin restos de la celda vecina en los bordes.
     alto, ancho = a.shape
-    for i in range(5):
-        a[:, max(0, i * ancho // 4 - 5):i * ancho // 4 + (0 if i == 0 else 2)] = 0
-    w, h = 413, 230
-    atlas = Image.new('RGBA', (w * 4, h * 4))
+    for i in range(cols + 1):
+        a[:, max(0, i * ancho // cols - 5):i * ancho // cols + (0 if i == 0 else 2)] = 0
+    w, h = celda
+    atlas = Image.new('RGBA', (w * cols, h * filas))
     capa = np.dstack([p * a[..., None], a * 255])
     canales = [np.asarray(Image.fromarray(capa[..., i].astype(np.float32), 'F').resize(atlas.size, Image.LANCZOS)) for i in range(4)]
     c = np.dstack(canales)
     al = np.clip(c[..., 3:], 0, 255)
     atlas = Image.fromarray(np.dstack([np.clip(c[..., :3] * 255 / np.maximum(al, 1), 0, 255), al]).astype(np.uint8), 'RGBA')
-    destino = RAIZ / 'assets/giro.webp'
+    destino = RAIZ / 'assets' / (nombre + '.webp')
     atlas.save(destino, 'WEBP', quality=92, method=6)
-    print('giro', atlas.size, destino.stat().st_size, 'bytes')
-    q = w / 688
+    print(nombre, atlas.size, destino.stat().st_size, 'bytes')
+    q = w / (ancho / cols)
     # k: px del atlas por metro del modelo. Ancla: base del aro de giro.
-    return {'k': round(158 * q, 2), 'c': [[i % 4 * w, i // 4 * h, w, h, round(180 * q, 1), round(288 * q, 1)] for i in range(16)]}
+    return {'k': round(ppm * q, 2), 'c': [[i % cols * w, i // cols * h, w, h, round(ancla[0] * q, 1), round(ancla[1] * q, 1)] for i in range(cuadros)]}
 
 
 def recortar(img):
@@ -107,9 +113,32 @@ def congreso():
     img.crop((0, 0, 1672, 560)).save(RAIZ / 'assets/congreso_roto.webp', 'WEBP', quality=84, method=6)
 
 
+def restos_heli():
+    p, a = recortar(Image.open(RAIZ / 'arte/nano-banana/heli_restos.jpg'))
+    a = limpiar(a)
+    ys, xs = np.where(a > .1)
+    zona = np.s_[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    p, a = p[zona], a[zona]
+    w = 900
+    h = round(w * a.shape[0] / a.shape[1])
+    capa = np.dstack([p * a[..., None], a * 255]).astype(np.float32)
+    c = np.dstack([np.asarray(Image.fromarray(capa[..., i], 'F').resize((w, h), Image.LANCZOS)) for i in range(4)])
+    al = np.clip(c[..., 3:], 0, 255)
+    im = Image.fromarray(np.dstack([np.clip(c[..., :3] * 255 / np.maximum(al, 1), 0, 255), al]).astype(np.uint8), 'RGBA')
+    im.save(RAIZ / 'assets/heli_restos.webp', 'WEBP', quality=90, method=6)
+    return {'k': 1, 'c': [[0, 0, w, h, w / 2, h - 14]]}
+
+
+def placa(nombre):
+    """Viñeta de cierre, sin recorte."""
+    im = Image.open(RAIZ / 'arte/nano-banana' / (nombre + '.jpg')).convert('RGB').resize((1080, 810), Image.LANCZOS)
+    im.save(RAIZ / 'assets' / (nombre + '.webp'), 'WEBP', quality=86, method=6)
+
+
 def main():
     congreso()
-    tabla = {'giro': giro()}
+    placa('refuerzos')
+    tabla = {'giro': giro(), 'heli': giro('heli', 'guia_helicoptero.png', 3, 3, (504, 281), 212, (585, 276), 9, .8), 'heli_restos': restos_heli()}
     for nombre, (cols, filas, k, puntos) in HOJAS.items():
         img = Image.open(RAIZ / 'arte/nano-banana' / (nombre + '.jpg'))
         W, H = img.size

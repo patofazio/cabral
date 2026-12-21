@@ -1,6 +1,6 @@
 'use strict';
 /* Todo lo que sobrevive al cerrar el juego: opciones, récords, partida guardada y medallas. */
-const VERSION='2.0.0-beta.4';
+const VERSION='2.0.0-beta.5';
 let practica=false; // nivel elegido a mano: no toca partida guardada, récords ni medallas
 const store={
  get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},
@@ -50,7 +50,7 @@ const PARTIDA='cabral-partida';
 const jefeDeNivel=n=>n===7?'jefe':n===3||n===6?'capitan':null;
 const cantidadValida=n=>Number.isFinite(n)&&n>=0;
 // Dos clases de control: antes de un jefe, o al comienzo de una oleada de misión (la partida del tren).
-const NIVELES_CON_MISION=[1,2,3,4,5];
+const NIVELES_CON_MISION=[1,2,3,4,5,6];
 function controlValido(c,n){
  const sc=SCENES[routeIds[n-1]],jefe=jefeDeNivel(n),comunes=k=>['soldado','tirador','pesado','granadero','demoledor'].includes(k);
  if(!Array.isArray(c.pendientes)||c.pendientes.length>64)return false;
@@ -66,7 +66,8 @@ function controlValido(c,n){
     // Controles de la primera Beta 4, con tres puestos.
     Array.isArray(c.mision.linea)&&c.mision.linea.length===3&&c.mision.linea.some(h=>h>0)&&
     c.mision.linea.every(h=>Number.isInteger(h)&&h>=0&&h<=4))||
-  n===5&&c.mision.id==='interior'&&cola.length>=3&&cola.every(comunes));
+  n===5&&c.mision.id==='interior'&&cola.length>=3&&cola.every(comunes)||
+  n===6&&c.mision.id==='mayo'&&cola[3]==='capitan'&&cola.every((k,i)=>i===3||comunes(k)));
  return (duelo||mision)&&(c.mejorRacha===undefined||Number.isSafeInteger(c.mejorRacha)&&c.mejorRacha>=0)&&
   c.round===roundsPerStage&&
   Array.isArray(c.sacos)&&c.sacos.length===sacos.length&&c.sacos.every(h=>[0,1,2].includes(h))&&

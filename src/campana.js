@@ -40,7 +40,7 @@ function advanceStage(dt){
  Profundidad.paso(dt);
  if(transition||((!queue.length||antesDelJefe()&&!alarm?.span)&&!foes.some(f=>!f.dead))){alarm=null;return}
  // En la plaza los morteros y el derrumbe final tienen su propio aviso.
- if(Misiones.id!=='plaza')pasoAlarma(dt);
+ if(Misiones.id!=='plaza'&&!(Misiones.id==='mayo'&&round>1))pasoAlarma(dt);
 }
 function scar(X,Z){
  const p=proj(X,0,Z);if(damageSites.length>=12)return;

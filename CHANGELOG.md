@@ -1,5 +1,14 @@
 # Cambios
 
+## 2.0.0-beta.5 · La plaza de todos
+
+- Plaza de Mayo tiene tres oleadas propias en campaña y Entrenamiento. En la primera hay seis tiradores en las ventanas pintadas de la Casa Rosada y tres grupos que entran por los costados, anunciados por radio.
+- En la segunda hay que encender tres balizas con un tiro en el botón rojo. Cada una levanta un haz de luz y suma señal para guiar a Sosa. Los zapadores corren a volarlas: si explota una, a los pocos segundos se puede volver a encender.
+- La tercera trae el helicóptero del segundo Capitán. El faro persigue a Cabral y, si lo fija, dispara una ráfaga; rodar lo despega. También tira cohetes que rompen los sacos y hace pasadas rasantes. Después de atacar, los motores quedan al rojo y reciben más daño. Romperle el faro lo deja tirando a ciegas.
+- El helicóptero cae girando y queda en llamas en la plaza. Sigue el duelo con el Capitán y veinte segundos de aguante hasta que llegan los aviones y la columna de Sosa. Viñeta de cierre «Llegaron».
+- La campaña guarda al llegar el helicóptero y antes del Capitán. Los controles anteriores del Capitán siguen sirviendo.
+- Arte generado con Nano Banana Pro: helicóptero en nueve vistas sobre guía 3D, restos, balizas y viñeta.
+
 ## 2.0.0-beta.4 · Pasos perdidos
 
 - El Salón del Congreso tiene tres oleadas propias en campaña y Entrenamiento: el vestíbulo, el apagón y la vuelta de la luz. En la oscuridad guían la linterna, los fogonazos y las luces de emergencia.

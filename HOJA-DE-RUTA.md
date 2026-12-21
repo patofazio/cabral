@@ -261,20 +261,30 @@ Copia portátil de referencia en `dist/CABRAL-2.0.0-beta.3.html`. La defensa reh
 - [x] Llevar tiradores y observadores a las ventanas pintadas, animar el giro de la torreta cada 6° y sumar al jefe de carro. Regla para los próximos niveles: nada en altura fuera de la arquitectura del fondo.
 - [ ] Revisar con jugadores cuánto resiste el Congreso y el aviso de los morteros en teléfono y mando.
 
-#### Beta 4 · Pasos perdidos (Salón del Congreso, jugable)
+#### Beta 4 · Pasos perdidos (Salón del Congreso, cerrada)
+
+Copia portátil de referencia en `dist/CABRAL-2.0.0-beta.4.html`.
 
 - [x] **El vestíbulo.** Despejar el salón sin apoyo aéreo mientras fallan las luces.
 - [x] **Apagón.** Combatir con linterna, fogonazos y luces de emergencia.
 - [x] **Restablecer la luz.** Cubrir a la técnica mientras repara tres circuitos, con refuerzos y punto de control. La misión se pierde si la alcanzan cuatro tiros.
 - [x] **Señal recuperada.** Vuelve la radio de Ríos y cierra una viñeta salteable. Enlazar con Plaza de Mayo.
 - [x] Generar la técnica, el gabinete y la viñeta con Nano Banana Pro. Prompts en `arte/nano-banana/PASOS-PERDIDOS.md`.
-- [ ] Jugar las tres oleadas y ajustar la oscuridad del apagón, el tiempo para proteger a la técnica y la lectura en teléfono y mando. Ajustar antes de cerrar la Beta 4.
+- [ ] Jugar las tres oleadas y ajustar la oscuridad del apagón, el tiempo para proteger a la técnica y la lectura en teléfono y mando.
+
+#### Beta 5 · La plaza de todos (Plaza de Mayo, jugable)
+
+- [x] **Rodeados.** Seis tiradores en las ventanas pintadas de la Casa Rosada y tres grupos por los costados.
+- [x] **Las balizas.** Encender a tiros tres balizas, sostener la señal y frenar a los zapadores. Reemplaza a la antena, para que lo que se defiende sea parte de la acción.
+- [x] **El helicóptero.** Derribarlo, vencer al segundo Capitán y aguantar hasta que llega Sosa. Puntos de control al comenzar la oleada y antes del duelo.
+- [x] **Llegaron.** Aviación, columna blindada y viñeta salteable. Enlazar con el Cabildo.
+- [x] Pintar el helicóptero con Nano Banana Pro sobre una guía 3D de nueve ángulos. Prompts en `arte/nano-banana/LA-PLAZA-DE-TODOS.md`.
+- [ ] Jugar las tres oleadas y ajustar la vida del helicóptero, el tiempo del faro y la frecuencia de los zapadores en ambas cámaras, teléfono y mando. Ajustar antes de cerrar la Beta 5.
 
 #### Próximos niveles
 
 | Versión y misión | Primera oleada | Segunda oleada | Tercera oleada y cierre |
 |---|---|---|---|
-| Beta 5 · La plaza de todos (Plaza de Mayo) | Resistir rodeado frente a la Casa Rosada. | Defender la antena de los zapadores y activar las balizas. | Vencer al segundo Capitán y aguantar hasta la llegada de Sosa, blindados, infantería y apoyo aéreo. |
 | Beta 6 · El último balcón (Cabildo) | Ascender bajo los reflectores y vencer a la guardia de élite. | Superar a la última guardia y despedirse por radio. | Duelo en cuatro fases. Destruir reflectores y columnas, incendiar el balcón y sobrevivir al colapso parcial. Amanecer. |
 
 **Secuencia por nivel.** Primero escenario y mecánica principal, después segunda oleada y enemigos especializados, luego tercera oleada y guardado. Por último, arte, radio, sonido, viñeta y equilibrio. Guardar antes de los grandes encuentros y conservar cada entrega jugable.

@@ -288,6 +288,8 @@ const SFX=(()=>{
   // ── derrumbes ──
   crujido:on(pan=>{const o=out(pan,.45);nz(o,{f:150,f2:60,v:1,d:1.3,a:.35});for(let i=0;i<7;i++){const at=i*.15+Math.random()*.1;nz(o,{f:R(500,1500),f2:R(200,420),type:'bandpass',q:4,v:R(.3,.65),d:R(.03,.1),at});tn(o,{f:R(90,170),f2:R(50,80),type:'triangle',v:.12,d:.09,at})}}),
   // dos notas roncas de alarma, distintas de todo lo demás
+  // Golpe de pala del helicóptero. Se llama unas diez veces por segundo.
+  helice:on((pan,k=1)=>{const o=out(pan*.8,.12);tn(o,{f:74*k,f2:38,v:.34,d:.07});nz(o,{f:520*k,f2:130,v:.2,d:.075})}),
   alertaDerrumbe:on(()=>{const o=out(0,.2);for(const [at,f] of [[0,740],[.17,520],[.36,740],[.53,520]]){tn(o,{f,f2:f*.97,type:'square',v:.26,d:.13,at,a:.008});tn(o,{f:f/2,type:'sawtooth',v:.28,d:.14,at,a:.008})}}),
   techo:on((pan,u,dentro)=>{const o=out(pan*.6,.35),v=dentro?1:.45;tn(o,{f:115+45*u,f2:42,v:(.5+.3*u)*v,d:.14});nz(o,{f:900+900*u,f2:200,v:(.3+.25*u)*v,d:.09});if(dentro)tn(o,{f:900+500*u,type:'triangle',v:.1,d:.05})}),
   derrumbe:on((pan,k=1)=>{const o=out(pan*.7,.7);tn(o,{f:82,f2:22,v:1.1*k,d:.95});nz(o,{f:1500,f2:70,v:1*k,d:.8});nz(o,{f:300,f2:45,v:.8*k,d:1.9,at:.05,a:.05});

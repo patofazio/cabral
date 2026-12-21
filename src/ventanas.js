@@ -3,8 +3,10 @@
    x, y, ancho y alto en el encuadre de 1600 × 900. No se agrega ningún marco: la luz se enciende
    adentro, la figura queda recortada por el vano y los parteluces originales pasan por delante. */
 const Ventanas=(()=>{
- const sitios=[[62,343,21,39],[148,343,19,40],[149,272,22,38],[202,279,11,38],
+ const OBELISCO=[[62,343,21,39],[148,343,19,40],[149,272,22,38],[202,279,11,38],
   [1500,253,21,32],[1502,307,19,31],[1462,312,11,31],[1458,378,15,32]];
+ let sitios=OBELISCO;
+ const usar=(lista=OBELISCO)=>{sitios=lista};
  const corrido=()=>viewX-camX*(sc.base-sc.hor)/sc.camH;
  const vano=([x,y,w,h])=>({x:x+corrido(),y:y+viewY,w,h});
  // Centro de la cabeza. El radio es algo mayor que el dibujo: las ventanas son chicas.
@@ -93,12 +95,12 @@ const Ventanas=(()=>{
    if(p.roto)rota(o,i+3);
    if(abierta){
     const u=e==='abrir'?smooth(p.u):e==='ocultar'?1-smooth(p.u):1,quieto=window.reducedMotion;
-    habitar(o,{luz:u*(.62+(quieto?0:.06*Math.sin(time*5+i))),sube:quieto?1:u,d:i<4?1:-1,parteluz:!p.roto,
+    habitar(o,{luz:u*(.62+(quieto?0:.06*Math.sin(time*5+i))),sube:quieto?1:u,d:o.x<800?1:-1,parteluz:!p.roto,
      figura:e==='senuelo'?null:silueta(p.elite?'vigia':'tirador')});
     if(e==='apuntar'||e==='senuelo')mira(p,cabeza(o));
    }
    astillas(i,o);
   });
  }
- return {sitios,pos,vano,cabeza,silueta,habitar,rota,estallar,astillas,dibujar,romper:estallar,reiniciar:()=>golpes.clear()};
+ return {get sitios(){return sitios},usar,pos,vano,cabeza,silueta,habitar,rota,estallar,astillas,dibujar,romper:estallar,reiniciar:()=>golpes.clear()};
 })();

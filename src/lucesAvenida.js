@@ -1,10 +1,10 @@
 'use strict';
 OLEADAS_MISION.avenida=['Cortar el paso','Columna blindada','El Capitán'];
 const LucesAvenida=(()=>{
- let chatarra=[],tapas=[],trozos=[],pista;
+ let chatarra=[],tapas=[],pista;
  let v,total,fuera,espera,base,frenados,silenciadas,limpios;
  function nivel(){
-  chatarra=[];tapas=[];trozos=[];pista=false;v=null;total=fuera=frenados=silenciadas=limpios=0;
+  chatarra=[];tapas=[];pista=false;v=null;total=fuera=frenados=silenciadas=limpios=0;
   base={kills:stat.kills,hits:stat.hits,shots:stat.shots};
  }
  function oleada(n){
@@ -33,12 +33,7 @@ const LucesAvenida=(()=>{
  }
  function paso(dt){
   for(const p of tapas)Columna.pasoTapa(p,dt);
-  for(const p of trozos){ // chapas encendidas que dejan estela
-   p.vy-=11*dt;p.X+=p.vx*dt;p.Y+=p.vy*dt;p.Z+=p.vz*dt;p.t+=dt;
-   if((p.estela-=dt)<=0){p.estela=.045;puff('fire',p.X,p.Y,p.Z,{r:.16,gr:.25,life:.35,a:.75});puff('smoke',p.X,p.Y,p.Z,{r:.16,gr:.7,life:1.1,a:.5})}
-   if(p.Y<.1&&p.vy<0){p.fin=true;for(let i=0;i<5;i++)spark(p.X,.1,p.Z,3,'#ffb35a',.5)}
-  }
-  trozos=trozos.filter(p=>!p.fin);
+  Columna.pasoTrozos(dt);
   for(const r of chatarra){
    r.edad+=dt;
    if(r.edad<.7)r.X+=r.d*r.impulso*(1-r.edad/.7)*dt;
@@ -117,21 +112,6 @@ const LucesAvenida=(()=>{
    if(!pista&&j.sale>.6){pista=true;Misiones.hablar('Se asoma el jefe del blindado. Tirale, o meté una granada por la escotilla.','ACOSTA',true)}
   }
  }
- // Explosión en cadena: bola de fuego, detonaciones a lo largo del casco, chapas encendidas y hongo de humo.
- function explotar({X,Z,d,tipo}){
-  const q=tipo===2?1.25:1;
-  boomFx(X,1.3,Z-.2,1.75*q);SFX.boom(panOf(X),1.25);shake=Math.max(shake,.8);
-  lights.push({X,Y:1.6,Z,r:20*q,life:.55,max:.55});
-  for(let i=0;i<13;i++)puff('fire',X+rand(-1.8,1.8),rand(.8,2),Z-.25,{vx:rand(-1.6,1.6),vy:rand(1.6,4.6),r:rand(.6,1.15)*q,gr:rand(1.6,3)*q,life:rand(.55,1.05),a:.7,vr:rand(-2,2)});
-  for(let i=0;i<6;i++)trozos.push({X:X+rand(-1.5,1.5),Y:1.8,Z:Z-.3,vx:rand(-6.5,6.5),vy:rand(5,9.5),vz:rand(-1.6,.4),t:0,estela:0});
-  for(const [t,dx,m] of [[.15,-2.3,1],[.32,1.9,1.1],[.55,-.4,1.35]])late.push({t,fn(){
-   boomFx(X+d*dx,1.5,Z-.2,m*q);SFX.boom(panOf(X+dx),.7);shake=Math.max(shake,.45);
-   for(let i=0;i<4;i++)puff('fire',X+d*dx+rand(-.5,.5),1.8,Z-.25,{vy:rand(2,4),r:rand(.5,.9),gr:2,life:rand(.5,.8),a:.7});
-  }});
-  for(const t of [.1,.25,.4,.55,.7])late.push({t,fn(){
-   for(let i=0;i<5;i++)puff('smoke',X+rand(-1.9,1.9),rand(1.5,3),Z-.1,{vx:rand(-.7,.9),vy:rand(2.2,4.4),r:rand(.7,1.2)*q,gr:rand(1.3,2.2)*q,life:rand(2,3.3),a:.88});
-  }});
- }
  function volarTorre(){
   tapas.push(Columna.soltarTapa(v));if(tapas.length>5)tapas.shift();
   v.jefe.st='dentro';v.jefe.sale=0;v.altV-=1.4;
@@ -161,7 +141,7 @@ const LucesAvenida=(()=>{
   fuera++;v.fin=1.45;v.torre=v.cabina=0;
   chatarra.push({tipo:v.tipo,d:v.d,X:v.X,Z:v.Z,edad:0,impulso:v.velocidad||0,k:v.k});
   points+=Math.round((round===3?850:350)*dif().puntos);charge(10);
-  explotar(v);
+  Columna.explotar(v);
   if(round===3)Misiones.hablar('¡Cayó el blindado! Despejá la escolta del Capitán.','SOSA',true,true);
  }
  function impacto(px,py){

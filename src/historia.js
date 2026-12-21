@@ -16,8 +16,9 @@ const PARTES=[
  ['Pasos perdidos','La Legión cortó la alimentación del Salón. Una técnica va a reparar la caja de emergencia al reparo de tu parapeto. Cubrila. La radio apenas se escucha.',
   'Sin apoyo aéreo. En el apagón, la linterna sigue tu mira. Los fogonazos delatan a los enemigos.',
   'Despejá el salón, sobreviví al apagón y protegé a la técnica hasta recuperar la luz.'],
- ['La plaza de todos','El Congreso está a salvo. La Legión retrocede hacia el río y se hace fuerte en Plaza de Mayo, frente a una Casa Rosada con todas las luces prendidas.',
-  'Hay otro capitán entre ellos. Ya tenés la pesada: hacela valer.'],
+ ['La plaza de todos','El Congreso está a salvo. La Legión te cerró la Plaza de Mayo, frente a una Casa Rosada con todas las luces prendidas. Sosa viene con refuerzos, pero no sabe dónde estás.',
+  'Prendé las balizas de un tiro en el botón rojo. Si te sigue el faro del helicóptero, rodá. Los motores al rojo reciben más daño.',
+  'Resistí el cerco, guiá a Sosa con las tres balizas y derribá el helicóptero del Capitán.'],
  ['El último balcón','Desde el Cabildo se ve todo: la plaza, las fogatas y al Comandante juntando lo que le queda. Es la última noche de la Legión. O la tuya.',
   'El Comandante aprende de vos: no te quedes quieto. Cuando se agote, marcale los F-16 con {apoyo}.']
 ];

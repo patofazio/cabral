@@ -11,6 +11,8 @@ const encargos = new Map([
   ['trinchera',['DEFENSA-Y-TORRETAS','3:2']], ['asaltante',['DEFENSA-Y-TORRETAS','3:2',['puestos.jpg']]],
   ['giro',['DEFENSA-Y-TORRETAS','16:9',['guia_torreta.png']]], ['escotilla',['DEFENSA-Y-TORRETAS','3:2',['puestos.jpg']]],
   ['congreso_roto',['BAJO-LA-CUPULA','16:9',['guia_congreso.png']]], ['atacante',['BAJO-LA-CUPULA','3:2',['asaltante.jpg']]],
+  ['heli',['LA-PLAZA-DE-TODOS','16:9',['guia_helicoptero.png']]], ['heli_restos',['LA-PLAZA-DE-TODOS','16:9',['guia_helicoptero.png']]],
+  ['baliza',['LA-PLAZA-DE-TODOS','3:2']], ['refuerzos',['LA-PLAZA-DE-TODOS','4:3',['guia_mayo.png']]],
   ['taller',['PASOS-PERDIDOS','16:9',['cuadrilla.jpg']]],
   ['cuadrilla',['PASOS-PERDIDOS','3:2',['tablero.jpg']]], ['gabinete',['PASOS-PERDIDOS','3:2']],
   ['restos', ['LUCES-EN-LA-AVENIDA', '2:3']],

@@ -13,11 +13,11 @@ const SCENES={
   fires:[[1462,470,60]],far:[-9,9,25],edge:true,
   covers:[[365,64,'auto'],[800,60,'barrera'],[1235,66,'columna'],[590,87,'bolsas'],[1035,90,'cajas'],[235,118,'tambores'],[1375,121,'barrera']],
   drums:[[735,78],[1180,104],[420,112]]},
- mayo:{name:'PLAZA DE MAYO',hor:392,camH:2.02,base:497,suelo:494,v:'l',img:'mayo',sky:'mayo_cielo',floor:'mayo_piso',front:'mayo_frente',
+ mayo:{id:'mayo',name:'PLAZA DE MAYO',hor:392,camH:2.02,base:497,suelo:494,v:'l',img:'mayo',sky:'mayo_cielo',floor:'mayo_piso',front:'mayo_frente',
   fires:[[78,385,60],[1555,390,60]],far:[-6,6,17.6],edge:true,
   covers:[[395,65,'columna'],[810,62,'bolsas'],[1225,68,'auto'],[575,94,'barrera'],[1070,96,'tambores'],[255,133,'bolsas'],[1370,135,'cajas']],
   drums:[[690,74],[945,104],[430,135]]},
- alto:{name:'BALCÓN DEL CABILDO',hor:108,camH:5.1,base:292,suelo:293,v:'h',img:'alto',objs:'alto_obj',front:'alto_frente',
+ alto:{id:'alto',name:'BALCÓN DEL CABILDO',hor:108,camH:5.1,base:292,suelo:293,v:'h',img:'alto',objs:'alto_obj',front:'alto_frente',
   fires:[[135,265,55],[1530,370,60]],far:[-12,12,25],edge:false,
   covers:[[410,57,'auto'],[805,53,'barrera'],[1200,58,'columna'],[610,70,'cajas'],[1030,72,'bolsas'],[365,90,'barrera'],[1250,91,'tambores'],[815,81,'bolsas']],
   drums:[[705,62],[930,86],[480,83]]}
@@ -589,7 +589,7 @@ function show(s){
  if(practica&&fin)$('#action').textContent='▶  REPETIR OLEADA '+round;
  $('#action').classList.toggle('control',!!guardada?.control);
  if(guardada?.control&&(s==='ready'||s==='lost')){
-  const nombre=!esJefe(guardada.control.pendientes[0])?[null,'PARTIDA DEL TREN','EL VIGÍA','BLINDADO DEL CAPITÁN','ÚLTIMA DEFENSA','RESTABLECER LA LUZ'][guardada.wave]:guardada.control.pendientes[0]==='jefe'?'COMANDANTE':'CAPITÁN';
+  const nombre=!esJefe(guardada.control.pendientes[0])?[null,'PARTIDA DEL TREN','EL VIGÍA','BLINDADO DEL CAPITÁN','ÚLTIMA DEFENSA','RESTABLECER LA LUZ','HELICÓPTERO DE LA LEGIÓN'][guardada.wave]:guardada.control.pendientes[0]==='jefe'?'COMANDANTE':'CAPITÁN';
   $('#action').textContent='▶  '+(s==='lost'?'REINTENTAR':'CONTINUAR')+' · '+nombre;
   if(s==='ready')$('#best').textContent='PUNTO DE CONTROL · NIVEL '+guardada.wave+' · OLEADA '+guardada.control.round;
  }

@@ -8,7 +8,15 @@ Cloná o descargá el repositorio y abrí `index.html` con doble clic. No se ins
 
 Para compartirlo como un solo archivo, corré `npm run build` y pasá `dist/CABRAL.html`.
 
-### 2.0 Beta 4 · Pasos perdidos
+### 2.0 Beta 5 · La plaza de todos
+
+Entrá a **Entrenamiento → Plaza de Mayo** para elegir una oleada. En campaña llegás después del Salón del Congreso.
+
+1. **Rodeados.** Seis tiradores usan las ventanas de la Casa Rosada. Cuando la línea verde se vuelve blanca, el disparo ya tiene destino. La radio avisa por qué costado entran los demás.
+2. **Las balizas.** Pegale al botón rojo de las tres para encenderlas. Con más balizas prendidas, la señal sube más rápido. Bajá a los zapadores antes de que se cierre el reloj.
+3. **El helicóptero.** Rodá cuando el faro te siga o cuando veas la zona de los cohetes. Tirale a los motores, sobre todo al rojo vivo. Después vencé al Capitán y aguantá veinte segundos hasta que llegue Sosa. La campaña guarda al comenzar la oleada y antes del duelo.
+
+### 2.0 Beta 4 · Pasos perdidos (cerrada)
 
 Entrá a **Entrenamiento → Salón del Congreso** para elegir una oleada. En campaña llegás después de la Plaza del Congreso. Adentro no hay apoyo aéreo.
 

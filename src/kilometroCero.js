@@ -6,7 +6,7 @@ const KilometroCero=(()=>{
  const profundidad=()=>F*sc.camH/(sc.base-sc.hor);
  let puestos,base,equipo,total,bajas,demora,ultimo,turno,avisar,elite,limpias;
  function nivel(){
-  Ventanas.reiniciar();
+  Ventanas.usar();Ventanas.reiniciar();
   puestos=Ventanas.sitios.map((_,i)=>({i,estado:'vacio',u:0,roto:false}));
   base={kills:stat.kills,shots:stat.shots,hits:stat.hits};limpias=0;equipo=[];
  }
