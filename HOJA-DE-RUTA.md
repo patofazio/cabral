@@ -163,7 +163,8 @@ Al jugarla aparecieron tiempos muertos de hasta 20 s entre escuadras, pocos enem
 - [x] La radio explica una sola vez cómo bajarlos. Los hitos que cierran la oleada cortan el mensaje anterior.
 - [x] **Arte de Nano Banana integrado** (`herramientas/procesar_nano.py` recorta, separa cuadros y pasa a WebP): locomotora y coches con puertas corredizas, pasajeros reales en las ventanillas, cinco tipos de pasajero con caminata de cuatro cuadros, guarda con farol y seña, humo del escape y chispas. El HTML portátil pasó de 10,7 a 11,0 MB.
 - [x] Nueva prueba del pavés: frena de frente, la cabeza asomada se puede bajar y la onda de una granada se lo arranca.
-- [ ] Reemplazar el pavés provisorio por `paves_legion.png` cuando llegue (prompt 12).
+- [x] El pavés usa `paves_legion.png` de Nano Banana. Su ancho sale de la proporción del arte (0,70 m).
+- [x] Caminata sin saltos: los cuatro cuadros generados no forman un ciclo (son casi la misma zancada). Se usa el torso del arte y las piernas se dibujan en código, con muslo, canilla, rodilla que se dobla en el vuelo, zapatos y el cuerpo que baja al pisar. El ciclo se ajusta a la velocidad para que el pie no patine. La madre y su hijo dan pasos de distinto largo. El guarda camina igual y usa el cuadro del arte solo para la seña con el farol.
 
 #### Alpha 3 · Qué sigue
 

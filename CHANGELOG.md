@@ -1,5 +1,10 @@
 # Cambios
 
+## 2.0.0-alpha.2.2 · Último tren: pavés y caminata
+
+- El pavés de los escuderos usa el arte nuevo, con visor, emblema de la Legión e impactos.
+- Los pasajeros y el guarda caminan sin saltos: el paso es continuo, el pie no patina y el cuerpo baja al pisar.
+
 ## 2.0.0-alpha.2.1 · Último tren: escuderos y arte nuevo
 
 - Los asaltantes de la segunda oleada llevan pavés. Frena las balas de frente. Para tirar se asoman por encima y dejan la cabeza expuesta. Una granada se lo arranca y suficientes tiros lo parten.

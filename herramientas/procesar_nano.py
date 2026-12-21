@@ -129,6 +129,10 @@ def main():
     chispas = chispas.crop(caja(chispas, 2))
     chispas = chispas.resize((512, round(chispas.height * 512 / chispas.width)), Image.LANCZOS)
     info['chispas'] = {'archivo': 'chispas_rieles.webp', 'w': chispas.width, 'h': chispas.height, 'bytes': guardar(chispas, 'chispas_rieles.webp', 80)}
+    paves = abrir('paves_legion.png')
+    paves = paves.crop(caja(paves, 8))
+    paves = paves.resize((round(paves.width * 200 / paves.height), 200), Image.LANCZOS)
+    info['paves'] = {'archivo': 'paves_legion.webp', 'w': paves.width, 'h': 200, 'bytes': guardar(paves, 'paves_legion.webp')}
     json.dump(info, sys.stdout, ensure_ascii=False, indent=1)
 
 
