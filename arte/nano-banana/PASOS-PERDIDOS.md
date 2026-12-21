@@ -61,3 +61,15 @@ Center cell: half repaired, cables connected, lamps dark, lever up.
 Right cell: fully working, cables tidy, all three lamps glowing warm amber, lever pulled down.
 Style: realistic hand-painted military graphic novel, deep ink shadows, warm golden rim light and cold blue highlights.
 ```
+
+## La técnica detrás de nuestro parapeto · taller.png
+
+La técnica y su caja van pintadas juntas, para que las manos siempre toquen el trabajo. Se ve desde atrás, como Cabral.
+
+```text
+The attached sheet shows a civilian engineer (yellow hard hat, brown ponytail, navy jumpsuit, tan gloves, brown boots). Draw a NEW game sprite sheet of EXACTLY this same woman working at a LOW floor-standing emergency electrical box (knee-high, wide, dark green steel with bronze trim, lid open, three round indicator lamps in a row on top, copper switches and cables inside). Exact grid of 4 columns by 2 rows, eight equal cells, on a perfectly uniform flat pure magenta #FF00FF background. No grid lines, no scenery, no floor, no shadows, no text, no white outline.
+Camera: seen from BEHIND and slightly from her left side, three-quarter back view, at standing eye level looking slightly down, as in a third-person game. She kneels on the LEFT of the cell facing right, the box is on the RIGHT, her hands always touch the box. Same scale and same box position in every cell. The whole group is LOW and compact.
+Row 1: (1) only the box, no woman, lamps dark, loose cables hanging out. (2) woman kneeling, leaning forward with a screwdriver inside the box, lamps dark. (3) woman kneeling, both hands connecting two thick copper cables inside the box, lamps dark. (4) woman ducking very low next to the box, both arms over her hard hat, lamps dark.
+Row 2: (5) woman kneeling, tightening something with a wrench, lamps dark. (6) woman pulling down a short lever on the box with one hand, body weight on it, lamps dark. (7) woman kneeling, looking back over her shoulder toward the viewer with thumb up, all three lamps glowing warm amber. (8) only the box, no woman, repaired and closed cables, all three lamps glowing warm amber.
+Style: realistic hand-painted military graphic novel, deep ink shadows, warm golden rim light and cold blue highlights.
+```

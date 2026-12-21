@@ -13,7 +13,7 @@ const PARTES=[
  ['Bajo la cúpula','La Legión descarga todo contra el Congreso. Adentro hay gente que no llegó a salir. Cabral carga la carabina y encara la plaza bajo la lluvia.',
   'Los que te dan la espalda le tiran al Congreso: bajalos primero. Una bomba en la puerta es lo que más daño hace. Si cae un mortero, rodá.',
   'Defendé el Congreso, eliminá a los observadores y no dejes que vuelen la puerta.'],
- ['Pasos perdidos','La Legión cortó la alimentación del Salón. Una técnica va a correr hasta el tablero de emergencia y necesita que le cubras la espalda. La radio apenas se escucha.',
+ ['Pasos perdidos','La Legión cortó la alimentación del Salón. Una técnica va a reparar la caja de emergencia al reparo de tu parapeto. Cubrila. La radio apenas se escucha.',
   'Sin apoyo aéreo. En el apagón, la linterna sigue tu mira. Los fogonazos delatan a los enemigos.',
   'Despejá el salón, sobreviví al apagón y protegé a la técnica hasta recuperar la luz.'],
  ['La plaza de todos','El Congreso está a salvo. La Legión retrocede hacia el río y se hace fuerte en Plaza de Mayo, frente a una Casa Rosada con todas las luces prendidas.',

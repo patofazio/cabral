@@ -14,7 +14,7 @@ Entrá a **Entrenamiento → Salón del Congreso** para elegir una oleada. En ca
 
 1. **El vestíbulo.** Despejá el salón mientras las luces empiezan a fallar.
 2. **Apagón.** La linterna sigue a la mira. Los fogonazos y los ojos delatan a los que quedan afuera de la luz.
-3. **Restablecer la luz.** Una técnica corre hasta el tablero de la derecha. Cuando una línea roja la marca, bajá al que le apunta antes de que se cierre el reloj. Aguanta cuatro tiros. Con los tres circuitos vuelven la luz y la radio. La campaña guarda al comenzar la oleada.
+3. **Restablecer la luz.** Una técnica repara la caja de emergencia abajo, detrás de tus bolsas. Cuando se cierra un reloj sobre un enemigo, bajalo: le está apuntando a ella. La barra **TÉCNICA** muestra lo que aguanta. Con los tres circuitos vuelven la luz y la radio. La campaña guarda al comenzar la oleada.
 
 ### 2.0 Beta 3 · Bajo la cúpula (cerrada)
 

@@ -4,7 +4,7 @@ const SRC={nubes:'assets/nubes.webp',constitucion:'assets/constitucion.webp',con
  // Kilómetro cero y Luces en la avenida (herramientas/empaquetar-nano.mjs)
  enlace:'assets/enlace.webp',
  // Hojas por cuadros (herramientas/empaquetar_hojas.py)
- giro:'assets/giro.webp',escotilla:'assets/escotilla.webp',congreso_roto:'assets/congreso_roto.webp',atacante:'assets/atacante.webp',asaltante:'assets/asaltante.webp',cuadrilla:'assets/cuadrilla.webp',gabinete:'assets/gabinete.webp',
+ giro:'assets/giro.webp',escotilla:'assets/escotilla.webp',congreso_roto:'assets/congreso_roto.webp',atacante:'assets/atacante.webp',asaltante:'assets/asaltante.webp',cuadrilla:'assets/cuadrilla.webp',taller:'assets/taller.webp',
  puestos:'assets/puestos.webp',defensa:'assets/defensa.webp',brecha:'assets/brecha.webp',
  chatarra:'assets/restos.webp',columna:'assets/columna.webp',cupula:'assets/cupula.webp',
  tirador:'assets/tirador.webp',vigia:'assets/vigia.webp',

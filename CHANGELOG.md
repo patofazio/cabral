@@ -3,7 +3,7 @@
 ## 2.0.0-beta.4 · Pasos perdidos
 
 - El Salón del Congreso tiene tres oleadas propias en campaña y Entrenamiento: el vestíbulo, el apagón y la vuelta de la luz. En la oscuridad guían la linterna, los fogonazos y las luces de emergencia.
-- En la tercera oleada una técnica cruza el salón corriendo, trabaja en un gabinete apoyado en el piso, se cubre cuando le apuntan y baja la palanca al terminar cada circuito. Con los tres circuitos vuelven la luz y la radio de Ríos. La campaña guarda al comenzar la oleada y cierra con la viñeta «Señal recuperada».
+- En la tercera oleada una técnica repara la caja de emergencia detrás de nuestro parapeto, sin tapar la acción. Se cubre cuando le apuntan y baja la palanca al terminar cada circuito. La barra TÉCNICA muestra lo que aguanta. Con los tres circuitos vuelven la luz y la radio de Ríos. La campaña guarda al comenzar la oleada y cierra con la viñeta «Señal recuperada».
 - En la Plaza ya no hay puestos aliados ni vehículos propios: la Legión tira contra el Congreso y hay que defenderlo. La barra CONGRESO muestra cuánto resiste. Si llega a cero, se pierde.
 - Lo atacan enemigos que te dan la espalda. Los fusileros pican la fachada, los lanzacohetes abren boquetes y los que llevan una bomba cruzan la plaza y suben la escalinata para volar la puerta. Si los bajás en camino, la carga les explota encima.
 - El daño descubre por zonas una segunda pintura del mismo Congreso bombardeado, calzada con el fondo: ladrillo a la vista, columnas partidas, ventanas en llamas. Queda durante todo el nivel y en los puntos de control.

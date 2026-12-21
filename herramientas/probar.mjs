@@ -338,6 +338,8 @@ const pruebas={
     jugarNivel(5,3);intro=0;o.push(PasosPerdidos.tecnica.st,Misiones.objetivo(1));
     for(let i=0;i<150;i++){hp=maxHp;limpiar();tick(1/30)}
     o.push(PasosPerdidos.tecnica.st);
+    // Trabaja por debajo del borde de las bolsas (722): el campo de tiro queda libre.
+    o.push(PasosPerdidos.techo>=718);
     // Sin cubrirla, los tiros la alcanzan. El azar puede cortar algún ataque, así que hay tres intentos.
     for(let k=0;k<3&&state!=='lost';k++){jugarNivel(5,3);intro=0;
     for(let i=0;i<4000&&state==='play';i++){hp=maxHp;foes=foes.filter(f=>!f.k.big);for(const f of foes)if(!f.dead){leave(f);f.st='open';f.tm=9;f.way=[];f.vis=1;f.Z=Math.min(f.Z,14);f.X=clamp(f.X,-4,1.5)}tick(1/30)}}
@@ -351,7 +353,7 @@ const pruebas={
     return o;
    }finally{store.set(PARTIDA,anterior);inicio()}
   })()`);
-  igual(r,['entra','CUBRÍ A LA TÉCNICA','trabaja','lost',0,'interior',5,3,1500,3,true,'prize']);
+  igual(r,['entra','CUBRÍ A LA TÉCNICA','trabaja',true,'lost',0,'interior',5,3,1500,3,true,'prize']);
  },
  'el jefe del blindado se asoma, se lo puede bajar y una granada por la escotilla arranca la torreta':async b=>{
   const r=await b.ev(`(()=>{

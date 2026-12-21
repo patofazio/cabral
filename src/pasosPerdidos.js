@@ -3,27 +3,28 @@ OLEADAS_MISION.interior=['El vestíbulo','Apagón','Restablecer la luz'];
 const PasosPerdidos=(()=>{
  const duracion=7;
  let t,base,ataque,pausa,vida,reparado,circuitos,espera,rescates,refuerzos;
- // La técnica trabaja de nuestro lado, entre el parapeto y la Legión: los que la atacan nos tienen enfrente.
- const Z=8.2,GABINETE=3.5,PUESTO=2.2;
+ // La técnica trabaja detrás de nuestras bolsas, abajo a la izquierda. Nunca asoma sobre el parapeto,
+ // así que no tapa la acción ni queda en la línea de tiro de Cabral. PUESTO usa la escala del balcón (0 a 1600).
+ const PUESTO=585,CERCA=2.5;
  let tec,bala,chispa;
- const posicion=()=>{const p=proj(tec.X,0,Z);return {x:p.x,y:p.y,s:p.s}};
+ const alturaParapeto=()=>fpv?30-bajoSacos()*326-tuck()*150+viewY*1.6:0;
+ const posicion=()=>({x:nearPx(PUESTO),y:949+alturaParapeto(),q:1.06});
+ const cabeza=()=>{const p=posicion();return {x:p.x-73*p.q,y:p.y-(cuadro()===3?128:172)*p.q}};
  const llego=()=>tec.st==='trabaja';
  function nivel(){
   base={kills:stat.kills,shots:stat.shots,hits:stat.hits};
-  t=0;circuitos=0;ataque=bala=null;tec={X:-9,d:1,st:'afuera',paso:0,palanca:0,susto:0,tarea:0};
-  // El barril de ese hueco dejaría a la técnica al lado de una explosión.
-  drums=drums.filter(b=>Math.abs(b.X-GABINETE)>1.6);
+  t=0;circuitos=0;ataque=bala=null;tec={gx:-190,st:'afuera',paso:0,palanca:0,susto:0,tarea:0};
  }
  function oleada(n){
   t=pausa=reparado=circuitos=rescates=refuerzos=0;
   ataque=bala=null;espera=1.2;vida=4;chispa=0;
-  tec={X:-9,d:1,st:n===3?'entra':'afuera',paso:0,palanca:0,susto:0,tarea:0};
+  tec={gx:-190,st:n===3?'entra':'afuera',paso:0,palanca:0,susto:0,tarea:0};
   queue=queue.slice(0,[0,12,14,7][n]);baseOleada.total=queue.length;
   Misiones.callar();
   if(n===1)Misiones.hablar('Cabral, las luces están fallando. Te mando una técnica para el tablero.','RÍOS');
   if(n===3){
    guardarEncuentro();
-   Misiones.hablar('La técnica entra por la izquierda. Cubrila hasta que vuelva la luz.','RÍOS');
+   Misiones.hablar('La técnica llega por tu izquierda. Va a trabajar al reparo de tus bolsas. Bajá a los que le apunten.','RÍOS');
   }
  }
  const oscuro=()=>round===2||round===3&&circuitos<3;
@@ -45,11 +46,11 @@ const PasosPerdidos=(()=>{
     const m=f.pose?.muzzle||proj(f.X,1.3,f.Z);
     f.muzzle=.1;f.recoil=1;SFX.foe(panOf(f.X),f.Z);
     bala={x:m.x,y:m.y,t:0};tec.susto=1;
-    hitFx('metal',GABINETE-.35,1.35,Z-.1);SFX.impact('metal',.35);return;
+    const k=cabeza();chispear(k.x+60,k.y+10,14);SFX.impact('metal',-.3);return;
    }
   }else if((espera-=dt)<=0){
-   const f=foes.find(f=>!f.dead&&f.st!=='hide'&&f.vis>.5&&Math.abs(proj(f.X,0,f.Z).x-800)<720&&Math.abs(proj(f.X,0,f.Z).x-proj(GABINETE,0,Z).x)>85);
-   if(f){const T=3.4*dif().reaccion;ataque={f,t:T,T};SFX.lock(.65)}
+   const f=foes.find(f=>!f.dead&&f.st!=='hide'&&f.vis>.5&&Math.abs(proj(f.X,0,f.Z).x-800)<720);
+   if(f){const T=3.4*dif().reaccion;ataque={f,t:T,T};SFX.lock(-.3)}
   }
   reparado+=dt;
   if(refuerzos<3&&reparado>4+refuerzos*6){
@@ -58,42 +59,41 @@ const PasosPerdidos=(()=>{
   }
   if(reparado>=(circuitos+1)*duracion){
    circuitos++;SFX.perk();tec.palanca=.85;
-   for(let i=0;i<16;i++)spark(GABINETE-.3,1.3,Z-.1,4.5,'#ffe2a0',.6);
+   {const b=puntoTrabajo();chispear(b.x,b.y,18)}
    if(circuitos===3){
     ataque=null;
     Misiones.hablar('¡Volvió la luz! Te escucho, Cabral. Sosa te espera en Plaza de Mayo.','RÍOS',true,true);
    }
   }
  }
+ const chispear=(x,y,n)=>{for(let i=0;i<n;i++)spark(worldX(x,CERCA),worldY(y,CERCA),CERCA,.75,'#ffd98a',.4,3)};
  function moverTecnica(dt){
   tec.palanca=Math.max(0,tec.palanca-dt);tec.susto=Math.max(0,tec.susto-dt*1.4);
   if(bala&&(bala.t+=dt/.12)>=1)bala=null;
-  if(tec.st==='entra'||tec.st==='sale'){
-   const meta=tec.st==='entra'?PUESTO:11,falta=meta-tec.X,v=Math.min(5.4,Math.abs(falta)*6+.5);
-   tec.X+=Math.min(Math.abs(falta),v*dt);tec.paso+=v*dt;
-   if(Math.abs(falta)<.04)tec.st=tec.st==='entra'?'trabaja':'afuera';
+  if(tec.st==='entra'){
+   const falta=PUESTO-120-tec.gx,v=Math.min(520,Math.abs(falta)*6+40);
+   tec.gx+=Math.min(Math.abs(falta),v*dt);tec.paso+=v*dt/125;
+   if(Math.abs(falta)<3)tec.st='trabaja';
    return;
   }
-  if(tec.st!=='trabaja')return;
-  if(circuitos===3){if(!tec.palanca)tec.st='sale';return}
-  if(pausa)return;
+  if(tec.st!=='trabaja'||pausa||circuitos===3)return;
   tec.tarea+=dt;
   if((chispa-=dt)<=0){
-   chispa=rand(.12,.5);
-   const p=puntoTrabajo();
-   for(let i=0;i<4;i++)spark(worldX(p.x,Z),worldY(p.y,Z),Z-.1,2.2,'#ffd98a',.35);
-   if(Math.random()<.3)SFX.impact('metal',.35);
+   chispa=rand(.15,.6);const p=puntoTrabajo();chispear(p.x,p.y,4);
+   if(Math.random()<.3)SFX.impact('metal',-.35);
   }
  }
- // Correr, atornillar, conectar, cubrirse o bajar la palanca.
+ // Cuadros de la hoja: 0 caja sola, 1 destornillador, 2 cables, 3 a cubierto, 4 llave, 5 palanca, 6 lista, 7 caja encendida.
  function cuadro(){
-  if(tec.st==='entra'||tec.st==='sale')return window.reducedMotion?0:Math.floor(tec.paso/.72)%2;
-  if(pausa||ataque&&ataque.t<.45)return 4;
+  if(round===1)return 7;
+  if(round===2||!llego())return 0;
   if(tec.palanca)return 5;
-  return tec.tarea%5.2<3?2:3;
+  if(circuitos===3)return 6;
+  if(pausa||ataque&&ataque.t<.45)return 3;
+  const u=tec.tarea%7.6;return u<3?1:u<5.4?2:4;
  }
  function puntoTrabajo(){
-  const p=posicion();return puntoHoja('cuadrilla',cuadro()===3?3:2,p.x,p.y,p.s/165);
+  const p=posicion(),f=cuadro();return puntoHoja('taller',[1,2,4,5].includes(f)?f:1,p.x,p.y,p.q);
  }
  function objetivo(quedan){
   if(round===1)return 'DESPEJÁ EL SALÓN · '+quedan;
@@ -102,35 +102,53 @@ const PasosPerdidos=(()=>{
   if(!llego())return 'CUBRÍ A LA TÉCNICA';
   return (pausa?'TÉCNICA A CUBIERTO':ataque?'PROTEGÉ A LA TÉCNICA':'CIRCUITOS')+' · '+circuitos+'/3';
  }
- function dibujarGabinete(){
-  const p=proj(GABINETE,0,Z),q=p.s/263,f=round===1||circuitos===3?2:circuitos?1:0;
-  spr(GLOW.negro,p.x,p.y-2,p.s*1.25,p.s*.3,.98);
-  c.save();c.globalAlpha=.15;c.translate(0,p.y*1.3);c.scale(1,-.3);cuadroHoja('gabinete',f,p.x,p.y,q);c.restore();
-  cuadroHoja('gabinete',f,p.x,p.y,q);
+ // Focos de la caja, respecto de la esquina en la que apoya.
+ const FOCOS=[-57,-26,5];
+ function dibujarTaller(){
+  const p=posicion(),f=cuadro(),quieto=window.reducedMotion;
+  if(p.x<-260||p.x>1800)return;
+  spr(GLOW.negro,p.x-70*p.q,p.y-6,330*p.q,70*p.q,.9);
+  const tiembla=quieto?0:Math.sin(t*61)*tec.susto*2.5,late=quieto||f<1||f>5?0:Math.sin(t*7)*.8;
+  cuadroHoja('taller',f,p.x+tiembla,p.y+late,p.q);
+  if(tec.st==='entra'){ // llega corriendo agachada, con la caja de herramientas
+   const k=quieto?0:Math.floor(tec.paso)%2;
+   cuadroHoja('cuadrilla',k,nearPx(tec.gx),p.y+14-(quieto?0:Math.abs(Math.sin(tec.paso*Math.PI))*7),p.q*.84);
+  }
   add(()=>{
-   const falla=round===1&&queue.length<4&&!window.reducedMotion&&Math.sin(t*23)+Math.sin(t*37)>.6;
-   for(let i=0;i<3;i++){
-    const x=p.x+(-7+i*39)*q,y=p.y-455*q;
-    if(f===2)spr(GLOW.oro,x,y,p.s*.42,p.s*.42,falla?.2:.9);
-    else spr(i<circuitos?GLOW.oro:GLOW.rojo,x,y,p.s*(i<circuitos?.42:.26),p.s*(i<circuitos?.42:.26),i<circuitos?.95:.7);
+   const falla=round===1&&queue.length<4&&!quieto&&Math.sin(t*23)+Math.sin(t*37)>.6;
+   FOCOS.forEach((u,i)=>{
+    const x=p.x+u*p.q,y=p.y-190*p.q,prende=f>5||round===3&&i<circuitos;
+    if(prende)spr(GLOW.oro,x,y,falla?16:62,falla?16:62,falla?.3:1);
+    else spr(GLOW.rojo,x,y,22,22,.4+(quieto?0:.15*Math.sin(t*3+i)));
+   });
+   if([1,2,4].includes(f)&&!quieto){
+    const b=puntoTrabajo(),u=Math.max(0,Math.sin(t*19)+Math.sin(t*31)-1.1);
+    if(u){spr(GLOW.oro,b.x,b.y,70,58,u);spr(GLOW.azul,b.x,b.y,170,130,u*.5)}
    }
-   if(f===2&&round===3)spr(GLOW.calor,p.x,p.y-p.s,p.s*3.4,p.s*3.2,.5);
   });
  }
- function dibujarTecnica(){
-  if(tec.st==='afuera')return;
-  const p=posicion(),f=cuadro(),q=p.s/165,quieto=window.reducedMotion;
-  const corre=f<2,x=p.x+(f===5?p.s*.22:0)+(quieto?0:Math.sin(t*61)*tec.susto*2);
-  const y=p.y+(quieto?0:corre?-Math.abs(Math.sin(tec.paso/.72*Math.PI))*5:f===2||f===3?Math.sin(t*7)*.9:0);
-  spr(GLOW.negro,p.x,p.y,p.s*1.35,p.s*.27,.96);
-  c.save();c.globalAlpha=.14;c.translate(0,p.y*1.3);c.scale(1,-.3);cuadroHoja('cuadrilla',f,x,p.y,q);c.restore();
-  cuadroHoja('cuadrilla',f,x,y,q,1,f===2&&!quieto?Math.sin(t*9)*.012:0);
-  if((f===2||f===3)&&!quieto){
-   const b=puntoTrabajo(),u=Math.max(0,Math.sin(t*19)+Math.sin(t*31)-.9);
-   if(u)add(()=>{spr(GLOW.oro,b.x,b.y,p.s*.7,p.s*.6,u);spr(GLOW.azul,b.x,b.y,p.s*1.6,p.s*1.3,u*.5)});
+ // La amenaza se marca en el tirador, con el mismo reloj de la Plaza, y con una línea fina hasta ella.
+ function frente(){
+  c.save();dibujarTaller();
+  if(round===3&&circuitos<3&&llego()){
+   const k=cabeza();
+   if(ataque&&!ataque.f.dead&&ataque.f.st!=='hide'){
+    const f=ataque.f,h=f.pose,b=h?.muzzle||proj(f.X,1.3,f.Z),u=1-ataque.t/ataque.T;
+    c.globalAlpha=.22+.5*u;line(b.x,b.y,k.x,k.y,'#ff393a',1+1.4*u);c.globalAlpha=1;
+    add(()=>spr(GLOW.rojo,b.x,b.y,35+55*u,35+55*u,.86));
+    if(h){
+     const y=h.hy-h.hr*1.5-34;
+     c.strokeStyle='#140b0bcc';c.lineWidth=6;c.beginPath();c.arc(h.hx,y,11,0,TAU);c.stroke();
+     c.strokeStyle=u>.72?'#ffd36a':'#ff5a3c';c.lineWidth=4;c.beginPath();c.arc(h.hx,y,11,-Math.PI/2,-Math.PI/2+TAU*u);c.stroke();
+    }
+   }
+   if(bala){
+    const a=Math.max(0,bala.t-.45);
+    line(lerp(bala.x,k.x,a),lerp(bala.y,k.y,a),lerp(bala.x,k.x,bala.t),lerp(bala.y,k.y,bala.t),'#ffd889',4);
+   }
   }
+  c.restore();
  }
- const objetos=()=>[[Z,dibujarGabinete],...(round===3?[[Z-.05,dibujarTecnica]]:[])];
  let mascara;
  function iluminacion(){
   if(round===1&&queue.length>1)return;
@@ -156,33 +174,12 @@ const PasosPerdidos=(()=>{
     else if(f.st!=='hide')luz(f.pose.hx,f.pose.hy,77,.35);
    }
    if(round===3){
-    luz(p.x,p.y-90,300,.9);luz(p.x+p.s*1.2,p.y-120,300,circuitos?.85:.6);
+    luz(p.x-40,p.y-230,360,circuitos?.55:.4);
     for(let i=0;i<circuitos;i++)luz(300+i*500,375,585,.96);
    }
    if(flashT>0&&!window.reducedMotion)luz(800,715,660,.69);
    c.globalAlpha=round===1?.32:Math.min(.88,.52+t*.22);
    c.drawImage(mascara,-20,-20,1640,940);c.globalAlpha=1;
-  }
-  if(round===3&&circuitos<3&&tec.st!=='afuera'){
-   const alto=p.y-p.s*(cuadro()<2?1.78:1.52),w=88,i0=p.x-w/2;
-   c.fillStyle='#06101ce0';c.fillRect(i0-3,alto,w+6,11);
-   c.fillStyle=vida<2?'#ff6743':'#75dfff';for(let i=0;i<vida;i++)c.fillRect(i0+i*22+1,alto+3,20,5);
-   const cx=p.x-p.s*.05,cy=p.y-p.s*.85;
-   if(ataque&&!ataque.f.dead&&ataque.f.st!=='hide'){
-    const f=ataque.f,b=f.pose?.muzzle||proj(f.X,1.3,f.Z),u=1-ataque.t/ataque.T;
-    c.globalAlpha=.35+.55*u;line(b.x,b.y,cx,cy,'#ff393a',1.3+1.5*u);c.globalAlpha=1;
-    add(()=>{spr(GLOW.rojo,b.x,b.y,35+55*u,35+55*u,.86);spr(GLOW.rojo,cx,cy,26+26*u,26+26*u,.5+.4*u)});
-    const h=f.pose;
-    if(h){ // el mismo reloj que usan los lanzacohetes de la plaza
-     const y=h.hy-h.hr*1.5-34;
-     c.strokeStyle='#140b0bcc';c.lineWidth=6;c.beginPath();c.arc(h.hx,y,10,0,TAU);c.stroke();
-     c.strokeStyle=u>.72?'#ffd36a':'#ff5a3c';c.lineWidth=3.5;c.beginPath();c.arc(h.hx,y,10,-Math.PI/2,-Math.PI/2+TAU*u);c.stroke();
-    }
-   }
-   if(bala){
-    const a=Math.max(0,bala.t-.45);
-    line(lerp(bala.x,cx,a),lerp(bala.y,cy,a),lerp(bala.x,cx,bala.t),lerp(bala.y,cy,bala.t),'#ffd889',4);
-   }
   }
   c.restore();
  }
@@ -197,12 +194,13 @@ const PasosPerdidos=(()=>{
     const w=800+(quieto?0:t*5);c.drawImage(IMG.enlace,385-w/2,-5,w,w*.75);
    }),fin(){transition=.4}});
  }
- Misiones.registrar('interior',{nivel,oleada,paso,objetivo,objetos,iluminacion,cierre,
+ Misiones.registrar('interior',{nivel,oleada,paso,objetivo,iluminacion,frente,cierre,
+  protege:'TÉCNICA',resistencia:()=>round===3&&circuitos<3?vida/4:null,
   progreso:()=>round===3?reparado/(3*duracion):1-(queue.length+foes.filter(f=>!f.dead).length)/baseOleada.total,
   cumplida:()=>round!==3||circuitos===3,
   perdida:()=>round===3&&!vida?'La técnica cayó antes de restablecer la energía.':null,
   guardar:()=>({id:'interior',base:{...base}}),
   restaurar(d){for(const k in base)if(Number.isSafeInteger(d.base?.[k]))base[k]=clamp(d.base[k],0,stat[k])}
  });
- return {get tecnica(){return tec},get circuitos(){return circuitos},get vida(){return vida}};
+ return {get techo(){const p=posicion();return p.y-215*p.q},get tecnica(){return tec},get circuitos(){return circuitos},get vida(){return vida}};
 })();
