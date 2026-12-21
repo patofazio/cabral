@@ -46,7 +46,7 @@ const Rachas=(()=>{
   const jefe=esJefe(f.kind),triple=precision===3;
   if(triple)especial('FRANCOTIRADOR',2);
   if(jefe&&golpes===f.golpesInicio)especial('HÉROE DE LA PATRIA',5);
-  const cierre=cabeza&&!queue.length&&!foes.some(o=>!o.dead);
+  const cierre=cabeza&&!queue.length&&!foes.some(o=>!o.dead)&&Misiones.cumplida();
   // Un solo efecto por remate. Los jefes y el cierre tienen prioridad.
   if(!window.reducedMotion&&(jefe||cierre||descanso<=0&&(triple||cabeza&&f.kind==='pesado'))){
    const duracion=f.kind==='jefe'?1.3:jefe?.7:cierre?.55:triple?.42:.32;
@@ -79,8 +79,9 @@ const Rachas=(()=>{
   if(combo<2&&precision<2&&!hazana)return;
   const h=HITOS_RACHA[mult()-1],color=h.color;
   const golpe=window.reducedMotion?0:Math.sin(Math.PI*pulso/.22);
-  c.save();c.translate(1548,160);c.rotate(-.035);
-  if(aim.x>1245&&aim.y>108&&aim.y<348)c.globalAlpha=.16;
+  const borde=Misiones.id==='obelisco'?1100:1548;
+  c.save();c.translate(borde,160);c.rotate(-.035);
+  if(aim.x>borde-303&&aim.x<borde+42&&aim.y>108&&aim.y<348)c.globalAlpha=.16;
   c.textAlign='right';c.lineJoin='round';
   const texto=(s,x,y,font,tinta,borde,ancho)=>{
    c.font=font;c.strokeStyle='#080f19';c.lineWidth=borde;

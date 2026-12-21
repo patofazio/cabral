@@ -1,5 +1,42 @@
 # Cambios
 
+## 2.0.0-beta.4 · Pasos perdidos
+
+- El Salón del Congreso tiene tres oleadas propias en campaña y Entrenamiento: el vestíbulo, el apagón y la vuelta de la luz. En la oscuridad guían la linterna, los fogonazos y las luces de emergencia.
+- En la tercera oleada una técnica cruza el salón corriendo, trabaja en un gabinete apoyado en el piso, se cubre cuando le apuntan y baja la palanca al terminar cada circuito. Con los tres circuitos vuelven la luz y la radio de Ríos. La campaña guarda al comenzar la oleada y cierra con la viñeta «Señal recuperada».
+- Los puestos de las escalinatas de la Plaza se rehicieron. Escalonan la escalinata, por encima de la pelea, y los enemigos ya no se paran delante. Cada uno tiene dos soldados de frente que apuntan, tiran, cambian de postura y se agachan. Las bolsas se rompen en cuatro etapas, con humo y fuego.
+- Los ataca un enemigo nuevo, el lanzacohetes: entra corriendo, se arrodilla de espaldas a vos, apunta al puesto y tira un cohete que se ve viajar. Un reloj sobre la cabeza marca cuánto falta. Reemplaza a los soldados que dañaban un puesto mientras te miraban a vos.
+- Los tiradores de la 9 de Julio y los observadores de la Plaza usan las ventanas pintadas de cada fondo. Se enciende una luz adentro, asoma una silueta y brilla la mira. El vidrio roto queda en esa misma ventana. Se quitaron los marcos y los recuadros agregados.
+- Las torretas de Avenida de Mayo giran con dieciséis vistas exactas, cada 6°, pintadas sobre una guía 3D. La bala sale de la boca del cañón. Se corrigió un error por el que tardaban varios segundos en abrir fuego. Los vehículos se ordenan por distancia con soldados y coberturas.
+- Los vehículos cabecean al frenar, al tirar y al recibir impactos. Guardan las marcas de bala, se prenden fuego y arrastran la goma pinchada. Los blindados cambian de lugar después de cada ráfaga.
+- Los vehículos ya no usan láser: antes de tirar late la lente roja de la torreta. Al destruirlos hay una explosión en cadena, chapas encendidas y una columna de humo negro que queda en la calle.
+- El jefe de cada blindado se asoma entre ráfagas. Sin él, la torreta tira más lento. Una granada con la escotilla abierta arranca la torreta, que vuela y queda en la calle. Si cae el conductor de un transporte, el camión se frena.
+- Hojas de arte nuevas generadas con Nano Banana Pro. `herramientas/empaquetar_hojas.py` las recorta y arma el atlas.
+
+## 2.0.0-beta.3 · Bajo la cúpula
+
+- Plaza del Congreso tiene tres oleadas propias en campaña y Entrenamiento. Tres puestos aliados cubren las escalinatas y reciben ataques que Cabral puede interrumpir.
+- Los observadores dirigen morteros desde lo alto del Congreso. Los escombros refuerzan el parapeto y permiten resistir otro impacto a cubierto.
+- La última defensa guarda los puestos, los escombros y el progreso de la partida. Un derrumbe abre la entrada al Congreso y da paso a la viñeta salteable «Brecha abierta».
+- Arte de los defensores, balcones, bloques de piedra, acceso y viñeta generado con Nano Banana Pro e integrado al HTML portátil.
+
+## 2.0.0-beta.2 · Luces en la avenida
+
+- Cierre de la Beta 2. Los transportes disparan desde la cabina, las torretas abren fuego antes y el último disparo del blindado del Capitán rompe los sacos. Aumentó la resistencia del motor, la torreta y las ruedas. Las carrocerías calcinadas permanecen en la calle y en los puntos de control.
+
+- Avenida de Mayo suma tres oleadas en campaña y Entrenamiento. Dos transportes desembarcan tropas, cuatro blindados cruzan la avenida y el Capitán llega en su vehículo de mando.
+- Las ruedas, las torretas y el motor responden a los impactos. Las explosiones cercanas también dañan los vehículos. Sosa anuncia el paso aliado, Acosta señala la rejilla y Ríos coordina el ataque.
+- La campaña guarda antes del blindado de mando y del duelo a pie. Los controles de versiones anteriores conservan el acceso directo al Capitán.
+- «Paso libre» cierra el nivel con una viñeta salteable. El arte de la columna y del Congreso se generó con Nano Banana Pro y se incluye en el HTML portátil.
+
+## 2.0.0-beta.1 · Kilómetro cero
+
+- Cierre con arte de Nano Banana Pro para los tiradores y El Vigía. Se alineó la óptica con los rifles y se ajustó el texto de la placa final.
+
+- Nueva misión de la 9 de Julio en campaña y Entrenamiento. Ocho ventanas con persianas, cristales que se rompen y tiradores que cambian de posición.
+- El Vigía usa señuelos y dispara contra el parapeto. La campaña guarda antes de la tercera oleada y restaura los daños y el puntaje al reintentar.
+- Ríos, Acosta y Sosa se presentan en el parte y aparecen por radio. La viñeta salteable de cierre muestra el cruce del convoy y la bonificación por precisión en altura.
+
 ## 2.0.0-alpha.5.4 · Los camiones frenan los tiros
 
 - El hidrante y el blindado bloquean los disparos enemigos que vienen de atrás. Antes, los escuderos de Constitución te pegaban a través del camión. La mira láser de los tiradores tampoco lo atraviesa.

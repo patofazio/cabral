@@ -4,14 +4,18 @@ const PARTES=[
  ['Último tren','La Legión tomó los accesos de Constitución en una sola noche. En el andén quedó detenido el último tren de evacuación y la gente todavía intenta subir. Cabral y su unidad tienen que mantener abierta la estación hasta que la formación consiga salir.',
   'Cubrite con {cubrir}, rodá con {rodar}. Agachado también podés tirar, pero te asomás. Si te cae una granada cerca, devolvela con {granada}.',
   'Despejá los accesos, cubrí la evacuación y protegé la partida del tren.'],
- ['Kilómetro cero','En la radio vuelve una voz: el Congreso todavía resiste. Para llegar hay que cruzar la avenida más ancha del mundo, y los tiradores de la Legión ya la tienen medida.',
-  'Entre oleadas el arma no se carga sola: recargá con {recargar}. La línea verde es un tirador; cuando se pone blanca, dispara.'],
- ['Luces en la avenida','Los cafés de Avenida de Mayo quedaron con las mesas puestas. Al fondo asoma la cúpula. En el medio espera un capitán que no piensa dejar pasar a nadie.',
-  'Las automáticas se recalientan: tirá en ráfagas o se traban. A los pesados, en la cabeza.'],
+ ['Kilómetro cero','Ríos confirma que el Congreso resiste. El convoy de Sosa espera junto al Obelisco. Desde los edificios, un tirador de élite de la Legión controla la 9 de Julio. Acosta te va a marcar las ventanas.',
+  'Recargá con {recargar} entre oleadas. Si ves una línea verde, cubrite con {cubrir} antes de que se vuelva blanca.',
+  'Cruzá la avenida, cazá a los tiradores y abatí a «El Vigía».'],
+ ['Luces en la avenida','Los cafés de Avenida de Mayo quedaron con las mesas puestas. Al fondo asoma la cúpula. El Capitán de la Legión trae una columna blindada. Sosa viene detrás. Buscá las franjas rojas enemigas.',
+  'Concentrá el fuego en una rueda o la rejilla naranja. Cubrite cuando late la lente roja de la torreta. El último tiro del Capitán rompe los sacos.',
+  'Cortá los desembarcos, frená cuatro blindados y vencé al Capitán.'],
  ['Bajo la cúpula','Cien metros hasta las escalinatas. Adentro hay gente que no llegó a salir. Cabral carga la carabina y encara la plaza bajo la lluvia.',
-  'La ciudad se cae a pedazos: cuando veas la zona roja, salí de ahí.'],
- ['El salón de los pasos perdidos','Se pelea columna por columna, entre los candelabros encendidos. Las paredes tapan la radio y los aviones no llegan hasta acá. Por primera vez en la noche, Cabral está solo.',
-  'Sin apoyo aéreo en este nivel. Guardá la furia para la última oleada.'],
+  'Abatí al lanzacohetes antes de que dispare al puesto. Si cae un mortero, rodá o cubrite tras los escombros.',
+  'Defendé las escalinatas, eliminá a los observadores y mantené al menos un puesto en pie.'],
+ ['Pasos perdidos','La Legión cortó la alimentación del Salón. Una técnica va a correr hasta el tablero de emergencia y necesita que le cubras la espalda. La radio apenas se escucha.',
+  'Sin apoyo aéreo. En el apagón, la linterna sigue tu mira. Los fogonazos delatan a los enemigos.',
+  'Despejá el salón, sobreviví al apagón y protegé a la técnica hasta recuperar la luz.'],
  ['La plaza de todos','El Congreso está a salvo. La Legión retrocede hacia el río y se hace fuerte en Plaza de Mayo, frente a una Casa Rosada con todas las luces prendidas.',
   'Hay otro capitán entre ellos. Ya tenés la pesada: hacela valer.'],
  ['El último balcón','Desde el Cabildo se ve todo: la plaza, las fogatas y al Comandante juntando lo que le queda. Es la última noche de la Legión. O la tuya.',
@@ -28,6 +32,7 @@ const boton=a=>BOTONES[entrada][a];
 const ROMANOS=['I','II','III','IV','V','VI','VII'];
 function presentarParte(){
  const [titulo,texto,dato,objetivo]=PARTES[wave-1];
+ Personajes.parte($('#parteTexto'),wave>=2&&wave<=4);
  $('#parteObjetivo').hidden=!objetivo;$('#parteObjetivo').textContent=objetivo||'';
  $('#parteCap').textContent='CAPÍTULO '+ROMANOS[wave-1]+'  ·  '+sc.name;
  $('#parteTitulo').textContent=titulo;$('#parteTexto').textContent=texto;$('#parteDato').textContent=dato.replace(/\{(\w+)\}/g,(_,a)=>boton(a));

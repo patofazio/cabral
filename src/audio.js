@@ -196,6 +196,15 @@ const SFX=(()=>{
     b.frequency.setValueAtTime(f1,t);b.frequency.exponentialRampToValueAtTime(f2,t+pk);b.frequency.exponentialRampToValueAtTime(f3,t+len);s.playbackRate.setValueAtTime(1.15,t+pk*.8);s.playbackRate.linearRampToValueAtTime(.6,t+pk*1.4+.2);s.connect(b).connect(a).connect(g);s.start(t,Math.random());s.stop(t+len)};
    layer(140,520,70,1.5,.6,'lowpass');layer(260,1150,160,.75,1.1,'bandpass');
    const o=ac.createOscillator(),og=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(95,t);o.frequency.setValueAtTime(95,t+pk*.8);o.frequency.exponentialRampToValueAtTime(48,t+pk*1.5+.3);og.gain.value=.10;o.connect(og).connect(g);o.start(t);o.stop(t+len)}),
+  // Dos bocinazos del convoy que cruza la 9 de Julio.
+  cruceLibre:on(()=>{
+   const o=out(-.16,.38);
+   for(const at of [0,.32])for(const f of [311,392]){
+    tn(o,{f,f2:f*.985,v:.19,a:.022,d:at?.72:.32,at,type:'triangle'});
+    tn(o,{f:f*2,v:.055,d:.36,at,type:'sawtooth'});
+   }
+   nz(o,{f:205,f2:90,v:.65,d:2.8,a:.24});
+  }),
   // ── Último tren: andén, frenos, puertas, altavoces y percusión de la partida ──
   // Bocina a lo lejos, para la viñeta: el mismo acorde, más grave, apagado y con eco.
   bocinaLejana:on(()=>{const o=out(.35,.9),lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.connect(o);

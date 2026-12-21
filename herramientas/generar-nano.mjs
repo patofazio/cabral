@@ -1,0 +1,66 @@
+// Uso local. Sin --generar solo imprime el texto, sin clave ni red.
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+
+const carpeta = new URL('../arte/nano-banana/', import.meta.url);
+const formatos = new Map([['image/png', 'png'], ['image/jpeg', 'jpg'], ['image/webp', 'webp']]);
+
+const encargos = new Map([
+  ['tirador', ['KILOMETRO-CERO', '1:1']], ['vigia', ['KILOMETRO-CERO', '1:1']],
+  ['puestos',['PASOS-PERDIDOS','1:1']], ['tablero',['PASOS-PERDIDOS','1:1']], ['enlace',['PASOS-PERDIDOS','4:3']],
+  ['torreta',['DEFENSA-Y-TORRETAS','3:2']], ['guardia',['DEFENSA-Y-TORRETAS','3:2',['puestos.jpg']]],
+  ['trinchera',['DEFENSA-Y-TORRETAS','3:2']], ['asaltante',['DEFENSA-Y-TORRETAS','3:2',['puestos.jpg']]],
+  ['giro',['DEFENSA-Y-TORRETAS','16:9',['guia_torreta.png']]], ['escotilla',['DEFENSA-Y-TORRETAS','3:2',['puestos.jpg']]],
+  ['cuadrilla',['PASOS-PERDIDOS','3:2',['tablero.jpg']]], ['gabinete',['PASOS-PERDIDOS','3:2']],
+  ['restos', ['LUCES-EN-LA-AVENIDA', '2:3']],
+  ['defensa', ['BAJO-LA-CUPULA', '1:1']], ['brecha', ['BAJO-LA-CUPULA','4:3']],
+  ['columna', ['LUCES-EN-LA-AVENIDA', '2:3']], ['cupula', ['LUCES-EN-LA-AVENIDA', '4:3']]
+]);
+
+async function main() {
+  const [nombre, accion, ...resto] = process.argv.slice(2);
+  if (!encargos.has(nombre) || (accion !== undefined && accion !== '--generar') || resto.length) {
+    throw new Error('Uso: node herramientas/generar-nano.mjs '+[...encargos.keys()].join('|')+' [--generar]');
+  }
+  const [guia, aspectRatio, referencias = []] = encargos.get(nombre);
+  const doc = readFileSync(new URL(guia + '.md', carpeta), 'utf8').replaceAll('\r\n', '\n');
+  const seccion = doc.split('\n## ').find(s => s.split('\n')[0].endsWith(' · ' + nombre + '.png'));
+  const prompt = seccion?.match(/^```text\n([\s\S]+?)\n```$/m)?.[1]?.trim();
+  if (!prompt) throw new Error('Falta el prompt solicitado');
+  if (!accion) return console.log(prompt);
+
+  const clave = process.env.GEMINI_API_KEY?.trim();
+  if (!clave) throw new Error('Configurá GEMINI_API_KEY en tu entorno local.');
+  const archivo = ext => new URL(nombre + '.' + ext, carpeta);
+  if ([...formatos.values(), 'jpeg'].some(ext => existsSync(archivo(ext)))) {
+    throw new Error('Ya existe una imagen para ' + nombre + '. No se hizo la solicitud.');
+  }
+
+  const respuesta = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-image:generateContent', {
+    method: 'POST',
+    redirect: 'error',
+    signal: AbortSignal.timeout(180000),
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': clave },
+    body: JSON.stringify({
+      contents: [{ parts: [
+        ...referencias.map(f => ({ inlineData: { mimeType: f.endsWith('.png') ? 'image/png' : 'image/jpeg', data: readFileSync(new URL(f, carpeta)).toString('base64') } })),
+        { text: prompt }
+      ] }],
+      generationConfig: {
+        responseModalities: ['TEXT', 'IMAGE'],
+        imageConfig: { aspectRatio, imageSize: '2K' }
+      }
+    })
+  }).catch(() => { throw new Error('No se pudo confirmar la respuesta. Revisá el consumo antes de reintentar.'); });
+  if (!respuesta.ok) throw new Error('Google devolvió HTTP ' + respuesta.status);
+  const json = await respuesta.json().catch(() => null);
+  const imagen = json?.candidates?.[0]?.content?.parts?.find(p => !p.thought && formatos.has(p.inlineData?.mimeType))?.inlineData;
+  if (!imagen?.data) throw new Error('La respuesta no incluyó una imagen compatible.');
+  const ext = formatos.get(imagen.mimeType);
+  writeFileSync(archivo(ext), Buffer.from(imagen.data, 'base64'), { flag: 'wx' });
+  console.log('Guardado en arte/nano-banana/' + nombre + '.' + ext);
+}
+
+main().catch(error => {
+  console.error(error.message);
+  process.exitCode = 1;
+});

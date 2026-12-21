@@ -8,7 +8,39 @@ Cloná o descargá el repositorio y abrí `index.html` con doble clic. No se ins
 
 Para compartirlo como un solo archivo, corré `npm run build` y pasá `dist/CABRAL.html`.
 
-### 2.0 · Último tren (en desarrollo)
+### 2.0 Beta 4 · Pasos perdidos
+
+Entrá a **Entrenamiento → Salón del Congreso** para elegir una oleada. En campaña llegás después de la Plaza del Congreso. Adentro no hay apoyo aéreo.
+
+1. **El vestíbulo.** Despejá el salón mientras las luces empiezan a fallar.
+2. **Apagón.** La linterna sigue a la mira. Los fogonazos y los ojos delatan a los que quedan afuera de la luz.
+3. **Restablecer la luz.** Una técnica corre hasta el tablero de la derecha. Cuando una línea roja la marca, bajá al que le apunta antes de que se cierre el reloj. Aguanta cuatro tiros. Con los tres circuitos vuelven la luz y la radio. La campaña guarda al comenzar la oleada.
+
+### 2.0 Beta 3 · Bajo la cúpula (cerrada)
+
+Entrá a **Entrenamiento → Plaza del Congreso** para elegir una oleada. En campaña llegás después de Avenida de Mayo.
+
+1. **Las escalinatas.** Defendé los tres puestos de bandera celeste y blanca. Los atacan lanzacohetes que entran corriendo por los costados y se arrodillan de espaldas a vos. Bajalos antes de que se cierre el reloj que llevan sobre la cabeza. Cada aliado en pie te ayuda con fuego de apoyo.
+2. **Fuego de mortero.** Buscá el reflejo rojo de los binoculares en las ventanas del Congreso. Son cuatro observadores. Salí de la zona de impacto o rodá. Donde ya cayeron escombros, podés agacharte sin disparar para protegerte.
+3. **Última defensa.** Tras el primer ataque llegan tres grupos más. Conservá al menos un puesto hasta que se abra la entrada. La campaña guarda al comenzar la oleada.
+
+### 2.0 Beta 2 · Luces en la avenida (cerrada)
+
+En **Entrenamiento → Avenida de Mayo** podés elegir las tres oleadas. En campaña llegás después de Kilómetro cero.
+
+1. **Cortar el paso.** Concentrá el fuego en una rueda para ganar tiempo. Si bajás al conductor, el camión se frena y deja de tirar. Apuntá a la rejilla naranja del motor para inutilizar cada transporte. Si cruza el centro, desembarcan dos soldados.
+2. **Columna blindada.** Frená cuatro blindados con franjas rojas. Rompé el motor o combiná rueda y torreta. Entre ráfagas se asoma el jefe: bajalo para que tiren más lento, o meté una granada por la escotilla y la torreta sale volando. La lente roja de la torreta late antes de cada ráfaga. Los vehículos destruidos quedan en la calzada. Después del segundo blindado cruza Sosa.
+3. **El Capitán.** Destruí tanto el motor como la torreta del blindado de mando. Esquivá el último disparo de cada ráfaga, que rompe los sacos. Despejá la escolta y enfrentá al Capitán a pie. Hay puntos de control al empezar la oleada y antes del duelo.
+
+### 2.0 Beta 1 · Kilómetro cero (cerrada)
+
+En **Entrenamiento → 9 de Julio · Obelisco** podés elegir cualquiera de las tres oleadas. En campaña llegás después de Constitución. Ríos dirige el cruce, Acosta ubica los tiradores por radio y Sosa espera con el convoy.
+
+1. **Cruzar la avenida.** Despejá la calle y abatí a dos tiradores en las fachadas. Cuando la línea verde se vuelve blanca, el disparo ya tiene destino.
+2. **Cacería de francotiradores.** Buscá ocho tiradores entre las ventanas. Si se repliegan, pueden volver en otro piso. Van a llegar patrullas por la calle.
+3. **Los ojos de la Legión.** Los reflejos ámbar son señuelos. El Vigía tiene un láser y sus disparos rompen los sacos. Queda expuesto después de tirar. La campaña guarda al comienzo del duelo.
+
+### 2.0 Alpha · Último tren (cerrada)
 
 **Alpha 1.** Jugá **Campaña** o **Entrenamiento → Constitución → Oleada 1**. El tren de evacuación espera detrás de los arcos y la gente sube mientras peleás. Debajo del número de oleada vas a ver **DESPEJÁ LOS ACCESOS** con el avance, y a la izquierda aparecen mensajes breves de radio. Cambiá de cámara con **V** y mantené **B** para comparar con la vista clásica. El tren también se ve en esa vista. 
 

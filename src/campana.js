@@ -39,7 +39,8 @@ function advanceStage(dt){
  stageTime+=dt;healDelay-=dt;
  Profundidad.paso(dt);
  if(transition||((!queue.length||antesDelJefe()&&!alarm?.span)&&!foes.some(f=>!f.dead))){alarm=null;return}
- pasoAlarma(dt);
+ // En la plaza los morteros y el derrumbe final tienen su propio aviso.
+ if(Misiones.id!=='plaza')pasoAlarma(dt);
 }
 function scar(X,Z){
  const p=proj(X,0,Z);if(damageSites.length>=12)return;

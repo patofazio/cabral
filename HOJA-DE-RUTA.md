@@ -113,7 +113,7 @@ Cerrada el 20/12/2026 y aprobada en el juego. La copia portátil de referencia e
 
 ## 2.0 · La batalla de Buenos Aires
 
-### Alpha · Último tren
+### Alpha · Último tren (cerrada)
 
 Usar Constitución como nivel de referencia antes de extender el diseño. Conservar las tres oleadas y hacer que cada una cambie la prioridad del jugador.
 
@@ -123,7 +123,7 @@ Usar Constitución como nivel de referencia antes de extender el diseño. Conser
 
 Validar con jugadores nuevos que entienden qué defender, reconocen las amenazas y saben por qué ganaron o perdieron. Probar la misión completa en ambas cámaras antes de producir las otras seis.
 
-Se desarrolla en la rama `2.0-ultimo-tren`. Cada etapa deja el juego funcionando. Durante el combate no hay cuadros tutoriales ni mensajes que lo detengan.
+Aprobada en juego hasta `2.0.0-alpha.5.4`. Copia portátil de referencia en `dist/CABRAL-2.0.0-alpha.5.4.html`. Durante el combate no hay cuadros tutoriales ni mensajes que lo detengan.
 
 | Etapa | Entrega | Estado |
 |---|---|---|
@@ -206,26 +206,85 @@ Al jugarla aparecieron tiempos muertos de hasta 20 s entre escuadras, pocos enem
 - [x] La viñeta usa la placa de Nano Banana (Cabral mira salir al último tren), con acercamiento lento, humo y faroles de cola que laten. El texto pasó a la derecha para no tapar a Cabral. La bomba del zapador también es arte de Nano Banana. El arte nuevo se pide siempre primero a Nano Banana 3.
 
 - [ ] Jugar Constitución completa con jugadores nuevos, en las dos cámaras, con mando y en teléfono. Medir si se entiende qué defender y por qué se ganó o se perdió.
-- [ ] Con Constitución aprobada, pasar a la Beta: misiones propias para los otros seis niveles con el mismo motor.
+- [x] Con Constitución aprobada, pasar a la Beta: misiones propias para los otros seis niveles con el mismo motor.
 
 ### Beta · Buenos Aires bajo asedio
 
-| Lugar | Objetivo especial | Momento clave |
+Cada entrega conserva tres oleadas y una viñeta de cierre salteable. El objetivo debe entenderse en ambas cámaras, con vista clásica y sin audio. Mantener el guardado, las rachas, la práctica por oleada y las alertas de peligro. Los consejos largos quedan en Entrenamiento. Al terminar cada nivel, jugarlo y ajustar antes de desarrollar el siguiente.
+
+#### El equipo de Cabral
+
+| Personaje | Función en Kilómetro cero | Continuidad propuesta |
 |---|---|---|
-| Constitución | Proteger la evacuación. | El último tren parte en pleno combate. |
-| 9 de Julio · Obelisco | Localizar tiradores en altura y despejar la avenida. | Los destellos en las ventanas delatan sus posiciones. |
-| Avenida de Mayo | Interceptar un convoy enemigo. | El blindado pierde componentes mientras avanza. Distinguirlo de los camiones aliados. |
-| Plaza del Congreso | Impedir que la Legión alcance las escalinatas. | Un derrumbe cambia las coberturas disponibles. |
-| Salón del Congreso | Sobrevivir al apagón y recuperar la energía sin apoyo aéreo. | Los fogonazos y las luces de emergencia revelan a los atacantes. |
-| Plaza de Mayo | Sostener la posición hasta que lleguen refuerzos. | Entran los vehículos aliados y abren paso. |
-| Balcón del Cabildo | Derrotar al Comandante. | Cada fase del duelo destruye otra parte del balcón. |
+| Teniente Vera Ríos | Coordina el cruce desde Central. | Sigue el asedio al Congreso, pierde contacto en el apagón y dirige la última operación. |
+| Cabo Bruno Acosta | Observa las fachadas y ubica a los tiradores. | Detecta las partes vulnerables del blindado y rastrea a los observadores de mortero. |
+| Sargento Inés Sosa | Espera la señal para cruzar con el convoy aliado. | Alerta sobre el convoy enemigo. Regresa al frente de los refuerzos en Plaza de Mayo. |
+
+Mostrar el nombre, el retrato y una comunicación breve cuando aporte información útil. Diferenciar a cada uno por cómo habla y por su tarea. Durante el apagón se pierde la radio. Recuperar el enlace con Ríos confirma que volvió la energía.
+
+#### Beta 1 · Kilómetro cero (9 de Julio, cerrada)
+
+Copia portátil de referencia en `dist/CABRAL-2.0.0-beta.1.html`.
+
+- [x] **Cruzar la avenida.** Despejar la calle y detectar los primeros dos tiradores. Las persianas y el destello delatan su posición. El láser se pone blanco al fijar el tiro.
+- [x] **Cacería de francotiradores.** Abatir a ocho tiradores que cambian de ventana y despejar la infantería. Acosta marca el sector. El Demoledor y las patrullas obligan a seguir mirando la calle.
+- [x] **Los ojos de la Legión.** El Vigía se repliega, usa señuelos ámbar y puede romper los sacos. Tras disparar queda expuesto. Punto de control al empezar la oleada.
+- [x] **Avenida libre.** Viñeta con el Obelisco iluminado, cruce del convoy de Sosa, resultados y bonificación. Enlazar con Avenida de Mayo.
+- [x] Reemplazar los tiradores de las ventanas por ilustraciones de Nano Banana Pro, ajustar el reflejo de cada mira y mantener el diálogo de Sosa dentro de la viñeta.
+- [ ] Revisar tiempos de puntería y visibilidad detrás de las señales con pantalla táctil y mando físicos.
+
+#### Beta 2 · Luces en la avenida (Avenida de Mayo, cerrada)
+
+Copia portátil de referencia en `dist/CABRAL-2.0.0-beta.2.html`.
+
+- [x] **Cortar el paso.** Frenar dos transportes antes de que desembarquen tropas. Una rueda perforada detiene el avance. La rejilla naranja del motor permite inutilizar el vehículo.
+- [x] **Columna blindada.** Interceptar cuatro blindados con franjas rojas. Romper el motor o combinar rueda y torreta. Sosa anuncia el cruce aliado entre el segundo y el tercero.
+- [x] **El Capitán.** Destruir el motor y la torreta del vehículo de mando, despejar la escolta y enfrentar al Capitán a pie. Guardar al entrar en la oleada y antes del duelo. Mantener los controles anteriores al blindado.
+- [x] **Paso libre.** Viñeta salteable con la cúpula del Congreso, parte de Ríos y bonificación por desembarcos evitados y torretas anuladas.
+- [x] Generar los tres vehículos y el cierre con Nano Banana Pro. Empaquetar el arte en WebP para jugar sin conexión. Los prompts están en `arte/nano-banana/LUCES-EN-LA-AVENIDA.md`.
+- [x] Verificar en Chrome los desembarcos, el cruce aliado, los puntos de control y la viñeta salteable. La simulación de las 21 oleadas llegó al final de la campaña.
+- [ ] Ajustar el tiempo para evitar el desembarco, la exposición de las ruedas detrás de las coberturas y el aviso previo a las ráfagas tras jugar en ambas cámaras, con mando y en teléfono.
+- [x] Aumentar la resistencia de cada pieza, anticipar el tiro de los blindados y dar fuego de cabina al transporte. La última bala de la ráfaga del Capitán rompe el parapeto.
+- [x] Sustituir el fundido por una segunda explosión y carrocerías calcinadas de Nano Banana. Conservarlas en la avenida al reintentar desde un control.
+
+#### Beta 3 · Bajo la cúpula (Plaza del Congreso, cerrada)
+
+Copia portátil de referencia en `dist/CABRAL-2.0.0-beta.3.html`. La defensa rehecha está en la Beta 4.
+
+- [x] **Las escalinatas.** Defender tres puestos aliados. Los atacan lanzacohetes que entran corriendo, se arrodillan de cara al puesto y tiran un cohete visible. Cada puesto resiste cuatro impactos. Los defensores dan fuego de apoyo mientras sigan en pie.
+- [x] **Fuego de mortero.** Abatir a los cuatro observadores de las ventanas. El primer impacto deja bloques de piedra que permiten protegerse de los siguientes al agacharse sin disparar.
+- [x] **Última defensa.** Resistir el asalto y tres grupos de refuerzos. La misión se pierde si caen los tres puestos. Conservar el estado de los puestos, las mejoras y los escombros al reintentar desde el punto de control.
+- [x] **Brecha abierta.** Derrumbe sobre el acceso y viñeta salteable con los resultados de la defensa. Entrada al Salón del Congreso.
+- [x] Generar aliados, observadores, escombros, entrada destruida y viñeta de cierre con Nano Banana Pro. Prompts en `arte/nano-banana/BAJO-LA-CUPULA.md`.
+- [x] Probar en Chrome la defensa, la derrota, los morteros, el reintento y la campaña de siete niveles.
+- [x] Rehacer los puestos y las torretas tras jugar la Beta 3. Todo lo que dispara apunta a su blanco y todo lo que está en escena apoya en algo. Prompts en `arte/nano-banana/DEFENSA-Y-TORRETAS.md`.
+- [x] Llevar tiradores y observadores a las ventanas pintadas, animar el giro de la torreta cada 6° y sumar al jefe de carro. Regla para los próximos niveles: nada en altura fuera de la arquitectura del fondo.
+- [ ] Revisar con jugadores la dificultad de mantener los tres puestos y el aviso de los morteros en teléfono y mando.
+
+#### Beta 4 · Pasos perdidos (Salón del Congreso, jugable)
+
+- [x] **El vestíbulo.** Despejar el salón sin apoyo aéreo mientras fallan las luces.
+- [x] **Apagón.** Combatir con linterna, fogonazos y luces de emergencia.
+- [x] **Restablecer la luz.** Cubrir a la técnica mientras repara tres circuitos, con refuerzos y punto de control. La misión se pierde si la alcanzan cuatro tiros.
+- [x] **Señal recuperada.** Vuelve la radio de Ríos y cierra una viñeta salteable. Enlazar con Plaza de Mayo.
+- [x] Generar la técnica, el gabinete y la viñeta con Nano Banana Pro. Prompts en `arte/nano-banana/PASOS-PERDIDOS.md`.
+- [ ] Jugar las tres oleadas y ajustar la oscuridad del apagón, el tiempo para proteger a la técnica y la lectura en teléfono y mando. Ajustar antes de cerrar la Beta 4.
+
+#### Próximos niveles
+
+| Versión y misión | Primera oleada | Segunda oleada | Tercera oleada y cierre |
+|---|---|---|---|
+| Beta 5 · La plaza de todos (Plaza de Mayo) | Resistir rodeado frente a la Casa Rosada. | Defender la antena de los zapadores y activar las balizas. | Vencer al segundo Capitán y aguantar hasta la llegada de Sosa, blindados, infantería y apoyo aéreo. |
+| Beta 6 · El último balcón (Cabildo) | Ascender bajo los reflectores y vencer a la guardia de élite. | Superar a la última guardia y despedirse por radio. | Duelo en cuatro fases. Destruir reflectores y columnas, incendiar el balcón y sobrevivir al colapso parcial. Amanecer. |
+
+**Secuencia por nivel.** Primero escenario y mecánica principal, después segunda oleada y enemigos especializados, luego tercera oleada y guardado. Por último, arte, radio, sonido, viñeta y equilibrio. Guardar antes de los grandes encuentros y conservar cada entrega jugable.
 
 - [ ] Probar fuego de cobertura entre soldados, órdenes de los capitanes y reacciones a las bajas del grupo. Dar señales claras y tiempo para responder.
 - [ ] Equilibrar las 21 oleadas en las tres dificultades. Verificar las misiones especiales por separado en Entrenamiento y al retomarlas desde un punto de control.
 
 ### Cierre de 2.0 · Campaña completa
 
-- [ ] Mapa animado de Buenos Aires con la ruta y los sectores recuperados. Extender la gráfica de los jefes a los partes de radio, dos o tres personajes recurrentes, comunicaciones interceptadas y viñetas entre niveles.
+- [ ] Mapa animado de Buenos Aires con la ruta y los sectores recuperados. Extender la gráfica de los jefes a los partes de radio, el equipo de Ríos, Acosta y Sosa, comunicaciones interceptadas y viñetas entre niveles.
 - [ ] Música dinámica según la presión del combate, la entrada del jefe y el avance del objetivo. Respetar las opciones de música y permitir saltear cada escena.
 - [ ] Epílogo al amanecer sobre el río, plaza en silencio, bandera en pie y arreglo orquestal de la Marcha de San Lorenzo. Cerrar con viñetas y créditos.
 

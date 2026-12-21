@@ -48,6 +48,11 @@ window.addEventListener('gamepaddisconnected',()=>{document.body.classList.remov
 // ───────── ayuda de puntería ─────────
 function blancoCerca(radio){ // el enemigo visible más cercano a la mira: pecho o cabeza, lo que esté más a mano
  let mejor=null,d0=radio;
+ for(const b of Misiones.blancos()){
+  if(!b.centro)continue;
+  const {x,y}=b.centro,d=Math.hypot(x-aim.x,y-aim.y);
+  if(d<d0){d0=d;mejor=[x,y]}
+ }
  for(const f of foes){
   if(f.dead||!f.pose||f.st==='hide')continue;const z=f.pose;
   for(const [a,b] of [[(z.nx+z.px)/2,(z.ny+z.py)/2],[z.hx,z.hy]]){const d=Math.hypot(a-aim.x,b-aim.y);if(d<d0){d0=d;mejor=[a,b]}}

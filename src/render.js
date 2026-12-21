@@ -1,6 +1,13 @@
 'use strict';
 // ───────── imágenes ─────────
 const SRC={nubes:'assets/nubes.webp',constitucion:'assets/constitucion.webp',constitucion_cielo:'assets/constitucion_cielo.webp',obelisco:'assets/obelisco.webp',obelisco_cielo:'assets/obelisco_cielo.webp',avenida:'assets/avenida.webp',avenida_cielo:'assets/avenida_cielo.webp',interior:'assets/interior.webp',plaza:'assets/plaza.webp',plaza_piso:'assets/plaza_piso.webp',mayo:'assets/mayo.webp',mayo_piso:'assets/mayo_piso.webp',mayo_frente:'assets/mayo_frente.webp',alto:'assets/alto.webp',alto_frente:'assets/alto_frente.webp',alto_obj:'assets/alto_obj.webp',props:'assets/props.webp',jets:'assets/jets.webp',plaza_cielo:'assets/plaza_cielo.webp',mayo_cielo:'assets/mayo_cielo.webp',soldado:'assets/soldado.webp',sprites:'assets/sprites.webp',camiones:'assets/camiones.webp',
+ // Kilómetro cero y Luces en la avenida (herramientas/empaquetar-nano.mjs)
+ enlace:'assets/enlace.webp',
+ // Hojas por cuadros (herramientas/empaquetar_hojas.py)
+ giro:'assets/giro.webp',escotilla:'assets/escotilla.webp',guardia:'assets/guardia.webp',trinchera:'assets/trinchera.webp',asaltante:'assets/asaltante.webp',cuadrilla:'assets/cuadrilla.webp',gabinete:'assets/gabinete.webp',
+ puestos:'assets/puestos.webp',defensa:'assets/defensa.webp',brecha:'assets/brecha.webp',
+ chatarra:'assets/restos.webp',columna:'assets/columna.webp',cupula:'assets/cupula.webp',
+ tirador:'assets/tirador.webp',vigia:'assets/vigia.webp',
  // Último tren (Nano Banana, procesados con herramientas/procesar_nano.py)
  tren_coche:'assets/tren_coche.webp',tren_locomotora:'assets/tren_locomotora.webp',pasajeros_ventanilla:'assets/pasajeros_ventanilla.webp',guarda_farol:'assets/guarda_farol.webp',
  pasajero_valija:'assets/pasajero_valija.webp',pasajero_madre:'assets/pasajero_madre.webp',pasajero_mochila:'assets/pasajero_mochila.webp',pasajero_anciano:'assets/pasajero_anciano.webp',pasajero_bulto:'assets/pasajero_bulto.webp',
@@ -141,8 +148,8 @@ function bulletHole(v,px,py){
 }
 
 // ───────── partículas (en metros) ─────────
-function puff(k,X,Y,Z,o){if(fx.length<460)fx.push({k,X,Y,Z,vx:0,vy:0,vz:0,r:.2,gr:.5,life:1,a:.6,im:Math.random()*4|0,rot:rand(0,TAU),vr:rand(-.8,.8),...o,max:o.life||1})}
-const spark=(X,Y,Z,v,col,life=.35,g=9)=>fx.length<460&&fx.push({k:'spark',X,Y,Z,vx:rand(-v,v),vy:rand(-v*.35,v),vz:rand(-v,v)*.4,col,life:life*rand(.5,1.2),max:life,g});
+function puff(k,X,Y,Z,o){if(fx.length<620)fx.push({k,X,Y,Z,vx:0,vy:0,vz:0,r:.2,gr:.5,life:1,a:.6,im:Math.random()*4|0,rot:rand(0,TAU),vr:rand(-.8,.8),...o,max:o.life||1})}
+const spark=(X,Y,Z,v,col,life=.35,g=9)=>fx.length<620&&fx.push({k:'spark',X,Y,Z,vx:rand(-v,v),vy:rand(-v*.35,v),vz:rand(-v,v)*.4,col,life:life*rand(.5,1.2),max:life,g});
 function hitFx(m,X,Y,Z){
  if(m==='lejos'){for(let i=0;i<4;i++)spark(X,Y,Z,5,'#ffd27a',.25);puff('dust',X,Y,Z,{r:.35,gr:1.6,life:.5,a:.35,vy:.5});return}
  const metal=m==='metal';for(let i=0;i<(metal?9:4);i++)spark(X,Y,Z,metal?4.2:2.6,metal?'#ffe0a0':'#ffc069',.3);
@@ -335,7 +342,7 @@ function avisoCentral(live){
  const el=$('aside');
  let t='',tipo='';
  if(live&&!transition&&!muerte&&!cine&&!Misiones.enCine()){
-  const jefe=avisoPeligro();
+  const jefe=Misiones.aviso()||avisoPeligro();
   if(alarm?.span&&Math.abs(alarm.at-x)<alarm.span){
    t=inside()?'¡SE CAE EL TECHO!':'¡DERRUMBE!';t=alarm.at<800?t+'  ▶▶':'◀◀  '+t;tipo='peligro urgente';
   }else if(jefe){t=jefe;tipo='peligro'}
@@ -406,7 +413,7 @@ function draw(enVisor=false){
  const spin=tumble();backdrop();Ambiente.fondo();Ambiente.piso();drawDamage();if(!inside())drawJets();mundoFurioso();drawOndas();
  if(Profundidad.activa())Profundidad.piso();
  Misiones.piso();
- const alFrente=botin>0;const objs=[...(Profundidad.activa()&&Profundidad.objetos()||[]),...(sc.objs?ART[sc.objs]:[]).map(v=>[F/((BY+v[5]*BW/1672-sc.hor)/sc.camH),drawFixture,v]),...covers.map(v=>[v.Z,drawCover,v]),...drums.map(v=>[v.Z,drawDrum,v]),...foes.map(v=>[v.Z,drawFoe,v]),...derrumbesEnEscena(),...drops.map(v=>[alFrente?4:v.Z,drawDrop,v]),...(camion?[[CALLE,drawCamion,camion]]:[]),...(camion?.fase==='riega'?[[camion.az-.5,drawChorro,camion]]:[]),...nades.filter(n=>n.Z>4&&n.st==='fly').map(v=>[v.Z,drawNade,v]),...Instruccion.objetos()].sort((a,b)=>b[0]-a[0]);
+ const alFrente=botin>0;const objs=[...(Profundidad.activa()&&Profundidad.objetos()||[]),...(sc.objs?ART[sc.objs]:[]).map(v=>[F/((BY+v[5]*BW/1672-sc.hor)/sc.camH),drawFixture,v]),...covers.map(v=>[v.Z,drawCover,v]),...drums.map(v=>[v.Z,drawDrum,v]),...foes.map(v=>[v.Z,drawFoe,v]),...derrumbesEnEscena(),...drops.map(v=>[alFrente?4:v.Z,drawDrop,v]),...(camion?[[CALLE,drawCamion,camion]]:[]),...(camion?.fase==='riega'?[[camion.az-.5,drawChorro,camion]]:[]),...nades.filter(n=>n.Z>4&&n.st==='fly').map(v=>[v.Z,drawNade,v]),...Instruccion.objetos(),...Misiones.objetos()].sort((a,b)=>b[0]-a[0]);
  for(const o of objs)o[1](o[2]);
  siluetasFuria();drawBombs();
  drawFx(false);
@@ -415,7 +422,8 @@ function draw(enVisor=false){
  const frenteX=lookX*1.9-(fpv?(x-800)*.085:camX*150);
  if(sc.front)c.drawImage(IMG[sc.front],BX-18+frenteX,BY-10+viewY*1.7,BW+36,BH+20);
  if(Profundidad.activa())Profundidad.frente(frenteX);
- drawShots();drawBarrido();parapet();drawRocas();
+ Misiones.iluminacion();
+ drawShots();drawBarrido();parapet();Misiones.frente();drawRocas();
  for(const n of nades)if(n.Z<=4||n.st!=='fly')drawNade(n);
  dibujarChispasPaves();drawFx(true);drawRain(1);c.restore();
  if(spin>.02){ // estela de giro

@@ -1,6 +1,6 @@
 'use strict';
 /* Todo lo que sobrevive al cerrar el juego: opciones, récords, partida guardada y medallas. */
-const VERSION='2.0.0-alpha.5.4';
+const VERSION='2.0.0-beta.4';
 let practica=false; // nivel elegido a mano: no toca partida guardada, récords ni medallas
 const store={
  get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},
@@ -50,13 +50,23 @@ const PARTIDA='cabral-partida';
 const jefeDeNivel=n=>n===7?'jefe':n===3||n===6?'capitan':null;
 const cantidadValida=n=>Number.isFinite(n)&&n>=0;
 // Dos clases de control: antes de un jefe, o al comienzo de una oleada de misión (la partida del tren).
-const NIVELES_CON_MISION=[1];
+const NIVELES_CON_MISION=[1,2,3,4,5];
 function controlValido(c,n){
  const sc=SCENES[routeIds[n-1]],jefe=jefeDeNivel(n),comunes=k=>['soldado','tirador','pesado','granadero','demoledor'].includes(k);
- const mision=!!c.mision&&typeof c.mision==='object'&&NIVELES_CON_MISION.includes(n);
- return (jefe||mision)&&(c.mejorRacha===undefined||Number.isSafeInteger(c.mejorRacha)&&c.mejorRacha>=0)&&
-  c.round===roundsPerStage&&Array.isArray(c.pendientes)&&c.pendientes.length<=64&&
-  (mision?c.pendientes.every(comunes):c.pendientes[0]===jefe&&c.pendientes.slice(1).every(comunes))&&
+ if(!Array.isArray(c.pendientes)||c.pendientes.length>64)return false;
+ const cola=c.pendientes;
+ // Los controles anteriores a Beta 2 empiezan directamente con el Capitán.
+ const duelo=jefe&&cola[0]===jefe&&cola.slice(1).every(comunes);
+ const mision=!!c.mision&&typeof c.mision==='object'&&NIVELES_CON_MISION.includes(n)&&(
+  n===1&&cola.every(comunes)||
+  n===2&&c.mision.id==='obelisco'&&Array.isArray(c.mision.rotas)&&cola.length>=3&&cola.every(comunes)||
+  n===3&&c.mision.id==='avenida'&&cola[3]==='capitan'&&cola.every((k,i)=>i===3||comunes(k))||
+  n===4&&c.mision.id==='plaza'&&cola.length>=3&&cola.every(comunes)&&
+   Array.isArray(c.mision.linea)&&c.mision.linea.length===3&&c.mision.linea.some(h=>h>0)&&
+   c.mision.linea.every(h=>Number.isInteger(h)&&h>=0&&h<=4)||
+  n===5&&c.mision.id==='interior'&&cola.length>=3&&cola.every(comunes));
+ return (duelo||mision)&&(c.mejorRacha===undefined||Number.isSafeInteger(c.mejorRacha)&&c.mejorRacha>=0)&&
+  c.round===roundsPerStage&&
   Array.isArray(c.sacos)&&c.sacos.length===sacos.length&&c.sacos.every(h=>[0,1,2].includes(h))&&
   Array.isArray(c.coberturas)&&c.coberturas.length===sc.covers.length&&c.coberturas.every(cantidadValida)&&
   Array.isArray(c.barriles)&&c.barriles.length===sc.drums.length&&c.barriles.every(cantidadValida)&&

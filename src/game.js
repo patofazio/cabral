@@ -9,7 +9,7 @@ const F=900,PXM=319; // focal en px; px por metro en el sprite del soldado
 
 // covers/drums: [x en pantalla, px por metro (cuanto más, más cerca), tipo]
 const SCENES={
- plaza:{name:'PLAZA DEL CONGRESO',hor:483,camH:1.72,base:541,suelo:546,v:'l',img:'plaza',sky:'plaza_cielo',floor:'plaza_piso',
+ plaza:{id:'plaza',name:'PLAZA DEL CONGRESO',hor:483,camH:1.72,base:541,suelo:546,v:'l',img:'plaza',sky:'plaza_cielo',floor:'plaza_piso',
   fires:[[1462,470,60]],far:[-9,9,25],edge:true,
   covers:[[365,64,'auto'],[800,60,'barrera'],[1235,66,'columna'],[590,87,'bolsas'],[1035,90,'cajas'],[235,118,'tambores'],[1375,121,'barrera']],
   drums:[[735,78],[1180,104],[420,112]]},
@@ -188,7 +188,7 @@ function enlist(kind,placed){
  if(placed&&cv){f.X=cv.X+cv.d.hide[0];f.Z=cv.Z+.55;f.st='hide';f.tm=rand(.2,2.2);f.h=.05;f.vis=1}
  else{
   const tz=cv?cv.Z+.6:F/rand(64,80);
-  if(sc.edge&&Math.random()<(sc.lados??.55)){const sd=cv?(Math.sign(cv.X)||pick([-1,1])):pick([-1,1]);f.Z=Math.min(tz+rand(.4,2.4),fondo());f.X=sd*(1000/sOf(f.Z)+rand(.3,2.4));f.vis=1}
+  if(sc.edge&&Math.random()<(Misiones.id==='plaza'?1:sc.lados??.55)){const sd=cv?(Math.sign(cv.X)||pick([-1,1])):pick([-1,1]);f.Z=Math.min(tz+rand(.4,2.4),fondo());f.X=sd*(1000/sOf(f.Z)+rand(.3,2.4));f.vis=1}
   else{f.Z=Math.min(sc.far[2]+rand(-1,1),fondo());f.X=rand(sc.far[0],sc.far[1]);if(cv)f.X=lerp(f.X,cv.X,.4)}
   if(cv)route(f,cv);else f.way=[[rand(-4,4),tz]];
  }
@@ -382,7 +382,7 @@ function kill(f,head,from){
  recent=recent.filter(t=>time-t<1.1);recent.push(time);
  const r=recent.length;if(r>=4)medalla('masacre');
  if(r>=2)points+=r*100;
- if(Math.random()<(f.k.big?1:.13)&&drops.length<2)
+ if(!f.altura&&Math.random()<(f.k.big?1:.13)&&drops.length<2)
   drops.push({X:clamp(f.X,-5,5),Z:Math.max(6.6,f.Z-1.1),y:2.4,v:0,t:9.5,type:hp<45?'botiquin':pick(['botiquin','municion','granadas']),box:null});
  if(f.kind==='jefe'){shake=1;for(let i=0;i<3;i++)late.push({t:.12+i*.2,fn:()=>explode(f.X+rand(-.6,.6),rand(.5,1.5),f.Z,1)})}
 }
@@ -403,7 +403,7 @@ function lob(f,off){
 }
 function aimWorld(){ // punto del mundo bajo la mira
  const o=[...foes.filter(f=>!f.dead&&f.pose&&Math.abs(aim.x-f.pose.px)<f.pose.r*1.5&&aim.y>f.pose.hy-f.pose.hr&&aim.y<f.pose.gy),
-  ...covers.filter(v=>v.hp>0&&inCover(v,aim.x,aim.y))].sort((a,b)=>a.Z-b.Z)[0];
+  ...covers.filter(v=>v.hp>0&&inCover(v,aim.x,aim.y)),...Misiones.blancos().filter(b=>b.contiene?.(aim.x,aim.y))].sort((a,b)=>a.Z-b.Z)[0];
  if(o)return{X:worldX(aim.x,o.Z),Z:o.Z+(o.d?.45:0)};
  const Z=F/clamp((aim.y-viewY-sc.hor)/sc.camH,40,160);return{X:worldX(aim.x,Z),Z};
 }
@@ -440,6 +440,7 @@ function explode(X,Y,Z,size=1,lanzador){
  const R0=3.1*size;SFX.boom(panOf(X),1);shake=Math.max(shake,clamp(9/Z,.35,.9));boomFx(X,Y,Z,size);decals.push({X,Z,r:1.5*size,t:14});
  if(Instruccion.activa()){Instruccion.onda(X,Z,R0);return} // en la instrucción no se rompe nada
  Profundidad.onda(X,Y,Z,R0);
+ Misiones.onda(X,Y,Z,R0);
  const antes=stat.kills,devuelta=lanzador&&!lanzador.dead;
  for(const f of foes)if(!f.dead){const d=Math.hypot(f.X-X,(f.Z-Z)*.75);if(d<R0)damage(f,f.k.big?15:14*(1.35-d/R0),false,{X,Z})}
  if(stat.kills-antes>=4)Rachas.especial('MASACRE',3);
@@ -588,7 +589,7 @@ function show(s){
  if(practica&&fin)$('#action').textContent='▶  REPETIR OLEADA '+round;
  $('#action').classList.toggle('control',!!guardada?.control);
  if(guardada?.control&&(s==='ready'||s==='lost')){
-  const nombre=guardada.control.mision?'PARTIDA DEL TREN':guardada.control.pendientes[0]==='jefe'?'COMANDANTE':'CAPITÁN';
+  const nombre=!esJefe(guardada.control.pendientes[0])?[null,'PARTIDA DEL TREN','EL VIGÍA','BLINDADO DEL CAPITÁN','ÚLTIMA DEFENSA','RESTABLECER LA LUZ'][guardada.wave]:guardada.control.pendientes[0]==='jefe'?'COMANDANTE':'CAPITÁN';
   $('#action').textContent='▶  '+(s==='lost'?'REINTENTAR':'CONTINUAR')+' · '+nombre;
   if(s==='ready')$('#best').textContent='PUNTO DE CONTROL · NIVEL '+guardada.wave+' · OLEADA '+guardada.control.round;
  }
@@ -608,7 +609,7 @@ function start(){
  if(practica)return jugarNivel(wave,round);
  const guardada=campaign&&state!=='win'&&cargarPartida(state==='lost');
  if(!guardada){reset();guardarPartida()}
- if(guardada?.control){show('play');if(guardada.control.mision)arrancarOleada();else entrarJefe();hud();return}
+ if(guardada?.control){show('play');if(esJefe(guardada.control.pendientes[0]))entrarJefe();else arrancarOleada();hud();return}
  entrar();
 }
 function entrar(){if(campaign)presentarParte();else{show('play');SFX.wave()}}
@@ -750,7 +751,7 @@ function tick(rdt){
  // Los enemigos con una tarea de misión (asaltantes) no le quitan lugar a la oleada regular.
  const regulares=foes.filter(f=>!f.dead&&!f.tarea).length;
  if(antesDelJefe()){
-  if(!alive&&entradaSegura()){guardarEncuentro();entrarJefe();hud()}
+  if(!alive&&Misiones.cumplida()&&entradaSegura()){guardarEncuentro();entrarJefe();hud()}
  }else if(queue.length&&!Instruccion.activa()&&regulares<maxAlive()&&intro<=1.2&&(spawn-=dt)<=0){
   const group=Math.min(queue.length,maxAlive()-regulares,1+Math.floor(pressure()));
   for(let i=0;i<group;i++){
@@ -771,6 +772,10 @@ function tick(rdt){
   if(s.t<1)continue;
   if((!protegido()||asomado())&&roll<=0&&Math.abs(off)<(s.sn?85:66))wound(s.dmg*(protegido()?ASOMA_DANO:1),off);
   else if(Math.abs(off)<700){sandFx(nearPx(s.target));if(protegido())SFX.impact('arena',clamp(off/600,-1,1))}
+  if(s.perforante){
+   const i=tramo(s.target),antes=sacos[i];
+   if(antes){sacos[i]--;reventarSacos(i,antes)}
+  }
  }
  shots=shots.filter(s=>s.t<1&&!s.frenado);
  for(const n of nades)updateNade(n,dt);nades=nades.filter(n=>!n.dead);

@@ -140,6 +140,12 @@ function crearAvenidas({azar,entonar,ambar,azul,rosa,turquesa,violeta,plano,traz
   if(!window.reducedMotion)hitFx('metal',X,worldY(p.y+y,7.2),7.2);
  }
  const obelisco={
+  guardar:()=>({apagado,marca:abolladura&&[abolladura.x,abolladura.y]}),
+  restaurar(d){
+   apagado=d?.apagado===true;
+   if(Array.isArray(d?.marca)&&d.marca.length===2&&d.marca.every(Number.isFinite))
+    abolladura={x:clamp(d.marca[0],-108,108),y:clamp(d.marca[1],19,82),t:stageTime-5};
+  },
   iniciar(n){if(n===1){apagado=false;abolladura=null}},
   impacto(px,py){
    const a=local(foco(),px,py,.018*Math.sin(tiempo()*1.5));

@@ -38,6 +38,6 @@ export async function open(url,{w=1600,h=900}={}){
   if(!q.ok)throw Error('No se puede hacer clic en '+sel+': está tapado o fuera de pantalla');
   for(const type of['mousePressed','mouseReleased'])await send('Input.dispatchMouseEvent',{type,x:q.x,y:q.y,button:'left',clickCount:1})};
  const listo=async()=>{for(let i=0;i<80;i++){if(await ev(`document.body?.dataset.state==='ready'&&!document.querySelector('#action').disabled`))return;await sleep(150)}throw Error('El juego no terminó de cargar: '+logs.join(' | '))};
- const close=async()=>{const fin=new Promise(r=>p.once('exit',r));try{await send('Browser.close')}catch{}ws.close();await Promise.race([fin,sleep(2500)]);p.kill();try{rmSync(perfil,{recursive:true,force:true,maxRetries:5,retryDelay:200})}catch{}};
+ const close=async()=>{const fin=new Promise(r=>p.once('exit',r));try{await Promise.race([send('Browser.close'),sleep(1500)])}catch{}ws.close();await Promise.race([fin,sleep(2500)]);p.kill();try{rmSync(perfil,{recursive:true,force:true,maxRetries:5,retryDelay:200})}catch{}};
  return{send,ev,shot,sleep,logs,tecla,clic,listo,close};
 }

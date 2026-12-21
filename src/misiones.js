@@ -13,6 +13,7 @@
     perdida()          texto de derrota propio de la misión (por ejemplo, el tren destruido), o null
     resistencia()      0..1 de lo que hay que proteger, para su barra, o null
     fondo() piso()     capas gráficas, en la vista 2.5D y en la clásica
+    objetos()          [[Z,dibujar,dato]] que se ordenan por distancia con coberturas y enemigos
     guardar() restaurar(datos)   estado para los puntos de control */
 const Misiones=(()=>{
  const definiciones={};
@@ -61,6 +62,34 @@ const Misiones=(()=>{
  function pasoCine(dt){if(!escena)return;escena.t+=dt;escena.paso?.(escena.t,dt);if(escena.t>=escena.T)saltarCine(true)}
  function saltarCine(fin){if(!escena||!fin&&escena.t<.4)return;const e=escena;escena=null;if(!cine)delete document.body.dataset.cine;e.fin?.()}
  const dibujarCine=()=>escena?.dibujar(escena.t);
+ // Marco compartido de las viñetas de campaña. La ilustración se recorta a 770 × 600.
+ function placa(t,filas,titulo,capitulo,resultado,dialogo,ilustrar){
+  const quieto=window.reducedMotion;
+  c.save();c.fillStyle='#030711da';c.fillRect(0,0,1600,900);
+  c.translate(174,153);c.rotate(-.012);
+  c.fillStyle='#bc301e';c.fillRect(10,12,1262,616);
+  c.fillStyle='#fff0ce';c.fillRect(-8,-8,1262,616);
+  c.fillStyle='#091422';c.fillRect(0,0,1246,600);
+  c.save();c.beginPath();c.rect(0,0,770,600);c.clip();
+  ilustrar(t,quieto);
+  c.fillStyle='#ffdf9f';c.fillRect(26,490,718,84);
+  c.fillStyle='#0c1825';c.font='italic bold 23px Georgia,serif';c.textAlign='left';
+  c.fillText(dialogo[0],48,524,670);
+  c.fillText(dialogo[1],48,554,670);
+  c.restore();
+  c.textAlign='left';c.fillStyle='#ffcc56';c.fillRect(22,-36,652,82);
+  c.fillStyle='#091422';c.font='italic 52px Impact,sans-serif';c.fillText(titulo,50,22,596);
+  c.fillStyle='#a3dbf8';c.font='bold 20px Consolas,monospace';c.fillText(capitulo,810,56,396);
+  c.fillStyle='#ffcd55';c.font='italic 48px Impact,sans-serif';c.fillText(resultado,807,116,396);
+  filas.forEach(([l,v],i)=>{
+   c.globalAlpha=quieto?1:smooth((t-.35-i*.18)/.24);
+   c.fillStyle='#b6d4e8';c.font='bold 17px Consolas,monospace';c.fillText(l,812,167+i*76,392);
+   c.fillStyle=i===4?'#ffce55':'#fff1d3';c.font='italic 34px Impact,sans-serif';c.fillText(String(v),811,203+i*76,394);
+  });
+  c.globalAlpha=1;c.fillStyle='#afc4d1';c.font='bold 16px Consolas,monospace';
+  c.fillText('▶ '+boton('saltear')+' · CONTINUAR',811,568,394);c.restore();
+ }
+
  // Blancos propios de la misión para el disparo: [{Z,blanco(px,py)→true si lo alcanzó}].
  const blancos=()=>llamar('blancos')||[];
  // Enemigos con una tarea de la misión: la definición decide cómo se mueven y disparan.
@@ -68,6 +97,11 @@ const Misiones=(()=>{
  const cierre=n=>llamar('cierre',n);
  const fondo=()=>llamar('fondo');
  const piso=()=>llamar('piso');
+ const objetos=()=>llamar('objetos')||[];
+ const iluminacion=()=>llamar('iluminacion');
+ const frente=()=>llamar('frente');
+ const aviso=()=>llamar('aviso');
+ const onda=(X,Y,Z,r)=>llamar('onda',X,Y,Z,r);
  const guardar=()=>activa()?actual.guardar?.()??null:null;
  const restaurar=datos=>{if(datos)llamar('restaurar',datos)};
  function hud(){
@@ -81,15 +115,17 @@ const Misiones=(()=>{
    vida.classList.toggle('critica',r<.35);
   }
   const el=$('#radioMision'),en=activa()&&state==='play'&&!muerte&&!cine&&!escena&&enAire;
-  el.dataset.voz=enAire?.quien||'';
+  const voz=enAire?.quien||'',cambia=el.dataset.voz!==voz;
+  if(cambia)el.dataset.voz=voz;
   if(!en){if(!el.hidden)el.hidden=true;return}
-  if(el.hidden||el.dataset.t!==enAire.texto){
+  if(el.hidden||cambia||el.dataset.t!==enAire.texto){
    el.dataset.t=enAire.texto;el.querySelector('small').textContent='RADIO · '+enAire.quien;
-   el.querySelector('span').textContent=enAire.texto;el.hidden=false;
+   el.querySelector('span').textContent=enAire.texto;
+   Personajes.radio(el,enAire.quien);el.hidden=false;
    el.classList.remove('entra');void el.offsetWidth;el.classList.add('entra');
   }
   el.classList.toggle('sale',enAire.t<.35);
  }
- return {registrar,activa,nivel,oleada,paso,hablar,callar,objetivo,progreso,cumplida,pensar,cierre,perdida,motivo,resistencia,blancos,cine:iniciarCine,enCine,pasoCine,saltarCine,dibujarCine,fondo,piso,guardar,restaurar,hud,
+ return {registrar,placa,activa,nivel,oleada,paso,onda,iluminacion,frente,aviso,hablar,callar,objetivo,progreso,cumplida,pensar,cierre,perdida,motivo,resistencia,blancos,cine:iniciarCine,enCine,pasoCine,saltarCine,dibujarCine,fondo,piso,objetos,guardar,restaurar,hud,
   get radio(){return enAire?.texto||''},get id(){return activa()?sc.id:null}};
 })();

@@ -308,3 +308,11 @@ aside.urgente:before{display:none!important}
 @keyframes urge{to{background:#fff3b0}}
 .reduced-motion aside.urgente{animation:none}
 #saltear{position:absolute;z-index:5;top:15.5%;right:2.2%;height:2.4cqw;font-size:.95cqw;letter-spacing:.06em;color:#ffdf9f;border-color:#ffdf9f80}#saltear[hidden]{display:none}body:not([data-state=play]) #saltear{display:none}
+
+/* Equipo del Obelisco */
+#equipoRadio{display:flex;justify-content:space-between;margin-top:1cqw;letter-spacing:0;font:bold .97cqw/1.3 system-ui,sans-serif}
+#equipoRadio>div{display:flex;align-items:center;gap:.48cqw}
+#equipoRadio svg,#radioMision svg{stroke:none;width:3.4cqw;height:3.4cqw;border:.14cqw solid #101b2a}
+#equipoRadio small{display:block;color:#873019;font:bold .81cqw Consolas,monospace;text-transform:uppercase}
+#radioMision:has(>svg){position:relative;min-height:4.55cqw;padding-left:4.7cqw}
+#radioMision>svg{position:absolute;left:.65cqw;top:.55cqw;border-color:#bbcddb88}
