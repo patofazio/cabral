@@ -1,5 +1,9 @@
 # Cambios
 
+## 2.0.0-alpha.5.3 · Último tren: plaza siempre con enemigos
+
+- En las oleadas 2 y 3 de Constitución la plaza ya no se queda solo con los escuderos al fondo: mientras dura el embarque o la partida, siempre hay al menos tres soldados comunes entre los que pelean y los que están por entrar, a veces un granadero. Terminan con el objetivo.
+
 ## 2.0.0-alpha.5.2 · Último tren: viñeta ilustrada y escudo
 
 - La viñeta de cierre usa una placa ilustrada: Cabral, de espaldas, mira cómo el último tren sale de la estación, con humo y faroles de cola que laten. La bomba del zapador también tiene arte nuevo.

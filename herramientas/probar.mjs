@@ -95,7 +95,7 @@ const pruebas={
    for(let i=0;i<30*80&&!transition;i++){hp=100;tick(1/30);for(const f of foes)if(!f.dead&&f.age>.3)damage(f,1000,true);if(Misiones.radio)radios.add(Misiones.radio);if(!antes&&!queue.length&&!foes.some(f=>!f.dead))antes=Evacuacion.avance;
     if(Evacuacion.avance<1&&!foes.some(f=>!f.dead)){hueco+=1/30;maxHueco=Math.max(maxHueco,hueco)}else hueco=0}
    for(let i=0;i<60;i++){tick(1/30);if(Misiones.radio)radios.add(Misiones.radio)}
-   hud();o.rapido=[antes<1,Evacuacion.avance,!!transition,$('#left').textContent,Ferrocarril.estado.objetivo,stat.kills<=40,maxHueco<4];
+   hud();o.rapido=[antes<1,Evacuacion.avance,!!transition,$('#left').textContent,Ferrocarril.estado.objetivo,stat.kills<=80,maxHueco<4];
    o.radios=[...radios].some(t=>t.includes('último pasajero'));
    inicio();return o;
   })()`);

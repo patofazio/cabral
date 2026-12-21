@@ -71,6 +71,15 @@ const UltimoTren=(()=>{
   const antes=foes.length;
   if(enlist('soldado')&&foes.length>antes){convertir(foes.at(-1),p.acceso);o2.pendientes.shift()}
  }
+ // Mientras dure el objetivo, la plaza nunca se queda sin soldados comunes: si quedan menos de tres
+ // entre vivos y por entrar, llega uno más (a veces un granadero). Termina con el objetivo, no es infinito.
+ let reponer=0;
+ function refuerzos(dt){
+  const comunes=foes.filter(f=>!f.dead&&!f.tarea).length+queue.length;
+  if(comunes>=3){reponer=Math.max(reponer,.8);return}
+  if((reponer-=dt)>0)return;
+  queue.push(Math.random()<.3?'granadero':'soldado');baseOleada.total++;reponer=rand(1.2,2.2);
+ }
  function paso2(dt){
   if(intro>1.2||muerte)return;
   o2.t+=dt;o2.desde+=dt;o2.limpio=asaltantes().length+o2.pendientes.length?0:o2.limpio+dt;
@@ -81,6 +90,7 @@ const UltimoTren=(()=>{
    if(o2.escuadras===0||activos===0&&o2.limpio>1.2&&o2.desde>PAUSA||o2.desde>13&&activos+2<=MAX_ASALTO)llamarEscuadra();
   }
   relevar();
+  if(!o2.completa&&o2.t>4)refuerzos(dt);
   if(!o2.escudos&&asaltantes().some(f=>f.tarea.en)){
    o2.escudos=true;o2.pista=o2.t;Misiones.hablar('Traen escudos. Tirales a la cabeza cuando se asoman, o una granada.','CENTRAL',true);
   }
@@ -349,6 +359,7 @@ const UltimoTren=(()=>{
    if(o3.olas===0||activos===0&&o3.limpio>1.5&&o3.desde>4||o3.desde>11&&activos<sab().a_la_vez)llamarSabotaje(false);
   }
   relevar3();
+  if(o3.t>4)refuerzos(dt);
  }
  // Zapador: no se parece a nadie. Lleva una bomba con luz roja en las manos, tiene los ojos naranja
  // y un ícono de bomba arriba. Corre en zigzag, se arrodilla frente al arco a cebarla (reloj alrededor

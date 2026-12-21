@@ -201,6 +201,8 @@ Al jugarla aparecieron tiempos muertos de hasta 20 s entre escuadras, pocos enem
 
 #### Lo que sigue
 
+- [x] Refuerzos comunes en las oleadas 2 y 3: si entre vivos y por entrar quedan menos de tres soldados sin tarea de misión, llega uno más (30 % granadero) cada 1,2 a 2,2 s, hasta completar el objetivo. En simulación nunca pasan más de 0,2 s sin soldados comunes, con unas 47 bajas en la oleada 2 y 49 en la 3. Antes, la cola regular se agotaba y quedaban solo los escuderos al fondo.
+
 - [x] La viñeta usa la placa de Nano Banana (Cabral mira salir al último tren), con acercamiento lento, humo y faroles de cola que laten. El texto pasó a la derecha para no tapar a Cabral. La bomba del zapador también es arte de Nano Banana. El arte nuevo se pide siempre primero a Nano Banana 3.
 
 - [ ] Jugar Constitución completa con jugadores nuevos, en las dos cámaras, con mando y en teléfono. Medir si se entiende qué defender y por qué se ganó o se perdió.
