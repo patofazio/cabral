@@ -87,6 +87,25 @@ Front view of a single heavy ballistic riot shield standing upright, seen straig
 ```
 + bloque de estilo
 
+## 13 · Viñeta de cierre «Último tren» · `vineta_ultimo_tren.png` (pedido nuevo)
+
+- Relación de aspecto: **5:4**, **sin transparencia**: es la placa entera de la historieta.
+- En el juego ocupa el cuadro izquierdo de la viñeta final, de unos 700 × 590 px. Le sumo el movimiento: acercamiento lento, humo, la bocina «¡TUUUUT!», trama de puntos y el recuadro de texto abajo. Dejá **el 20 % inferior más oscuro y sin detalles importantes**, porque ahí va el texto.
+
+```
+Comic book panel illustration, cinematic night scene at Constitución railway station in Buenos Aires during a war. In the left foreground, seen from behind and from the waist up, a lone Argentine soldier with a maroon beret, olive camouflage uniform, a small Argentine flag patch on the shoulder and a pistol lowered in his right hand, watching. In the middle ground, the last evacuation train is leaving the station along straight rails toward the right background: we see the rear of the last coach with two glowing red tail lights and a lit rear window with a few silhouettes of passengers waving, the rest of the dark navy-blue train receding in one-point perspective, a plume of diesel smoke and steam rising from the distant locomotive. Behind, the monumental Beaux-Arts station facade with its great glass arch and clock, damaged by the fighting, warm amber lamps, wet reflective platform and rails, light rain. The bottom fifth of the image is a darker wet ground with no important details. Dramatic hopeful mood, the battle continues in the city. No text, no letters, no speech balloons, no logos, no watermark, no frame border.
+```
++ bloque de estilo, **cambiando** «Isolated object on a fully TRANSPARENT background…» por «Full scene, no transparency».
+
+## 14 · Bomba del zapador · `bomba_zapador.png` (pedido nuevo)
+
+- Relación de aspecto: **4:3**, **con transparencia**. En el juego mide unos 22 × 16 px en las manos del zapador y unos 45 px cuando vuela hacia la reja, así que tiene que leerse como silueta.
+
+```
+A single improvised demolition charge seen from the front and slightly above: a battered dark olive metal box strapped with four thick red dynamite sticks on top, yellow-and-black hazard tape around the middle, a small red digital timer display, a coiled detonator wire and a short fuse sparking at one end, one bright red indicator lamp (lens unlit, the glow is added in-game). Rugged military look, rain droplets and grime.
+```
++ bloque de estilo
+
 ## Para Alpha 3 (cuando lleguemos)
 
 ### 10 · Humo de la locomotora · `humo_tren.png`

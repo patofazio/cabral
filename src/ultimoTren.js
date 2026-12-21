@@ -197,13 +197,7 @@ const UltimoTren=(()=>{
    dibujar(t){dibujarVineta(t,filas)},
    fin(){o3.cineHecho=true}});
  }
- let tira=null,trama=null;
- // La formación entera en una sola tira (locomotora a la derecha), para alejarla en la viñeta.
- const tiraTren=()=>tira??=mk(1666,90,g=>{
-  g.filter='brightness(.8)';
-  g.drawImage(IMG.tren_locomotora,1342,0,324,86);
-  for(let i=0;i<4;i++)g.drawImage(IMG.tren_coche,1342-4-(i+1)*335.5+4,12,331.5,75);
- });
+ let trama=null;
  const tramaComic=()=>trama??=mk(8,8,g=>{g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.arc(4,4,1.3,0,TAU);g.fill()});
  function dibujarVineta(t,filas){
   const quieto=window.reducedMotion,e=quieto?clamp(t/.3,0,1):smooth(t/.45),sale=clamp((6.2-t)/.35,0,1),a=e*sale;
@@ -216,15 +210,32 @@ const UltimoTren=(()=>{
   const SW=700;c.save();c.beginPath();c.rect(X0,Y0,SW,H);c.clip();
   const cielo=c.createLinearGradient(0,Y0,0,Y0+H);cielo.addColorStop(0,'#0b1730');cielo.addColorStop(.6,'#1f2c47');cielo.addColorStop(1,'#120f14');c.fillStyle=cielo;c.fillRect(X0,Y0,SW,H);
   const im=IMG.constitucion;c.globalAlpha=a*.55;c.drawImage(im,0,0,im.width,im.height*.72,X0-170,Y0+10,SW+250,(SW+250)*im.height*.72/im.width);c.globalAlpha=a;
-  const hy=Y0+H*.62,vx=X0+SW-40;
+  // Vía en perspectiva: todo converge al punto de fuga. Un tramo a distancia d cae en u=d/(d+1).
+  const hy=Y0+H*.62,VP={x:X0+SW-120,y:hy},M0={x:X0+SW*.3,y:Y0+H+30},ANCHO=190;
+  const en=d=>{const u=d/(d+1);return {u,x:lerp(M0.x,VP.x,u),y:lerp(M0.y,VP.y,u),r:ANCHO*(1-u)}};
   c.fillStyle='#0d0b10';c.fillRect(X0,hy,SW,H);
-  c.strokeStyle='#6d6156';c.lineWidth=2;for(const d of[-38,38]){c.beginPath();c.moveTo(X0-40,Y0+H-30+d);c.lineTo(vx,hy+4);c.stroke()}
-  for(let i=0;i<14;i++){const u=i/14,y=lerp(Y0+H-30,hy+4,u),x=lerp(X0-40,vx,u),w=lerp(60,6,u);c.fillStyle='#2a221d';c.fillRect(x-w/2,y-2,w,lerp(5,1,u))}
-  const u=quieto?.45:clamp(.04+.78*smooth((t-.2)/5.4),0,.9),k=lerp(.78,.14,u),tx=lerp(X0-40,vx,u),ty=lerp(Y0+H-118,hy-2,u),strip=tiraTren();
-  // Humo que queda atrás de la locomotora.
-  for(let j=0;j<9;j++){const uj=Math.max(0,u-j*.035),kx=lerp(X0-40,vx,uj)+strip.width*lerp(.78,.14,uj)*.876,ky=lerp(Y0+H-118,hy-2,uj)-strip.height*lerp(.78,.14,uj)*.98-j*9;spr(IMG.humo_tren,kx,ky,40+j*18,40+j*18,.5*(1-j/9)*a,j)}
-  c.drawImage(strip,tx,ty-strip.height*k,strip.width*k,strip.height*k);
-  add(()=>{spr(GLOW.rojo,tx+4,ty-strip.height*k*.35,40,40,.95*a);spr(GLOW.oro,tx+strip.width*k*.97,ty-strip.height*k*.5,60*k*2,40*k*2,.9*a)});
+  for(let i=0;i<40;i++){const p=en(i*.12),q=en(i*.12+.05);c.fillStyle='#2a221d';c.beginPath();c.moveTo(p.x-p.r*1.15,p.y);c.lineTo(p.x+p.r*1.15,p.y);c.lineTo(q.x+q.r*1.15,q.y);c.lineTo(q.x-q.r*1.15,q.y);c.fill()}
+  c.strokeStyle='#7a6c5f';c.lineWidth=2.5;for(const s of[-.72,.72]){c.beginPath();c.moveTo(M0.x+s*ANCHO,M0.y);c.lineTo(VP.x,VP.y);c.stroke()}
+  // El tren, visto desde la cola: la cara trasera y el costado que se va hacia el punto de fuga.
+  const d=quieto?1.4:.35+2.6*clamp((t-.2)/5.4,0,1)**1.35,cola=en(d),punta=en(d+2.4);
+  const seccion=(p)=>{const w=p.r*1.5,h=w*1.18;return {l:p.x-w/2,r:p.x+w/2,b:p.y-p.r*.08,t:p.y-p.r*.08-h,w,h}};
+  const A=seccion(cola),B=seccion(punta);
+  // Humo de la locomotora, en la punta.
+  for(let j=0;j<8;j++){const p=en(d+2.4-j*.12),s=seccion(p);spr(IMG.humo_tren,p.x+j*3,s.t-10-j*12,30+j*22,30+j*22,.5*(1-j/8)*a,j)}
+  const lado=c.createLinearGradient(A.l,0,B.l,0);lado.addColorStop(0,'#2d4257');lado.addColorStop(1,'#141d28');
+  c.fillStyle=lado;c.beginPath();c.moveTo(A.l,A.t);c.lineTo(B.l,B.t);c.lineTo(B.l,B.b);c.lineTo(A.l,A.b);c.fill();
+  // Franja de ventanillas encendidas a lo largo del costado.
+  const fr=(s,v)=>s.t+s.h*v;
+  c.fillStyle='#ffc46a';c.globalAlpha=a*.85;c.beginPath();c.moveTo(A.l,fr(A,.3));c.lineTo(B.l,fr(B,.3));c.lineTo(B.l,fr(B,.48));c.lineTo(A.l,fr(A,.48));c.fill();c.globalAlpha=a;
+  c.strokeStyle='#0b0f16';c.lineWidth=2;for(let i=1;i<10;i++){const p=seccion(en(d+i*.24));c.beginPath();c.moveTo(p.l,p.t);c.lineTo(p.l,p.b);c.stroke()}
+  c.fillStyle='#e5dec8';c.beginPath();c.moveTo(A.l,fr(A,.56));c.lineTo(B.l,fr(B,.56));c.lineTo(B.l,fr(B,.6));c.lineTo(A.l,fr(A,.6));c.fill();
+  // Cara trasera: puerta de intercomunicación, faroles rojos de cola.
+  c.fillStyle='#22313f';c.beginPath();c.roundRect(A.l,A.t,A.w,A.h,A.w*.1);c.fill();
+  c.fillStyle='#0b0f16';c.fillRect(A.l+A.w*.36,A.t+A.h*.18,A.w*.28,A.h*.72);
+  c.fillStyle='#ffc46a';c.fillRect(A.l+A.w*.4,A.t+A.h*.24,A.w*.2,A.h*.22);
+  c.fillStyle='#e5dec8';c.fillRect(A.l,A.t+A.h*.56,A.w*.34,A.h*.04);c.fillRect(A.l+A.w*.66,A.t+A.h*.56,A.w*.34,A.h*.04);
+  add(()=>{for(const s of[.14,.86])spr(GLOW.rojo,A.l+A.w*s,A.t+A.h*.78,A.w*.5,A.w*.5,.95*a);spr(GLOW.oro,B.r,B.t+B.h*.5,B.w*3,B.w*2,.7*a)});
+  c.fillStyle='#ff3a2a';for(const s of[.14,.86]){c.beginPath();c.arc(A.l+A.w*s,A.t+A.h*.78,Math.max(1.5,A.w*.05),0,TAU);c.fill()}
   // Onomatopeya de la bocina.
   if(t>.25&&t<2.6){const v=clamp((t-.25)/.2,0,1)*clamp((2.6-t)/.4,0,1);c.save();c.globalAlpha=a*v;c.translate(X0+430,Y0+170);c.rotate(-.12);
    c.font="italic 78px Impact,'Arial Narrow',sans-serif";c.textAlign='center';c.lineJoin='round';c.lineWidth=12;c.strokeStyle='#0b0f16';c.strokeText('¡TUUUUT!',0,0);c.fillStyle='#ffd34d';c.fillText('¡TUUUUT!',0,0);c.restore()}

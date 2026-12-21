@@ -107,9 +107,9 @@ function dibujarChispasPaves(){
   c.save();c.globalAlpha=a;c.translate(q.x,q.y);c.rotate(m.rot);
   c.drawImage(im,m.mitad*im.width/2,0,im.width/2,im.height,-w/2,-h/2,w,h);c.restore();
  }
- // «PAVÉS ROTO» sube un momento sobre donde se partió: se entiende sin sonido.
+ // «ESCUDO ROTO» sube un momento sobre donde se partió: se entiende sin sonido.
  for(const a of avisosPaves){
   const q=proj(a.X,1.7+(window.reducedMotion?0:(1.1-a.t)*.5),a.Z);
-  rotulo(q.x,q.y,'PAVÉS ROTO','#ffbf57',22,clamp(a.t*3,0,1));
+  rotulo(q.x,q.y,'ESCUDO ROTO','#ffbf57',22,clamp(a.t*3,0,1));
  }
 }

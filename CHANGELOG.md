@@ -1,28 +1,33 @@
 # Cambios
 
+## 2.0.0-alpha.5.1 · Último tren: viñeta y escudo
+
+- En la viñeta de cierre el tren se aleja por la vía visto desde la cola, con los faroles rojos, en lugar de deslizarse de costado. Es provisorio hasta tener la placa de Nano Banana.
+- En el juego, el escudo de los escuderos se llama «escudo» («ESCUDO ROTO» al partirse).
+
 ## 2.0.0-alpha.5 · Último tren: misión completa
 
 - Constitución se cierra con una viñeta de historieta «ÚLTIMO TREN · MISIÓN CUMPLIDA»: el tren se aleja de la estación y aparecen la evacuación, la integridad, las bajas, la precisión, la mejor racha y la bonificación por proteger el tren. Se saltea con Enter, Espacio, clic o el mando.
 - Los saboteadores ahora son zapadores: ojos naranja, una bomba con luz roja en las manos y un ícono sobre la cabeza. Corren en zigzag, ceban la bomba y la tiran contra la reja. Pegarle a la bomba la hace estallar en sus manos.
-- El pavés se rompe a la vista: abolladuras, grietas, una barra de aguante y las dos mitades que vuelan con «PAVÉS ROTO». El escudero se mueve detrás del escudo, se asoma por arriba o por el costado y, sin escudo, corre a cubrirse.
+- El escudo se rompe a la vista: abolladuras, grietas, una barra de aguante y las dos mitades que vuelan con «ESCUDO ROTO». El escudero se mueve detrás del escudo, se asoma por arriba o por el costado y, sin escudo, corre a cubrirse.
 - Sonido del andén: altavoces de la estación, murmullo de la gente, puertas, frenos, golpe de ruedas y percusión que se acelera con la salida. La radio suma al guarda, al maquinista y comunicaciones interceptadas de la Legión.
 - En Entrenamiento las oleadas de Constitución llevan el nombre de su parte de la misión.
 
 ## 2.0.0-alpha.3 · Último tren: proteger la partida
 
 - La tercera oleada de Constitución muestra **PROTEGÉ EL TREN · %** y la barra **TREN** con su integridad. Suena la bocina, la formación arranca despacio y acelera. El avance del tren es el de la misión.
-- Los saboteadores ponen cargas frente a los arcos con el tren detrás. Se anuncian por radio y con un cartel, y tienen un reloj sobre la cabeza y un pitido que se acelera. Desde la segunda ola los cubre un escudero con pavés. Al 72 % llega el último ataque coordinado.
+- Los saboteadores ponen cargas frente a los arcos con el tren detrás. Se anuncian por radio y con un cartel, y tienen un reloj sobre la cabeza y un pitido que se acelera. Desde la segunda ola los cubre un escudero con su escudo. Al 72 % llega el último ataque coordinado.
 - Cada carga que explota baja la integridad y frena el tren, que queda humeando. Si el tren queda destruido, la misión se pierde.
 - Hay punto de control al comenzar la oleada: el reintento vuelve al tren detenido. Cuando el tren sale, la Legión se repliega y la oleada se gana.
 
-## 2.0.0-alpha.2.2 · Último tren: pavés y caminata
+## 2.0.0-alpha.2.2 · Último tren: escudo y caminata
 
-- El pavés de los escuderos usa el arte nuevo, con visor, emblema de la Legión e impactos.
+- El escudo de los escuderos usa el arte nuevo, con visor, emblema de la Legión e impactos.
 - Los pasajeros y el guarda caminan sin saltos: el paso es continuo, el pie no patina y el cuerpo baja al pisar.
 
 ## 2.0.0-alpha.2.1 · Último tren: escuderos y arte nuevo
 
-- Los asaltantes de la segunda oleada llevan pavés. Frena las balas de frente. Para tirar se asoman por encima y dejan la cabeza expuesta. Una granada se lo arranca y suficientes tiros lo parten.
+- Los asaltantes de la segunda oleada llevan escudo. Frena las balas de frente. Para tirar se asoman por encima y dejan la cabeza expuesta. Una granada se lo arranca y suficientes tiros lo parten.
 - Las escuadras llegan seguidas, sin pausas largas, y la oleada regular conserva todos sus enemigos. Si dejás una escuadra plantada, llega otra por el acceso libre.
 - El tren, los pasajeros, el guarda, el humo y las chispas usan arte nuevo. Los pasajeros caminan con cuatro cuadros y se ven en las ventanillas.
 
