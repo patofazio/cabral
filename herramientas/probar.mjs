@@ -822,6 +822,26 @@ const pruebas={
    reset();wave=1;nextWave();round=2;pedirCamion();o.push(pedido.tipo);inicio();return o})()`);
   igual(r,[['hidrante',true],['hidrante',true],['blindado',true],true,null,null,'hidrante']);
  },
+ 'los camiones frenan los tiros enemigos que vienen de atrás, y solo esos':async b=>{
+  const r=await b.ev(`(()=>{SFX.mute(true);const o=[];
+   const tiro=(tipo,cx,X,Z,extra={})=>{jugarNivel(1,2);intro=0;queue=[];foes=[];shots=[];spawn=99;pedido=null;camion=null;hp=100;
+    if(tipo){entrarCamion(tipo);camion.X=cx;camion.v=0;camion.fase='riega';camion.t=0}
+    shots=[{X,Y:1.2,Z,target:x,t:0,dmg:5,speed:1.75,gy:0,...extra}];
+    for(let i=0;i<30&&shots.length;i++){shots[0].target=x;draw();if(tipo)camion.X=cx;tick(1/30)}return hp<100};
+   for(const tipo of['hidrante','blindado'])o.push(tiro(tipo,0,0,19),tiro(tipo,0,0,19,{sn:true,t:.4,speed:4.2}),tiro(tipo,0,0,12),tiro(tipo,14,0,19));
+   o.push(tiro(null,0,0,19));
+   // Un escudero de verdad, plantado frente a su arco, con el camión delante y después sin él.
+   for(const tapa of[true,false]){jugarNivel(1,2);let f=null;
+    for(let i=0;i<600&&!f;i++){hp=100;camion=null;pedido=null;tick(1/30);f=foes.find(g=>!g.dead&&g.tarea?.en)}
+    if(!f)throw Error('No se plantó ningún escudero');
+    foes=[f];queue=[];tokens=0;f.tok=false;shots=[];nades=[];let tiros=0,pasaron=0;
+    for(let i=0;i<300;i++){hp=100;foes=[f];f.hp=f.max;f.tarea.rafaga||=4;
+     if(tapa){if(!camion){entrarCamion('hidrante');camion.fase='riega';camion.v=0}camion.X=f.X;camion.t=0;camion.cambio=9;camion.blanco=null}else{camion=null;pedido=null}
+     tick(1/30);tiros+=shots.filter(s=>!s.visto&&(s.visto=true)).length;pasaron+=shots.filter(s=>s.t>.6).length}
+    o.push([f.Z>CALLE,tiros>0,pasaron>0])}
+   inicio();SFX.mute(opciones.mudo);return o})()`);
+  igual(r,[false,false,true,true,false,false,true,true,true,[true,true,false],[true,true,true]]);
+ },
  'el hidrante moja a dos como mucho y no limpia la calle':async b=>{
   const r=await b.ev(`(()=>{const max=[],bajas=[];for(let k=0;k<12;k++){reset();wave=3;nextWave();show('play');intro=0;pedido=null;queue=[];for(let i=0;i<4;i++)enlist('soldado');foes.forEach(f=>{f.hp=f.max=30;f.X=f.cv?f.cv.X:f.X;f.Z=f.cv?f.cv.Z+.5:12});const n=foes.length;alarm={wait:99};entrarCamion('hidrante');const m=camion;let t=0;while(camion&&t++<900){hp=100;tick(1/30)}
    max.push(m.mojados.size);bajas.push(stat.kills)}inicio();return[Math.max(...max)<=2,Math.max(...max)>0,Math.max(...bajas)]})()`);

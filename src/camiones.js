@@ -55,7 +55,17 @@ function regar(m,dt){
   f.agua=true;f.leanV+=m.d*(f.k.big?1:4);damage(f,f.k.big?.6:.35,false,{X:b.X,Z:b.Z});f.agua=false;
  }
 }
-function balaEnCamion(X,Y){return Math.abs(X-camion.X)<4.3&&Y>.45&&Y<3.3}
+function balaEnCamion(X,Y){return Math.abs(X-camion.X)<4.5&&Y>.45&&Y<3.3}
+// Tiro enemigo desde (X,Y,Z) hacia el punto `target` del parapeto: ¿la recta choca con la carrocería?
+// Devuelve el punto del choque, o null si pasa por delante, por arriba o por un costado.
+function camionFrena(X,Y,Z,target){
+ if(!camion||Z+.3<=CALLE)return null; // la boca del arma sale 30 cm por delante del soldado
+ const t=clamp((Z-CALLE)/(Z-NEARZ),0,1),cx=lerp(X,nearX(target),t),cy=lerp(Y,restY(),t);
+ return balaEnCamion(cx,cy)?{X:cx,Y:cy,t}:null;
+}
+// Avance en pantalla de un proyectil enemigo (0 en el arma, 1 en el parapeto) y si ya cruzó el carril.
+const avanceTiro=t=>{t=clamp(t,0,1);return t*(.35+.65*t)};
+const cruzoCalle=s=>avanceTiro(s.t)>=(1/CALLE-1/s.Z)/(1/NEARZ-1/s.Z);
 function drawCamion(m){
  const k=m.k,P=proj(m.X,0,CALLE),q=P.s/PXC,salto=m.v>1?Math.sin(m.t*31)*.7+Math.sin(m.t*17)*.6:Math.sin(m.t*40)*.3,h=k.y1-k.y0;
  spr(GLOW.negro,P.x,P.y+2,P.s*11.5,P.s*1.5,1);spr(GLOW.negro,P.x,P.y,P.s*9.5,P.s*.8,.9);

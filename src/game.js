@@ -763,12 +763,16 @@ function tick(rdt){
  // proyectiles
  for(const s of shots){
   s.t+=dt*s.speed;const off=s.target-x;
+  if(!s.cruzo&&cruzoCalle(s)){ // los camiones frenan los tiros que vienen de atrás
+   s.cruzo=true;const g=camionFrena(s.X,s.Y,s.Z,s.target);
+   if(g){s.frenado=true;hitFx('metal',g.X,g.Y,CALLE+.6);SFX.impact('metal',panOf(g.X));continue}
+  }
   if(s.t>.72&&!s.wz){s.wz=true;if(Math.abs(off)<360&&Math.abs(off)>=66)SFX.whiz(clamp(off/300,-1,1))}
   if(s.t<1)continue;
   if((!protegido()||asomado())&&roll<=0&&Math.abs(off)<(s.sn?85:66))wound(s.dmg*(protegido()?ASOMA_DANO:1),off);
   else if(Math.abs(off)<700){sandFx(nearPx(s.target));if(protegido())SFX.impact('arena',clamp(off/600,-1,1))}
  }
- shots=shots.filter(s=>s.t<1);
+ shots=shots.filter(s=>s.t<1&&!s.frenado);
  for(const n of nades)updateNade(n,dt);nades=nades.filter(n=>!n.dead);
  for(const d of drops){d.t-=dt;if(d.y>0){d.v-=12*dt;d.y+=d.v*dt;if(d.y<=0){splash(d.X,d.Z,6);if(d.v<-2.2){d.v*=-.35;d.y=.01}else d.y=0}}}
  drops=drops.filter(d=>d.t>0);

@@ -111,7 +111,7 @@ function drawFoe(f){
   const ojos=alpha*(f.phase?.8:.46)*(f.encendido??1);
   spr(e,p.e1.x,p.e1.y,r,r,ojos);spr(e,p.e2.x,p.e2.y,r,r,ojos);
   if(aiming&&f.muzzle<=0){const u=f.kind==='tirador'?f.lock:1-clamp(f.tm/.8,0,1),q=s*(.25+u*.75);spr(GLOW.oro,p.muzzle.x,p.muzzle.y,q,q,.25+u*.6);c.globalAlpha=.3+u*.6;line(p.muzzle.x-q*.8,p.muzzle.y,p.muzzle.x+q*.8,p.muzzle.y,'#fff0c0',1.5);c.globalAlpha=1}
-  if(f.lock>0){const ex=nearPx(f.aimX),u=f.lock,hot=f.tm<.36;c.globalAlpha=hot?.95:.25+u*.45;line(p.muzzle.x,p.muzzle.y,ex,fpv?720:690,hot?'#d8ffdc':'#37ff62',hot?3.5:1.2+u*1.4);c.globalAlpha=1;spr(GLOW.verde,ex,fpv?720:690,60+u*60,60+u*60,.5)}
+  if(f.lock>0&&!camionFrena(worldX(p.muzzle.x,f.Z),worldY(p.muzzle.y,f.Z),f.Z,f.aimX)){const ex=nearPx(f.aimX),u=f.lock,hot=f.tm<.36;c.globalAlpha=hot?.95:.25+u*.45;line(p.muzzle.x,p.muzzle.y,ex,fpv?720:690,hot?'#d8ffdc':'#37ff62',hot?3.5:1.2+u*1.4);c.globalAlpha=1;spr(GLOW.verde,ex,fpv?720:690,60+u*60,60+u*60,.5)}
   if(f.muzzle>0){const q=s*(f.kind==='tirador'?2.3:1.55)*f.size;spr(pick(FLASH),p.muzzle.x,p.muzzle.y,q,q,1,rand(0,TAU));spr(GLOW.calor,p.muzzle.x,p.muzzle.y,q*2.2,q*2.2,.5)}
  });
  if(f.thr>.05&&f.thr<=.6&&!f.senal){const d=clamp(s*.40,40,70)*f.size;add(()=>spr(GLOW.rojo,p.hand.x,p.hand.y,d*2,d*2,.45+.4*Math.sin(time*28)));const e=ART.props.g0;c.drawImage(IMG.props,e.x,e.y,128,128,p.hand.x-d/2,p.hand.y-d*.62,d,d)}
@@ -324,7 +324,8 @@ function player(){
 }
 function drawShots(){
  add(()=>{for(const s of shots){
-  const a=proj(s.X,s.Y,s.Z),ex=nearPx(s.target),ey=fpv?690+s.gy:700+s.gy*.3,w=t=>{t=clamp(t,0,1);return t*(.35+.65*t)},u=w(s.t),u2=w(s.t-.11);
+  if(!s.cruzo&&camionFrena(s.X,s.Y,s.Z,s.target))continue; // todavía está detrás del camión
+  const a=proj(s.X,s.Y,s.Z),ex=nearPx(s.target),ey=fpv?690+s.gy:700+s.gy*.3,w=avanceTiro,u=w(s.t),u2=w(s.t-.11);
   const x1=lerp(a.x,ex,u),y1=lerp(a.y,ey,u),x2=lerp(a.x,ex,u2),y2=lerp(a.y,ey,u2);
   line(x2,y2,x1,y1,s.sn?'#56ff7c':'#ff6a2c',2+u*8);line(x2,y2,x1,y1,'#fff1cf',1+u*3);spr(s.sn?GLOW.verde:GLOW.naranja,x1,y1,22+u*70,22+u*70,.9);
  }});

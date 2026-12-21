@@ -1,5 +1,9 @@
 # Cambios
 
+## 2.0.0-alpha.5.4 · Los camiones frenan los tiros
+
+- El hidrante y el blindado bloquean los disparos enemigos que vienen de atrás. Antes, los escuderos de Constitución te pegaban a través del camión. La mira láser de los tiradores tampoco lo atraviesa.
+
 ## 2.0.0-alpha.5.3 · Último tren: plaza siempre con enemigos
 
 - En las oleadas 2 y 3 de Constitución la plaza ya no se queda solo con los escuderos al fondo: mientras dura el embarque o la partida, siempre hay al menos tres soldados comunes entre los que pelean y los que están por entrar, a veces un granadero. Terminan con el objetivo.
