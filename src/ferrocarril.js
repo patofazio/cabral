@@ -37,12 +37,45 @@ const Ferrocarril=(()=>{
   const ancha=b-a>.04,lugares=ancha&&azar()<.55?[.3,.72]:[.5];
   return lugares.map(u=>({p,x:(a+(b-a)*u)*COCHE[0],orden:azar(),cara:azar()*BUSTOS|0,ancha}));
  })).sort((a,b)=>a.orden-b.orden);
- const tren={x:ANDEN,puertas:0,objetivo:0,ocupacion:.3,luces:1,t:0};
- function preparar(){Object.assign(tren,{x:ANDEN,puertas:1,objetivo:1,ocupacion:.3,luces:1,t:0})}
+ // Recorrido hasta que la cola pasa el pilar derecho: ese es el 100 % de la partida.
+ const LARGO=LOCO[0]+COCHES*(COCHE[0]+ENGANCHE),RECORRIDO=1062-(ANDEN-LARGO);
+ // Velocidad en px/s según cuánto salió: arranca despacio y acelera. Un sabotaje la frena de golpe.
+ const V_MIN=18,V_MAX=66;
+ const tren={x:ANDEN,puertas:0,objetivo:0,ocupacion:.3,luces:1,t:0,integridad:1,v:0,marcha:false,frena:0,riel:0,impactos:[],chispas:[]};
+ function preparar(){Object.assign(tren,{x:ANDEN,puertas:1,objetivo:1,ocupacion:.3,luces:1,t:0,integridad:1,v:0,marcha:false,frena:0,riel:0,impactos:[],chispas:[]})}
  const abrir=si=>{tren.objetivo=si?1:0};
+ const progreso=()=>clamp((tren.x-ANDEN)/RECORRIDO,0,1);
+ const pan=()=>clamp((tren.x-LARGO/2-800)/800,-1,1);
+ function bocina(){SFX.tren(pan(),true)}
+ function partir(){if(!tren.marcha){tren.marcha=true;tren.objetivo=0;bocina()}}
  function paso(dt){
   tren.t+=dt;
   tren.puertas=damp(tren.puertas,tren.objetivo,window.reducedMotion?20:3.2,dt);
+  for(const i of tren.impactos)i.t+=dt;
+  for(const ch of tren.chispas)ch.t-=dt;tren.chispas=tren.chispas.filter(ch=>ch.t>0);
+  if(!tren.marcha||progreso()>=1)return;
+  tren.frena=Math.max(0,tren.frena-dt);
+  const objetivo=tren.frena>0?0:V_MIN+(V_MAX-V_MIN)*progreso()**1.6;
+  tren.v=damp(tren.v,objetivo,tren.v<objetivo?.9:3,dt);
+  tren.x+=tren.v*dt;
+  // Golpe de las ruedas en cada junta de riel y chispas bajo el andén cuando toma velocidad o frena.
+  if((tren.riel+=tren.v*dt)>58){tren.riel=0;SFX.tren(pan(),false)}
+  if((tren.v>28||tren.frena>0&&tren.v>6)&&Math.random()<dt*(tren.frena>0?9:2.4)&&tren.chispas.length<5){
+   const arco=ARCOS_ANDEN[Math.random()*3|0];
+   tren.chispas.push({x:arco[0]+rand(-arco[1]*.7,arco[1]*.7),t:.22,rot:rand(-.15,.15)});
+  }
+ }
+ // Cuánto de un arco tapa la formación (0..1): un sabotaje solo pega si el tren está detrás.
+ function cubre(i){
+  const [cx,r]=ARCOS_ANDEN[i],x=tren.x;let o=0;
+  for(const p of formacion){const a=Math.max(cx-r,x+p.x0),b=Math.min(cx+r,x+p.x1);if(b>a)o+=(b-a)/(2*r)}
+  return clamp(o,0,1);
+ }
+ // Una carga detonó junto a la vía: baja la integridad, la formación frena y queda humeando.
+ function golpe(dano,enX){
+  tren.integridad=Math.max(0,tren.integridad-dano);tren.frena=1.4;tren.v*=.3;
+  tren.impactos.push({off:enX-tren.x,t:0});
+  for(let i=0;i<4;i++)tren.chispas.push({x:enX+rand(-40,40),t:.3,rot:rand(-.3,.3)});
  }
  const corrimiento=()=>tren.x+camX*14;
  // Puertas a la vista, en coordenadas de la fachada. Sirven de destino a los pasajeros.
@@ -95,8 +128,17 @@ const Ferrocarril=(()=>{
    const u=(t*.12+i/3)%1;
    spr(PUFF.water[i],loco-160+i*140+u*30,ANDEN_Y+4,130+u*90,28,.14*Math.sin(u*Math.PI));
   }
+  // Daños: columnas de humo negro y fuego en el techo donde pegó cada carga.
+  for(const i of tren.impactos){
+   const px=x+i.off;if(px<500||px>1110)continue;
+   for(let j=0;j<4;j++){const u=(t*.35+j/4+i.off*.01)%1;spr(PUFF.smoke[j],px+u*30,COCHE_Y-u*70,28+u*80,26+u*70,.55*Math.sin(u*Math.PI),u)}
+   add(()=>spr(GLOW.calor,px,COCHE_Y+8,60,40,.5+.2*Math.sin(t*17+i.off)));
+  }
+  add(()=>{for(const ch of tren.chispas){const u=ch.t/.22;spr(IMG.chispas_rieles,ch.x,ANDEN_Y+1,90*(1.2-u*.2),26,Math.min(1,u*1.4),ch.rot)}});
+  // Con la integridad baja, las luces titilan.
+  const titila=tren.integridad<.35&&!window.reducedMotion&&Math.sin(t*23)*Math.sin(t*7.3)>.55?.35:1;
   add(()=>{
-   const l=tren.luces,fx=loco+FARO[0]*LOCO[0],fy=LOCO_Y+FARO[1]*LOCO[1];
+   const l=tren.luces*titila,fx=loco+FARO[0]*LOCO[0],fy=LOCO_Y+FARO[1]*LOCO[1];
    spr(blanco,fx,fy,40,30,.95*l);spr(blanco,fx+40,fy+4,220,80,.3*l);
    for(const p of formacion)if(!p.loco){
     const X=x+p.x0;if(!visible(X,X+W))continue;
@@ -126,11 +168,13 @@ const Ferrocarril=(()=>{
    if(Math.abs(fx-986)<120)spr(blanco,fx+dx,y+62,120,230,.22*tren.luces);
   });
  }
- const guardar=()=>({x:tren.x,ocupacion:tren.ocupacion,puertas:tren.objetivo});
+ const guardar=()=>({x:tren.x,ocupacion:tren.ocupacion,puertas:tren.objetivo,integridad:tren.integridad});
  function restaurar(d){
   if(!d)return;
-  tren.x=Number.isFinite(d.x)?d.x:ANDEN;tren.ocupacion=clamp(+d.ocupacion||0,0,1);tren.objetivo=tren.puertas=d.puertas?1:0;
+  tren.x=Number.isFinite(d.x)?clamp(d.x,ANDEN,ANDEN+RECORRIDO):ANDEN;tren.ocupacion=clamp(+d.ocupacion||0,0,1);tren.objetivo=tren.puertas=d.puertas?1:0;
+  tren.integridad=Number.isFinite(d.integridad)?clamp(d.integridad,0,1):1;
  }
- return {preparar,paso,abrir,puertas,dibujar,anden,reflejos,guardar,restaurar,
+ return {preparar,paso,abrir,partir,bocina,progreso,cubre,golpe,puertas,dibujar,anden,reflejos,guardar,restaurar,
+  get integridad(){return tren.integridad},
   get ocupacion(){return tren.ocupacion},set ocupacion(v){tren.ocupacion=clamp(v,0,1)},get estado(){return tren},ANDEN,ANDEN_Y};
 })();

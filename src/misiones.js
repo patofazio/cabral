@@ -10,6 +10,8 @@
     progreso()         0..1 para la barra compacta, o null
     cumplida()         la oleada ya puede cerrarse (por defecto, al despejar)
     cierre(n)          la oleada n terminó con victoria
+    perdida()          texto de derrota propio de la misión (por ejemplo, el tren destruido), o null
+    resistencia()      0..1 de lo que hay que proteger, para su barra, o null
     fondo() piso()     capas gráficas, en la vista 2.5D y en la clásica
     guardar() restaurar(datos)   estado para los puntos de control */
 const Misiones=(()=>{
@@ -21,12 +23,12 @@ const Misiones=(()=>{
  const activa=()=>!!actual&&!Instruccion.activa();
  const llamar=(fn,...a)=>activa()?actual[fn]?.(...a):undefined;
  function nivel(){
-  actual=campaign&&!challenge?definiciones[sc.id]||null:null;
+  actual=campaign&&!challenge?definiciones[sc.id]||null:null;motivoDerrota=null;
   callar();
   if(actual)actual.nivel?.();
  }
  // Lo que no llegó a salir al aire pertenece a la oleada anterior y se descarta.
- const oleada=n=>{radio=[];llamar('oleada',n)};
+ const oleada=n=>{radio=[];motivoDerrota=null;llamar('oleada',n)};
  function paso(dt,real=dt){
   if(!activa())return;
   actual.paso?.(dt);
@@ -47,6 +49,10 @@ const Misiones=(()=>{
  const objetivo=quedan=>llamar('objetivo',quedan)??null;
  const progreso=()=>llamar('progreso')??null;
  const cumplida=()=>!activa()||actual.cumplida?.()!==false;
+ let motivoDerrota=null;
+ const perdida=()=>{const m=llamar('perdida')||null;if(m)motivoDerrota=m;return m};
+ const motivo=()=>state==='lost'||state==='play'?motivoDerrota:null;
+ const resistencia=()=>llamar('resistencia')??null;
  // Enemigos con una tarea de la misión: la definición decide cómo se mueven y disparan.
  const pensar=(f,dt)=>actual?.pensar?.(f,dt)??{H:.86,L:0,gun:.35};
  const cierre=n=>llamar('cierre',n);
@@ -58,6 +64,12 @@ const Misiones=(()=>{
   const p=progreso(),barra=$('#progresoMision');
   if(barra.hidden!==(p===null))barra.hidden=p===null;
   if(p!==null){const w=(clamp(p,0,1)*100).toFixed(1)+'%';if(barra.firstChild.style.width!==w)barra.firstChild.style.width=w}
+  const r=resistencia(),vida=$('#resistenciaMision');
+  if(vida.hidden!==(r===null))vida.hidden=r===null;
+  if(r!==null){
+   const w=(clamp(r,0,1)*100).toFixed(1)+'%',i=vida.querySelector('i');if(i.style.width!==w)i.style.width=w;
+   vida.classList.toggle('critica',r<.35);
+  }
   const el=$('#radioMision'),en=activa()&&state==='play'&&!muerte&&!cine&&enAire;
   if(!en){if(!el.hidden)el.hidden=true;return}
   if(el.hidden||el.dataset.t!==enAire.texto){
@@ -67,6 +79,6 @@ const Misiones=(()=>{
   }
   el.classList.toggle('sale',enAire.t<.35);
  }
- return {registrar,activa,nivel,oleada,paso,hablar,callar,objetivo,progreso,cumplida,pensar,cierre,fondo,piso,guardar,restaurar,hud,
+ return {registrar,activa,nivel,oleada,paso,hablar,callar,objetivo,progreso,cumplida,pensar,cierre,perdida,motivo,resistencia,fondo,piso,guardar,restaurar,hud,
   get radio(){return enAire?.texto||''},get id(){return activa()?sc.id:null}};
 })();

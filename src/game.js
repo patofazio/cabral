@@ -156,6 +156,10 @@ function beginRound(){
  if(!campaign&&wave>=8&&wave%5!==0)queue.splice(8,0,'capitan');
  if(campaign&&(wave===3||wave===6)&&!hasNextRound())queue.splice(5,0,'capitan');
  if(campaign?wave===total()&&!hasNextRound():wave%5===0)queue.splice(campaign?queue.length:6,0,'jefe');
+ arrancarOleada();
+}
+// Pone en marcha una oleada con la cola ya armada. Un punto de control de misión la retoma desde acá.
+function arrancarOleada(){
  baseOleada.total=queue.length;Misiones.oleada(round);
  spawn=0;intro=2.2;announce=null;botin=-1;pedirCamion();
  for(let i=0;i<3;i++)if(enlist(queue[0],round===1))queue.shift();
@@ -568,6 +572,7 @@ function show(s){
  $('#message').hidden=s==='ready'||s==='prize'||s==='parte';$('#message').textContent={pause:'PAUSA',perk:'ELEGÍ UNA MEJORA',win:'REPÚBLICA DEFENDIDA',lost:'CAÍSTE EN COMBATE'}[s]||'';
  $('#epilogo').hidden=s!=='win'||practica;
  if(practica&&fin)$('#message').textContent=s==='win'?'OLEADA SUPERADA':'INTENTALO DE NUEVO';
+ if(s==='lost'&&Misiones.motivo())$('#message').textContent=Misiones.motivo();
  $('#best').hidden=s!=='ready';$('#best').textContent=old?'RÉCORD  '+old.p+' PTS  ·  OLEADA '+old.w:challenge?'MG  ·  31 MEJORAS  ·  RÉCORD INDEPENDIENTE':campaign?total()*roundsPerStage+' OLEADAS  ·  EL PROGRESO SE GUARDA SOLO':'DE PISTOLA A MG  ·  SOBREVIVÍ A LAS OLEADAS';
  if(fin){
   const rec=!practica&&points>(old?.p||0);if(rec)store.set(recordKey(),{p:points,w:waveNumber()});
@@ -581,7 +586,7 @@ function show(s){
  if(practica&&fin)$('#action').textContent='▶  REPETIR OLEADA '+round;
  $('#action').classList.toggle('control',!!guardada?.control);
  if(guardada?.control&&(s==='ready'||s==='lost')){
-  const nombre=guardada.control.pendientes[0]==='jefe'?'COMANDANTE':'CAPITÁN';
+  const nombre=guardada.control.mision?'PARTIDA DEL TREN':guardada.control.pendientes[0]==='jefe'?'COMANDANTE':'CAPITÁN';
   $('#action').textContent='▶  '+(s==='lost'?'REINTENTAR':'CONTINUAR')+' · '+nombre;
   if(s==='ready')$('#best').textContent='PUNTO DE CONTROL · NIVEL '+guardada.wave+' · OLEADA '+guardada.control.round;
  }
@@ -601,7 +606,7 @@ function start(){
  if(practica)return jugarNivel(wave,round);
  const guardada=campaign&&state!=='win'&&cargarPartida(state==='lost');
  if(!guardada){reset();guardarPartida()}
- if(guardada?.control){show('play');entrarJefe();hud();return}
+ if(guardada?.control){show('play');if(guardada.control.mision)arrancarOleada();else entrarJefe();hud();return}
  entrar();
 }
 function entrar(){if(campaign)presentarParte();else{show('play');SFX.wave()}}
@@ -769,6 +774,7 @@ function tick(rdt){
   if(!muerte)caer();
   if((muerte+=rdt)>2.15){finEn=performance.now();show('lost')}
  }
+ else if(Misiones.perdida()){finEn=performance.now();show('lost')} // la misión se perdió aunque Cabral siga en pie
  else if(!transition&&!queue.length&&!foes.some(f=>!f.dead)&&!shots.length&&!nades.some(n=>n.foe)&&!late.length&&!strike&&!cornisas.length&&Misiones.cumplida()){
   const won=wave>=total()&&!hasNextRound();
   if(botin<0)botin=drops.length&&!won&&!practica?BOTIN:0;

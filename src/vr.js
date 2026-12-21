@@ -445,7 +445,8 @@ if(c.a<.004)discard;c.rgb*=mix(1.,luz,ilum);c.rgb=mix(c.rgb,niebla*c.a,1.-exp(-d
   }
   const q=queue.length+foes.filter(f=>!f.dead).length,mision=Misiones.objetivo(q),carga='FURIA '+Math.round(furyT>0?100:fury)+'%  APOYO '+Math.round(air)+'%';
   // Con misión, el objetivo reemplaza al contador y la carga se compacta para que entren las dos cosas.
-  const t=mision||'OLEADA '+round+'/3  ·  QUEDAN '+q;let size=mision?17:20;
+  // Con algo que proteger (el tren), su resistencia va pegada al objetivo.
+  const vida=Misiones.resistencia(),t=(mision||'OLEADA '+round+'/3  ·  QUEDAN '+q)+(vida!==null?'  ·  TREN '+Math.round(vida*100)+'%':'');let size=mision?17:20;
   g.font='bold '+size+"px Consolas,'Arial Narrow',monospace";const ancho=g.measureText(carga).width;
   // El objetivo se achica hasta entrar al lado de la carga, sin pisarla.
   while(size>12){g.font='bold '+size+"px Consolas,'Arial Narrow',monospace";if(g.measureText(t).width+ancho*size/(mision?17:20)<462)break;size--}

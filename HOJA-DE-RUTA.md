@@ -129,8 +129,8 @@ Se desarrolla en la rama `2.0-ultimo-tren`. Cada etapa deja el juego funcionando
 |---|---|---|
 | Alpha 1 | Motor de misiones, Constitución con el tren detenido y primera oleada | Hecha (`2.0.0-alpha.1`) |
 | Alpha 2 | Evacuación, civiles, dos accesos y segunda oleada | Hecha (`2.0.0-alpha.2.1`, revisada tras jugarla) |
-| Alpha 3 | Tren en movimiento, sabotajes, integridad y tercera oleada | Sigue |
-| Alpha 4 | Radio, sonido ferroviario, cierre en viñeta y recompensas | Pendiente |
+| Alpha 3 | Tren en movimiento, sabotajes, integridad y tercera oleada | Hecha (`2.0.0-alpha.3`) |
+| Alpha 4 | Radio, sonido ferroviario, cierre en viñeta y recompensas | Sigue |
 | Alpha 5 | Equilibrio, rendimiento, guardado y revisión integral | Pendiente |
 
 #### Alpha 1 · Qué quedó
@@ -166,12 +166,23 @@ Al jugarla aparecieron tiempos muertos de hasta 20 s entre escuadras, pocos enem
 - [x] El pavés usa `paves_legion.png` de Nano Banana. Su ancho sale de la proporción del arte (0,70 m).
 - [x] Caminata sin saltos: los cuatro cuadros generados no forman un ciclo (son casi la misma zancada). Se usa el torso del arte y las piernas se dibujan en código, con muslo, canilla, rodilla que se dobla en el vuelo, zapatos y el cuerpo que baja al pisar. El ciclo se ajusta a la velocidad para que el pie no patine. La madre y su hijo dan pasos de distinto largo. El guarda camina igual y usa el cuadro del arte solo para la seña con el farol.
 
-#### Alpha 3 · Qué sigue
+#### Alpha 3 · Qué quedó
 
-- [ ] `PROTEGÉ EL TREN · 78 %`: cierre de puertas, bocina, luces y salida con aceleración progresiva. El movimiento del tren marca el progreso.
-- [ ] Integridad del tren aparte de la vida de Cabral. Saboteadores anunciados con anticipación que se interrumpen eliminándolos. Los disparos de Cabral no dañan el tren.
-- [ ] Derrota por tren destruido. Punto de control antes de la salida para reintentar desde ahí. La dificultad define la resistencia y la frecuencia de los ataques.
-- [ ] Incorporar las texturas de Nano Banana que lleguen (`arte/nano-banana/PROMPTS.md`).
+- [x] `PROTEGÉ EL TREN · 78 %` con la barra de avance y, debajo, la barra **TREN** con la integridad, aparte de la vida de Cabral. Se pone roja y titila bajo el 35 %, salvo con movimiento reducido.
+- [x] Partida: puertas cerradas, coches llenos y el guarda que levanta el farol. A los 1,6 s suena la bocina y la formación arranca despacio y acelera. Golpe de las ruedas en cada junta, chispas bajo el andén y más humo. El avance del tren es el porcentaje de la misión: unos 55 s sin sabotajes.
+- [x] Saboteadores: corren a un arco con el tren detrás, se arrodillan y ponen una carga. Se anuncian por radio y con el cartel **SABOTAJE** sobre el arco. Con la carga puesta, el cartel pasa a **CARGA** con su avance, hay un reloj sobre la cabeza, una luz roja que titila y un pitido cada vez más rápido. Matarlo la desactiva. Si explota con el tren detrás baja la integridad, la formación frena y queda humeando. Si el tren ya pasó, explota en la vía vacía.
+- [x] Desde la segunda ola, un escudero se planta delante del saboteador y lo tapa con el pavés: hay que partir el escudo, tirar una granada o esperar a que se asome. Al 72 % llega el último ataque coordinado, con dos cargas a la vez y un granadero.
+- [x] Dificultad: la carga tarda 6,2, 5 o 4,2 s y baja 20, 25 o 34 % de integridad en Recluta, Soldado y Heroico. Trabajan a la vez uno, dos y dos saboteadores. Los disparos de Cabral nunca dañan el tren.
+- [x] Victoria cuando la cola pasa el pilar derecho: la Legión se repliega por los costados sin contar como bajas y la radio dice «El tren salió, Cabral. Lo conseguimos». Derrota si cae Cabral o si el tren queda destruido (**EL TREN NO SALIÓ**).
+- [x] Punto de control al comenzar la tercera oleada, con el formato de guardado v2 ampliado. **REINTENTAR · PARTIDA DEL TREN** vuelve al tren detenido con el puntaje, las mejoras y los daños del escenario de ese momento. Los controles de los jefes siguen igual.
+- [x] Saboteadores y escuderos eligen un lugar frente a su arco que se vea desde la barricada. Antes, el arco derecho quedaba tapado por los tambores. Los carteles subieron para no quedar bajo la mira.
+- [x] En WebXR la muñeca suma `TREN 75%` al objetivo. Dos pruebas nuevas: la partida ganada o perdida y el punto de control tras recargar la página.
+
+#### Alpha 4 · Qué sigue
+
+- [ ] Viñeta de cierre `ÚLTIMO TREN · MISIÓN CUMPLIDA` de 4 a 6 s, salteable, con el tren alejándose y los resultados: evacuación, integridad, bajas, precisión, mejor racha y bonificación por proteger el tren.
+- [ ] Sonido ferroviario propio: frenos neumáticos, cierre de puertas, murmullo de pasajeros, altavoces de la estación y percusión que crece durante la salida.
+- [ ] Radio con más voces y comunicaciones interceptadas de la Legión, sin tapar avisos de peligro.
 
 ### Beta · Buenos Aires bajo asedio
 

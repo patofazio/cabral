@@ -127,6 +127,41 @@ const pruebas={
   igual([r.asoma,r.cabeza],[true,true]);
   igual(r.granada,[true,true]);
  },
+ 'último tren: el tren sale con los saboteadores a raya y las cargas lo destruyen si nadie responde':async b=>{
+  const r=await b.ev(`(()=>{
+   SFX.mute(true);const o={};
+   // Sin responder a los saboteadores: cada carga le baja la integridad hasta destruirlo.
+   jugarNivel(1,3);let bajo=0;
+   for(let i=0;i<30*100&&state==='play';i++){hp=100;tick(1/30);hud();if(Ferrocarril.integridad<1&&!bajo)bajo=$('#resistenciaMision i').style.width}
+   o.pierde=[state,$('#message').textContent,parseFloat(bajo)<100,Ferrocarril.progreso()<1];
+   // Respondiendo: el tren sale, los que quedan se repliegan sin contar como bajas y la oleada se gana.
+   jugarNivel(1,3);const radios=new Set();let integra=1,fuera=0;
+   for(let i=0;i<30*120&&!transition;i++){hp=100;tick(1/30);if(Misiones.radio)radios.add(Misiones.radio);
+    if(i===300){aim.x=808;aim.y=540;for(let k=0;k<8;k++){bloom=0;fire=0;shoot()}integra=Ferrocarril.integridad}
+    for(const f of foes){const t=f.tarea;if(f.dead||t?.retira)continue;if(t?.sabotaje?t.planta&&t.t>1.5:f.age>3)damage(f,1000,true)}}
+   hud();o.gana=[!!transition,Ferrocarril.progreso(),Ferrocarril.integridad,integra,$('#left').textContent,foes.filter(f=>!f.dead).length];
+   o.radio=[...radios].some(t=>t.startsWith('El tren salió'));
+   inicio();return o;
+  })()`);
+  igual(r.pierde,['lost','EL TREN NO SALIÓ',true,true]);
+  igual(r.gana,[true,1,1,1,'EL TREN SALIÓ',0]);
+  assert.ok(r.radio,'falta la radio de la victoria');
+ },
+ 'último tren: hay punto de control antes de la salida y el reintento vuelve al tren detenido':async b=>{
+  igual(await b.ev(`(()=>{
+   SFX.mute(true);borrarPartida();inicio();reset();wave=1;nextWave();guardarPartida();show('play');round=2;reinforce();
+   for(let i=0;i<30*90&&round===2;i++){hp=maxHp;tick(1/30);for(const f of foes)if(!f.dead&&f.age>.3)damage(f,1000,true)}
+   const c=partida()?.control;return [round,!!c?.mision,c?.round,c?.mision?.tren?.integridad];
+  })()`),[3,true,3,1]);
+  const puntos=await b.ev('partida().points');
+  await b.send('Page.reload');await b.sleep(400);await b.listo();
+  igual(await b.ev("$('#action').textContent"),'▶  CONTINUAR · PARTIDA DEL TREN');
+  igual(await b.ev(`(()=>{SFX.mute(true);start();tick(1/30);hud();
+   const r=[state,wave,round,points,Ferrocarril.integridad,Ferrocarril.progreso(),$('#left').textContent];
+   for(let i=0;i<30*100&&state==='play';i++){hp=maxHp;tick(1/30)}
+   r.push(state,$('#action').textContent);start();tick(1/30);r.push(state,round,stat.reintentos,Ferrocarril.integridad);
+   borrarPartida();inicio();return r})()`),['play',1,3,puntos,1,0,'PROTEGÉ EL TREN · 0 %','lost','▶  REINTENTAR · PARTIDA DEL TREN','play',3,1,1]);
+ },
  'último tren: Constitución juega su misión sin tocar los otros niveles ni la instrucción':async b=>{
   const r=await b.ev(`(()=>{
    SFX.mute(true);const o={};
@@ -357,7 +392,7 @@ const pruebas={
   })()`);
   igual(errores,[]);
  },
- 'el tren de la misión respeta la pausa, no repite el paso del tren viejo y la fachada no genera cortocircuitos':async b=>{
+ 'el tren de la misión respeta la pausa, toca la bocina solo al partir y la fachada no genera cortocircuitos':async b=>{
   igual(await b.ev(`(()=>{
    const tren=SFX.tren,corto=SFX.corto;let bocinas=0,cortes=0;
    try{
@@ -370,7 +405,7 @@ const pruebas={
     }
     return [quieto,bocinas,cortes]
    }finally{SFX.tren=tren;SFX.corto=corto;inicio()}
-  })()`),[true,0,0]);
+  })()`),[true,1,0]);
  },
  'los seis decorados reaccionan al tiro real y conservan el daño al cambiar de cámara':async b=>{
   const fallas=await b.ev(`(()=>{

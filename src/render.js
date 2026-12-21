@@ -104,6 +104,7 @@ function drawFoe(f){
  if(f.flash>0)add(()=>{c.globalAlpha=alpha*(window.reducedMotion?.16:.32);body(f,!low);c.globalAlpha=1});
  if(f.paves)dibujarPaves(f,alpha);
  if(f.dead)return;
+ f.tarea?.dibujo?.(f,alpha); // carga de un saboteador, temporizadores de misión
  const aiming=(f.st==='peek'&&f.burst>0&&f.up>.05)||(f.st==='avance'&&!f.way.length&&f.tok)||(f.st==='plant'&&!f.mode)||f.lock>0;
  add(()=>{
   const e=f.phase===4?GLOW.rojo:EYE[f.kind],r=f.phase?s*.29*f.size:Math.min(11,s*.14*f.size);

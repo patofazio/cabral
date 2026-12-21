@@ -1,5 +1,12 @@
 # Cambios
 
+## 2.0.0-alpha.3 · Último tren: proteger la partida
+
+- La tercera oleada de Constitución muestra **PROTEGÉ EL TREN · %** y la barra **TREN** con su integridad. Suena la bocina, la formación arranca despacio y acelera. El avance del tren es el de la misión.
+- Los saboteadores ponen cargas frente a los arcos con el tren detrás. Se anuncian por radio y con un cartel, y tienen un reloj sobre la cabeza y un pitido que se acelera. Desde la segunda ola los cubre un escudero con pavés. Al 72 % llega el último ataque coordinado.
+- Cada carga que explota baja la integridad y frena el tren, que queda humeando. Si el tren queda destruido, la misión se pierde.
+- Hay punto de control al comenzar la oleada: el reintento vuelve al tren detenido. Cuando el tren sale, la Legión se repliega y la oleada se gana.
+
 ## 2.0.0-alpha.2.2 · Último tren: pavés y caminata
 
 - El pavés de los escuderos usa el arte nuevo, con visor, emblema de la Legión e impactos.

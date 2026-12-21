@@ -37,6 +37,8 @@ const Evacuacion=(()=>{
  const ciclo=T=>{const p=T.piernas[0];return 4*(1-p.y)*T.alto*Math.sin(p.amp)};
  function preparar(){gente=[];subidos=0;avance=0;cortados.fill(false);espera=.3;guarda={x:1000,dir:-1,quieto:1.5,fase:0,senal:0};ritmo=0}
  const cortar=(i,si)=>{cortados[i]=!!si};
+ // Con todos arriba, el guarda le hace la seña al maquinista y se queda mirando la partida.
+ const despedir=()=>{gente=[];ritmo=0;Object.assign(guarda,{x:1000,dir:1,quieto:9999,senal:3})};
  // El embarque avanza al ritmo de los accesos libres y nunca retrocede.
  const embarcar=(dt,duracion)=>avance=Math.min(1,avance+dt/duracion*[0,.5,1][libres()]);
  // Pasajeros por segundo y tope en pantalla según la oleada.
@@ -121,6 +123,6 @@ const Evacuacion=(()=>{
  }
  const guardar=()=>({subidos,avance});
  const restaurar=d=>{subidos=d?.subidos|0;avance=clamp(+d?.avance||0,0,1)};
- return {preparar,configurar,paso,dibujar,guardar,restaurar,cortar,embarcar,abierto,
+ return {preparar,configurar,paso,dibujar,guardar,restaurar,cortar,embarcar,abierto,despedir,
   get subidos(){return subidos},get gente(){return gente},get avance(){return avance},get cortados(){return [...cortados]}};
 })();

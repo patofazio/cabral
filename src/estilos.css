@@ -47,6 +47,14 @@ aside:empty{display:none}aside.peligro,aside.seco{color:#ffe4b3}aside.peligro:be
 /* Misiones: barra compacta bajo el objetivo y radio breve a la izquierda, lejos de la mira. */
 #progresoMision{width:11.6cqw;height:.26cqw;margin:.38cqw auto 0;background:#ffffff2e;transform:skew(-14deg)}
 #progresoMision i{display:block;height:100%;width:0;background:var(--gold);box-shadow:0 0 .4cqw #ffce4c88;transition:width .25s}
+#resistenciaMision{display:flex;align-items:center;gap:.5cqw;width:11.6cqw;margin:.35cqw auto 0}
+#resistenciaMision small{font-size:.62cqw;letter-spacing:.14em;color:#9fe3ff}
+#resistenciaMision div{flex:1;height:.42cqw;background:#ffffff26;transform:skew(-14deg);overflow:hidden}
+#resistenciaMision i{display:block;height:100%;width:100%;background:#9fe3ff;transition:width .3s}
+#resistenciaMision.critica small{color:#ff5546}
+#resistenciaMision.critica i{background:#ff5546;animation:critica .6s steps(2) infinite}
+@keyframes critica{50%{opacity:.45}}
+.reduced-motion #resistenciaMision.critica i{animation:none}
 #radioMision{margin-top:1cqw;max-width:26cqw;padding:.42cqw .9cqw .5cqw .75cqw;background:linear-gradient(90deg,#050b13e6,#050b13b8 82%,transparent);border-left:.24cqw solid #9fe3ff;letter-spacing:0;transition:opacity .3s}
 #radioMision small{display:block;font:bold .7cqw Consolas,monospace;letter-spacing:.16em;color:#9fe3ff;margin-bottom:.2cqw}
 #radioMision span{display:block;font:600 1.02cqw/1.35 system-ui,sans-serif;color:#eef5fa;text-shadow:0 1px 3px #000}
