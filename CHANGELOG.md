@@ -1,5 +1,13 @@
 # Cambios
 
+## 2.0.0-alpha.5 · Último tren: misión completa
+
+- Constitución se cierra con una viñeta de historieta «ÚLTIMO TREN · MISIÓN CUMPLIDA»: el tren se aleja de la estación y aparecen la evacuación, la integridad, las bajas, la precisión, la mejor racha y la bonificación por proteger el tren. Se saltea con Enter, Espacio, clic o el mando.
+- Los saboteadores ahora son zapadores: ojos naranja, una bomba con luz roja en las manos y un ícono sobre la cabeza. Corren en zigzag, ceban la bomba y la tiran contra la reja. Pegarle a la bomba la hace estallar en sus manos.
+- El pavés se rompe a la vista: abolladuras, grietas, una barra de aguante y las dos mitades que vuelan con «PAVÉS ROTO». El escudero se mueve detrás del escudo, se asoma por arriba o por el costado y, sin escudo, corre a cubrirse.
+- Sonido del andén: altavoces de la estación, murmullo de la gente, puertas, frenos, golpe de ruedas y percusión que se acelera con la salida. La radio suma al guarda, al maquinista y comunicaciones interceptadas de la Legión.
+- En Entrenamiento las oleadas de Constitución llevan el nombre de su parte de la misión.
+
 ## 2.0.0-alpha.3 · Último tren: proteger la partida
 
 - La tercera oleada de Constitución muestra **PROTEGÉ EL TREN · %** y la barra **TREN** con su integridad. Suena la bocina, la formación arranca despacio y acelera. El avance del tren es el de la misión.

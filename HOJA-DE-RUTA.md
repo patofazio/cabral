@@ -130,8 +130,8 @@ Se desarrolla en la rama `2.0-ultimo-tren`. Cada etapa deja el juego funcionando
 | Alpha 1 | Motor de misiones, Constitución con el tren detenido y primera oleada | Hecha (`2.0.0-alpha.1`) |
 | Alpha 2 | Evacuación, civiles, dos accesos y segunda oleada | Hecha (`2.0.0-alpha.2.1`, revisada tras jugarla) |
 | Alpha 3 | Tren en movimiento, sabotajes, integridad y tercera oleada | Hecha (`2.0.0-alpha.3`) |
-| Alpha 4 | Radio, sonido ferroviario, cierre en viñeta y recompensas | Sigue |
-| Alpha 5 | Equilibrio, rendimiento, guardado y revisión integral | Pendiente |
+| Alpha 4 | Radio, sonido ferroviario, cierre en viñeta y recompensas | Hecha |
+| Alpha 5 | Equilibrio, rendimiento, guardado y revisión integral | Hecha (`2.0.0-alpha.5`) |
 
 #### Alpha 1 · Qué quedó
 
@@ -178,11 +178,31 @@ Al jugarla aparecieron tiempos muertos de hasta 20 s entre escuadras, pocos enem
 - [x] Saboteadores y escuderos eligen un lugar frente a su arco que se vea desde la barricada. Antes, el arco derecho quedaba tapado por los tambores. Los carteles subieron para no quedar bajo la mira.
 - [x] En WebXR la muñeca suma `TREN 75%` al objetivo. Dos pruebas nuevas: la partida ganada o perdida y el punto de control tras recargar la página.
 
-#### Alpha 4 · Qué sigue
+#### Alpha 3.1 · Revisión después de jugarla
 
-- [ ] Viñeta de cierre `ÚLTIMO TREN · MISIÓN CUMPLIDA` de 4 a 6 s, salteable, con el tren alejándose y los resultados: evacuación, integridad, bajas, precisión, mejor racha y bonificación por proteger el tren.
-- [ ] Sonido ferroviario propio: frenos neumáticos, cierre de puertas, murmullo de pasajeros, altavoces de la estación y percusión que crece durante la salida.
-- [ ] Radio con más voces y comunicaciones interceptadas de la Legión, sin tapar avisos de peligro.
+- [x] **Pavés:** aguanta 14 de daño (unos ocho tiros de pistola). Cada impacto suena distinto, marca un anillo plateado en la mira y deja una abolladura. Una barra sobre el escudo muestra lo que le queda. Las grietas aparecen a los dos tercios y al tercio, cuando también se enciende el borde rojo. Al partirse vuelan las dos mitades y sube «PAVÉS ROTO».
+- [x] **Escudero vivo:** se corre de a pasos cortos detrás del escudo, como mucho 35 cm para no tapar a su compañero. Se asoma por arriba o por un costado, con medio cuerpo afuera, y castigarlo lo hace esconderse más tiempo. Sin escudo trastabilla y corre a la cobertura libre más cercana, o se tira al piso a tirar. En la segunda oleada eso libera el acceso.
+- [x] **Zapador** en lugar del saboteador: ojos naranja, una bomba con dinamita y luz roja en las manos, un ícono de bomba sobre la cabeza y el nombre al aparecer. Corre en zigzag, se arrodilla a cebarla con reloj, chispas y pitido propio, y la tira contra la reja. Matarlo apaga la bomba. Pegarle a la bomba la hace estallar en sus manos y se lleva a los de al lado. La escolta se corre medio metro para no tapar la bomba entera.
+- [x] Los puntos frente a los arcos se eligen con el borde real de cada cobertura, también antes del primer cuadro dibujado.
+
+#### Alpha 4 · Qué quedó
+
+- [x] **Viñeta de cierre** `ÚLTIMO TREN · MISIÓN CUMPLIDA`: página de historieta con la estación de fondo, el tren que se aleja con humo, «¡TUUUUT!», trama de puntos y el recuadro «El tren salió, Cabral. Lo conseguimos. Ahora vamos por la avenida.». Resultados con conteo: evacuación, integridad, bajas, precisión y mejor racha del nivel, más la bonificación por el tren (1500 + 3000 × integridad, por la dificultad). Dura 6,2 s, congela la simulación, oculta el HUD y se saltea con Enter, Espacio, clic o el mando. Después viene el premio de arma y el Obelisco.
+- [x] **Sonido:** altavoces de la estación cada 20 a 28 s durante el embarque, murmullo de la gente que crece con el andén lleno y se calla en los menús, puertas que se cierran, frenos neumáticos al arrancar y con cada carga, golpe de ruedas, percusión de guerra que se acelera con la salida, pitido propio de la bomba, bomba apagada y bocina a lo lejos en la viñeta. Todo es sintetizado, sin archivos, y pasa por el volumen de efectos.
+- [x] **Radio con voces:** CENTRAL (celeste), GUARDA y MAQUINISTA (ámbar) y LEGIÓN · INTERCEPTADA (roja, en cursiva). Las cinemáticas de misión cortan la radio.
+
+#### Alpha 5 · Qué quedó
+
+- [x] **Equilibrio:** con un bot que responde en 2 a 2,5 s, la segunda oleada dura 47 a 57 s y la tercera unos 70 s en las tres dificultades, con el tren entero y 28 a 32 bajas por oleada. El mismo bot sin cubrirse pierde igual en la 9 de Julio, que no tiene misión: las oleadas nuevas no son más castigadoras.
+- [x] **Rendimiento:** el brillo de las ventanillas se suma una vez por coche y solo humean las tres últimas cargas. El andén de la misión cuesta 0,13 a 0,27 ms de dibujo por cuadro en esta PC. El juego completo, unos 0,6 ms más que sin misión.
+- [x] **Guardado:** el control de la partida también guarda desde dónde se cuentan bajas, tiros y aciertos del nivel, para que los resultados de la viñeta sean correctos al retomar. Los valores se validan y se acotan al cargar. La bonificación se suma una sola vez y el reintento vuelve al puntaje del control.
+- [x] **Entrenamiento:** Constitución dice ÚLTIMO TREN y cada oleada lleva su nombre: recuperar los accesos, cubrir la evacuación y proteger la partida.
+- [x] **Pruebas estables:** se corrigieron dos intermitencias. En una, un escudero detrás de una barrera de la plaza tapaba el tiro. En la otra, el camión aliado lo atropellaba. Las ocho pruebas de la misión pasan 30 veces seguidas en la misma página.
+
+#### Lo que sigue
+
+- [ ] Jugar Constitución completa con jugadores nuevos, en las dos cámaras, con mando y en teléfono. Medir si se entiende qué defender y por qué se ganó o se perdió.
+- [ ] Con Constitución aprobada, pasar a la Beta: misiones propias para los otros seis niveles con el mismo motor.
 
 ### Beta · Buenos Aires bajo asedio
 

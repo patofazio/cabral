@@ -107,7 +107,7 @@ function drawFoe(f){
  f.tarea?.dibujo?.(f,alpha); // carga de un saboteador, temporizadores de misión
  const aiming=(f.st==='peek'&&f.burst>0&&f.up>.05)||(f.st==='avance'&&!f.way.length&&f.tok)||(f.st==='plant'&&!f.mode)||f.lock>0;
  add(()=>{
-  const e=f.phase===4?GLOW.rojo:EYE[f.kind],r=f.phase?s*.29*f.size:Math.min(11,s*.14*f.size);
+  const e=f.phase===4?GLOW.rojo:f.ojos||EYE[f.kind],r=f.phase?s*.29*f.size:Math.min(11,s*.14*f.size);
   const ojos=alpha*(f.phase?.8:.46)*(f.encendido??1);
   spr(e,p.e1.x,p.e1.y,r,r,ojos);spr(e,p.e2.x,p.e2.y,r,r,ojos);
   if(aiming&&f.muzzle<=0){const u=f.kind==='tirador'?f.lock:1-clamp(f.tm/.8,0,1),q=s*(.25+u*.75);spr(GLOW.oro,p.muzzle.x,p.muzzle.y,q,q,.25+u*.6);c.globalAlpha=.3+u*.6;line(p.muzzle.x-q*.8,p.muzzle.y,p.muzzle.x+q*.8,p.muzzle.y,'#fff0c0',1.5);c.globalAlpha=1}
@@ -116,7 +116,7 @@ function drawFoe(f){
  });
  if(f.thr>.05&&f.thr<=.6&&!f.senal){const d=clamp(s*.40,40,70)*f.size;add(()=>spr(GLOW.rojo,p.hand.x,p.hand.y,d*2,d*2,.45+.4*Math.sin(time*28)));const e=ART.props.g0;c.drawImage(IMG.props,e.x,e.y,128,128,p.hand.x-d/2,p.hand.y-d*.62,d,d)}
  const top=p.hy-p.hr*1.5;
- if(!low&&f.st!=='hide'&&f.thr<0&&!aiming&&f.vis>.6&&!cine){c.fillStyle='#ff6749';c.strokeStyle='#140d0b';c.lineWidth=2;c.beginPath();c.moveTo(p.hx-7,top-12);c.lineTo(p.hx+7,top-12);c.lineTo(p.hx,top-5);c.closePath();c.fill();c.stroke()}
+ if(!low&&f.st!=='hide'&&f.thr<0&&!aiming&&f.vis>.6&&!cine&&!f.tarea?.sabotaje){c.fillStyle='#ff6749';c.strokeStyle='#140d0b';c.lineWidth=2;c.beginPath();c.moveTo(p.hx-7,top-12);c.lineTo(p.hx+7,top-12);c.lineTo(p.hx,top-5);c.closePath();c.fill();c.stroke()}
  if((f.thr>=0||aiming)&&!cine){const a=f.thr>=0?'#ff5a3c':f.kind==='tirador'?'#4dff79':'#ffca38';c.fillStyle=a;c.strokeStyle='#000b';c.lineWidth=3;c.beginPath();const y=top-12+Math.sin(time*14)*2;c.moveTo(p.hx-9,y-9);c.lineTo(p.hx,y-4);c.lineTo(p.hx+9,y-9);c.lineTo(p.hx,y+6);c.closePath();c.stroke();c.fill()}
  if(f.kind!=='jefe'&&f.hp<f.max&&f.bar>0){const w=f.k.big?74:44;c.globalAlpha=clamp(f.bar*2,0,1);c.fillStyle='#000c';c.fillRect(p.hx-w/2-1,top-25,w+2,6);c.fillStyle=f.k.big?'#c86bff':'#ff5447';c.fillRect(p.hx-w/2,top-24,w*f.hp/f.max,4);c.globalAlpha=1}
 }
@@ -333,7 +333,7 @@ function drawShots(){
 function avisoCentral(live){
  const el=$('aside');
  let t='',tipo='';
- if(live&&!transition&&!muerte&&!cine){
+ if(live&&!transition&&!muerte&&!cine&&!Misiones.enCine()){
   const jefe=avisoPeligro();
   if(alarm?.span&&Math.abs(alarm.at-x)<alarm.span){
    t=inside()?'¡SE CAE EL TECHO!':'¡DERRUMBE!';t=alarm.at<800?t+'  ▶▶':'◀◀  '+t;tipo='peligro urgente';
@@ -367,8 +367,9 @@ function reticle(){
  if(reload>0)arcoRecarga();
  arcoDeCalor();
  if(hit>0){
-  const granada=marca==='granada',a=marca==='impacto'?10:14,b=a+(marca==='impacto'?9:13);
-  const color=granada?'#7bffe0':cabeza?'#ff2543':marca==='baja'?'#ff7967':'#fff';
+  // El pavés responde con un anillo metálico: se distingue de pegarle al soldado.
+  const granada=marca==='granada'||marca==='escudo',a=marca==='impacto'?10:14,b=a+(marca==='impacto'?9:13);
+  const color=marca==='escudo'?'#c9d6e2':granada?'#7bffe0':cabeza?'#ff2543':marca==='baja'?'#ff7967':'#fff';
   c.globalAlpha=clamp(hit*10,0,1);
   c.rotate(Math.PI/4);
   for(let i=0;i<4;i++){
@@ -439,8 +440,9 @@ function draw(enVisor=false){
  else if(live&&Instruccion.activa())Instruccion.dibujar();
  if(live&&intro>1.2&&!cine&&!transition&&!muerte)chapter();
  if(!live&&state!=='ready'){if(state==='lost'&&muerte>0){c.fillStyle='#030002';c.fillRect(0,0,1600,900);c.save();c.globalAlpha=.34;c.drawImage(IMG[sc.img],BX,BY,BW,BH);c.restore();c.fillStyle='rgba(3,0,2,'+(1-smooth((performance.now()-finEn)/900))+')';c.fillRect(0,0,1600,900)}c.fillStyle=state==='perk'?'#030912b8':state==='win'?'#03091288':state==='parte'?'#0309125c':'#030912a8';c.fillRect(0,0,1600,900)}
- if(live&&transition>0)cartelCierre();
- if(live&&!muerte&&!cine){
+ if(live&&transition>0&&!Misiones.enCine())cartelCierre();
+ if(live&&Misiones.enCine())Misiones.dibujarCine();
+ if(live&&!muerte&&!cine&&!Misiones.enCine()){
   if(!enVisor&&(!transition||transition>1.7)&&!Instruccion.activa())Rachas.dibujar();
   if(!spin&&(!transition||reload>0||hit>0))reticle();
  }

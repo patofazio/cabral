@@ -43,11 +43,11 @@ const Ferrocarril=(()=>{
  const V_MIN=18,V_MAX=66;
  const tren={x:ANDEN,puertas:0,objetivo:0,ocupacion:.3,luces:1,t:0,integridad:1,v:0,marcha:false,frena:0,riel:0,impactos:[],chispas:[]};
  function preparar(){Object.assign(tren,{x:ANDEN,puertas:1,objetivo:1,ocupacion:.3,luces:1,t:0,integridad:1,v:0,marcha:false,frena:0,riel:0,impactos:[],chispas:[]})}
- const abrir=si=>{tren.objetivo=si?1:0};
+ const abrir=si=>{if(!si&&tren.objetivo===1&&tren.puertas>.5)SFX.puertas(pan());tren.objetivo=si?1:0};
  const progreso=()=>clamp((tren.x-ANDEN)/RECORRIDO,0,1);
  const pan=()=>clamp((tren.x-LARGO/2-800)/800,-1,1);
  function bocina(){SFX.tren(pan(),true)}
- function partir(){if(!tren.marcha){tren.marcha=true;tren.objetivo=0;bocina()}}
+ function partir(){if(!tren.marcha){tren.marcha=true;tren.objetivo=0;bocina();SFX.frenos(pan(),.7)}}
  function paso(dt){
   tren.t+=dt;
   tren.puertas=damp(tren.puertas,tren.objetivo,window.reducedMotion?20:3.2,dt);
@@ -73,7 +73,7 @@ const Ferrocarril=(()=>{
  }
  // Una carga detonó junto a la vía: baja la integridad, la formación frena y queda humeando.
  function golpe(dano,enX){
-  tren.integridad=Math.max(0,tren.integridad-dano);tren.frena=1.4;tren.v*=.3;
+  tren.integridad=Math.max(0,tren.integridad-dano);tren.frena=1.4;tren.v*=.3;SFX.frenos(pan(),1.2);
   tren.impactos.push({off:enX-tren.x,t:0});
   for(let i=0;i<4;i++)tren.chispas.push({x:enX+rand(-40,40),t:.3,rot:rand(-.3,.3)});
  }
@@ -129,7 +129,7 @@ const Ferrocarril=(()=>{
    spr(PUFF.water[i],loco-160+i*140+u*30,ANDEN_Y+4,130+u*90,28,.14*Math.sin(u*Math.PI));
   }
   // Daños: columnas de humo negro y fuego en el techo donde pegó cada carga.
-  for(const i of tren.impactos){
+  for(const i of tren.impactos.slice(-3)){
    const px=x+i.off;if(px<500||px>1110)continue;
    for(let j=0;j<4;j++){const u=(t*.35+j/4+i.off*.01)%1;spr(PUFF.smoke[j],px+u*30,COCHE_Y-u*70,28+u*80,26+u*70,.55*Math.sin(u*Math.PI),u)}
    add(()=>spr(GLOW.calor,px,COCHE_Y+8,60,40,.5+.2*Math.sin(t*17+i.off)));
@@ -142,13 +142,20 @@ const Ferrocarril=(()=>{
    spr(blanco,fx,fy,40,30,.95*l);spr(blanco,fx+40,fy+4,220,80,.3*l);
    for(const p of formacion)if(!p.loco){
     const X=x+p.x0;if(!visible(X,X+W))continue;
-    spr(ambar,X+W/2,COCHE_Y+H*.37,W*1.05,52,.22*l);
-    for(const [a,b] of VENTANAS)spr(ambar,X+(a+b)/2*W,COCHE_Y+H*.37,(b-a)*W*2.2,30,.55*l);
+    c.globalAlpha=l;c.drawImage(brilloCoche(),X-20,COCHE_Y+H*.37-30);c.globalAlpha=1;
     for(const [a,b] of PUERTAS)spr(ambar,X+(a+b)/2*W,COCHE_Y+H*.45,34,58,.45*l*(.4+.6*abre));
    }
    const cola=x+formacion.at(-1).x0;spr(GLOW.rojo,cola+6,COCHE_Y+H*.55,30,30,.9*l);
   });
  }
+ // Brillo de las ventanillas de un coche, sumado una sola vez: un dibujo por coche en vez de nueve.
+ let brillo=null;
+ const brilloCoche=()=>brillo??=mk(COCHE[0]+40,60,g=>{
+  const sp=(x,y,w,h,a)=>{g.globalAlpha=a;g.drawImage(ambar,x-w/2,y-h/2,w,h)};
+  g.globalCompositeOperation='lighter';
+  sp(20+COCHE[0]/2,30,COCHE[0]*1.05,52,.22);
+  for(const [a,b] of VENTANAS)sp(20+(a+b)/2*COCHE[0],30,(b-a)*COCHE[0]*2.2,30,.55);
+ });
  // Andén elevado delante de la formación, con la línea amarilla y el brillo de la lluvia.
  const plataforma=mk(700,24,g=>{
   const d=g.createLinearGradient(0,0,0,24);d.addColorStop(0,'#3b3a3f');d.addColorStop(.12,'#17161b');d.addColorStop(1,'#0b0a0e');

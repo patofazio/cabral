@@ -488,10 +488,11 @@ function shoot(){
  if(botin>0){ // sin enemigos nada tapa los premios, y alcanza con tirar cerca
   const d=drops.find(d=>d.box&&px>d.box.x-26&&px<d.box.x+d.box.w+26&&py>d.box.y-26&&py<d.box.y+d.box.h+26);if(d){collect(d);stat.hits++;return}
  }
- const list=[...foes.filter(f=>!f.dead&&f.pose),...covers.filter(v=>v.hp>0),...drums.filter(b=>b.hp>0),...drops,...(camion?[{Z:CALLE,camion:true}]:[])].sort((p,q)=>p.Z-q.Z);
+ const list=[...foes.filter(f=>!f.dead&&f.pose),...covers.filter(v=>v.hp>0),...drums.filter(b=>b.hp>0),...drops,...(camion?[{Z:CALLE,camion:true}]:[]),...Misiones.blancos()].sort((p,q)=>p.Z-q.Z);
  let power=1;
  for(const o of list){
   const X=worldX(px,o.Z),Y=worldY(py,o.Z);
+  if(o.blanco){if(o.blanco(px,py))return;continue}
   if(o.camion){if(!balaEnCamion(X,Y))continue;hitFx('metal',X,Y,o.Z-1);SFX.impact('metal',panOf(X));return}
   if(o.d){ // cobertura
    if(!inCover(o,px,py))continue;
@@ -561,6 +562,7 @@ $('#ammo').innerHTML='<i></i>'.repeat(15);
 const MENUS=['ready','prize','perk','parte','win','lost']; // pantallas con música
 const musica=()=>{
  const activo=state==='play'&&!muerte,duelo=activo&&boss?.kind==='jefe'&&opciones.musicaJefe;
+ if(!activo)SFX.murmullo(0); // el andén se calla en los menús y al caer
  SFX.scene(activo,inside());
  SFX.music(MENUS.includes(state)||activo&&(opciones.combate||duelo),duelo?'duelo':state,duelo?boss.phase:0);
 };
@@ -640,6 +642,7 @@ function press(k){
  if(keys.has(k))return;
  if(muerte>0&&state==='play'&&k!=='Escape'){if(muerte>.9&&['Enter','Space','fire'].includes(k))muerte=9;return} // saltear la caída
  if(panelAbierto()){if(k==='Escape')cerrarPanel();return}
+ if(Misiones.enCine()&&state==='play'&&!['Escape','KeyP','KeyM','KeyN'].includes(k)){if(['Enter','Space','fire'].includes(k))Misiones.saltarCine();return}
  if(cine&&state==='play'&&!['Escape','KeyP','KeyM','KeyN'].includes(k)){keys.add(k);if(cine.t>(k==='fire'?1.2:.3)&&['Enter','Space','fire'].includes(k))terminarCine();return}
  if(k==='KeyN')$('#music').click();
  if(k==='KeyM')$('#sound').click();
@@ -700,6 +703,7 @@ function tick(rdt){
  if(state==='win'){time+=rdt;camera(rdt);tickJets(rdt);stepFx(rdt);return}
  if(state!=='play')return;
  if(cine){pasoCine(rdt);return}
+ if(Misiones.enCine()){Misiones.pasoCine(rdt);return}
  pasoImpacto(rdt);
  freeze-=rdt;slow-=rdt;const dt=rdt*(freeze>0?.04:slow>0||muerte>0?.32:1);time+=dt;
  Instruccion.paso(dt);advanceStage(dt);Misiones.paso(dt,rdt);camera(rdt);pasoFuria(rdt);pasoRadio(rdt);intro=Math.max(0,intro-dt);if(announce&&(announce.life-=rdt)<=0)announce=null;

@@ -1,6 +1,7 @@
 'use strict';
 // Efectos grabados, síntesis y partitura con muestras locales.
 const SFX=(()=>{
+ let murmullo=null;
  let ac,master,rev,musicBus,sfxBus,noise,muted=false,vol=[.8,1,1],mt=null,nextNote=0,step=380,tema="ready",fase=0,foley,banco,tocar,clima;
  const R=(a,b)=>a+Math.random()*(b-a);
  function init(){
@@ -195,6 +196,30 @@ const SFX=(()=>{
     b.frequency.setValueAtTime(f1,t);b.frequency.exponentialRampToValueAtTime(f2,t+pk);b.frequency.exponentialRampToValueAtTime(f3,t+len);s.playbackRate.setValueAtTime(1.15,t+pk*.8);s.playbackRate.linearRampToValueAtTime(.6,t+pk*1.4+.2);s.connect(b).connect(a).connect(g);s.start(t,Math.random());s.stop(t+len)};
    layer(140,520,70,1.5,.6,'lowpass');layer(260,1150,160,.75,1.1,'bandpass');
    const o=ac.createOscillator(),og=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(95,t);o.frequency.setValueAtTime(95,t+pk*.8);o.frequency.exponentialRampToValueAtTime(48,t+pk*1.5+.3);og.gain.value=.10;o.connect(og).connect(g);o.start(t);o.stop(t+len)}),
+  // ── Último tren: andén, frenos, puertas, altavoces y percusión de la partida ──
+  // Bocina a lo lejos, para la viñeta: el mismo acorde, más grave, apagado y con eco.
+  bocinaLejana:on(()=>{const o=out(.35,.9),lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.connect(o);
+   for(const at of [0,.9])for(const f of [196,247,294])tn(lp,{f:f*.98,f2:f*.94,type:'triangle',a:.18,d:1.1,v:.06,at})}),
+  // Frenos neumáticos: el resoplido del aire y un chirrido metálico corto.
+  frenos:on((pan,fuerza=1)=>{const o=out(pan,.35);nz(o,{f:5200,f2:2600,type:'highpass',v:.28*fuerza,a:.02,d:1.1});nz(o,{f:900,f2:300,v:.18*fuerza,d:.5});
+   tn(o,{f:R(1900,2300),f2:R(1500,1700),type:'triangle',v:.05*fuerza,a:.05,d:.6})}),
+  // Puertas corredizas que se cierran: aire y golpe de la hoja.
+  puertas:on(pan=>{const o=out(pan,.3);nz(o,{f:3200,f2:1600,type:'bandpass',q:.7,v:.2,a:.05,d:.45});nz(o,{f:420,f2:140,v:.45,d:.16,at:.48});tn(o,{f:95,f2:52,v:.32,d:.15,at:.48})}),
+  // Altavoces de la estación: tres notas y una voz que no se entiende, rebotando en el hall.
+  altavoz:on(()=>{const o=out(-.1,.95),bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1300;bp.Q.value=.9;bp.connect(o);
+   [[659,0],[523,.32],[392,.64]].forEach(([f,at])=>tn(bp,{f,type:'triangle',v:.09,d:.6,at}));
+   for(let i=0;i<14;i++){const at=1.15+i*.13+R(0,.04);tn(bp,{f:R(160,240),f2:R(140,200),type:'sawtooth',v:R(.025,.045),d:.1,at});nz(bp,{f:R(800,2400),type:'bandpass',q:3,v:.03,d:.08,at})}}),
+  // Percusión de la partida: bombo de guerra y caja. El acento marca el compás.
+  tambor:on(acento=>{const o=out(0,.25);tn(o,{f:acento?96:84,f2:42,v:acento?.42:.28,d:.32});nz(o,{f:240,f2:90,v:acento?.3:.18,d:.18});if(acento)nz(o,{f:2200,type:'bandpass',q:.8,v:.12,d:.1,at:.01})}),
+  // Murmullo de la gente en el andén: un lazo de ruido filtrado que sube y baja con el embarque.
+  murmullo(nivel){if(!ready()&&nivel>0)return;if(!ac)return;
+   if(!murmullo){const n=ac.createBufferSource(),b=ac.createBiquadFilter(),b2=ac.createBiquadFilter(),g=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain();
+    n.buffer=noise;n.loop=true;b.type='bandpass';b.frequency.value=650;b.Q.value=.8;b2.type='lowpass';b2.frequency.value=1800;g.gain.value=0;
+    lfo.frequency.value=.37;lg.gain.value=180;lfo.connect(lg).connect(b.frequency);n.connect(b).connect(b2).connect(g).connect(out(-.15,.6));n.start();lfo.start();murmullo=g}
+   murmullo.gain.setTargetAtTime(Math.max(0,nivel)*.09,ac.currentTime,.4)},
+  // Bomba del zapador: dos tonos agudos, distintos del pitido de las granadas.
+  bomba:on(u=>{const o=out(0,.15),f=1500+900*u;tn(o,{f,type:'square',v:.07+.05*u,d:.05});tn(o,{f:f*1.26,type:'square',v:.06+.05*u,d:.05,at:.07})}),
+  apaga:on(pan=>{const o=out(pan,.2);nz(o,{f:3800,f2:300,type:'bandpass',q:.8,v:.3,d:.6,a:.02});tn(o,{f:900,f2:120,type:'triangle',v:.08,d:.35})}),
   radio:on(()=>{const o=out(.2,.1);tn(o,{f:1250,type:'square',v:.05,d:.06});tn(o,{f:1650,type:'square',v:.05,d:.09,at:.1});nz(o,{f:1800,type:'bandpass',q:2.5,v:.16,d:.16,at:.22});tn(o,{f:1250,type:'square',v:.04,d:.05,at:.46})}),
   fall:on(pan=>{const o=out(pan,.3);tn(o,{f:1700,f2:420,v:.09,d:.55,a:.05})}),
   empty:on(()=>{nz(out(0),{f:3000,type:'bandpass',q:3,v:.3,d:.03})}),

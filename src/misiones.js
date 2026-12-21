@@ -23,7 +23,7 @@ const Misiones=(()=>{
  const activa=()=>!!actual&&!Instruccion.activa();
  const llamar=(fn,...a)=>activa()?actual[fn]?.(...a):undefined;
  function nivel(){
-  actual=campaign&&!challenge?definiciones[sc.id]||null:null;motivoDerrota=null;
+  actual=campaign&&!challenge?definiciones[sc.id]||null:null;motivoDerrota=null;if(escena&&!cine)delete document.body.dataset.cine;escena=null;
   callar();
   if(actual)actual.nivel?.();
  }
@@ -53,6 +53,16 @@ const Misiones=(()=>{
  const perdida=()=>{const m=llamar('perdida')||null;if(m)motivoDerrota=m;return m};
  const motivo=()=>state==='lost'||state==='play'?motivoDerrota:null;
  const resistencia=()=>llamar('resistencia')??null;
+ // Cinemáticas de misión: congelan la simulación desde el primer cuadro y se saltean con Enter,
+ // Espacio, clic o el mando. {T, dibujar(t), fin()}.
+ let escena=null;
+ const enCine=()=>!!escena;
+ function iniciarCine(e){escena={t:0,...e};callar();document.body.dataset.cine='1'}
+ function pasoCine(dt){if(!escena)return;escena.t+=dt;escena.paso?.(escena.t,dt);if(escena.t>=escena.T)saltarCine(true)}
+ function saltarCine(fin){if(!escena||!fin&&escena.t<.4)return;const e=escena;escena=null;if(!cine)delete document.body.dataset.cine;e.fin?.()}
+ const dibujarCine=()=>escena?.dibujar(escena.t);
+ // Blancos propios de la misión para el disparo: [{Z,blanco(px,py)→true si lo alcanzó}].
+ const blancos=()=>llamar('blancos')||[];
  // Enemigos con una tarea de la misión: la definición decide cómo se mueven y disparan.
  const pensar=(f,dt)=>actual?.pensar?.(f,dt)??{H:.86,L:0,gun:.35};
  const cierre=n=>llamar('cierre',n);
@@ -70,7 +80,8 @@ const Misiones=(()=>{
    const w=(clamp(r,0,1)*100).toFixed(1)+'%',i=vida.querySelector('i');if(i.style.width!==w)i.style.width=w;
    vida.classList.toggle('critica',r<.35);
   }
-  const el=$('#radioMision'),en=activa()&&state==='play'&&!muerte&&!cine&&enAire;
+  const el=$('#radioMision'),en=activa()&&state==='play'&&!muerte&&!cine&&!escena&&enAire;
+  el.dataset.voz=enAire?.quien||'';
   if(!en){if(!el.hidden)el.hidden=true;return}
   if(el.hidden||el.dataset.t!==enAire.texto){
    el.dataset.t=enAire.texto;el.querySelector('small').textContent='RADIO · '+enAire.quien;
@@ -79,6 +90,6 @@ const Misiones=(()=>{
   }
   el.classList.toggle('sale',enAire.t<.35);
  }
- return {registrar,activa,nivel,oleada,paso,hablar,callar,objetivo,progreso,cumplida,pensar,cierre,perdida,motivo,resistencia,fondo,piso,guardar,restaurar,hud,
+ return {registrar,activa,nivel,oleada,paso,hablar,callar,objetivo,progreso,cumplida,pensar,cierre,perdida,motivo,resistencia,blancos,cine:iniciarCine,enCine,pasoCine,saltarCine,dibujarCine,fondo,piso,guardar,restaurar,hud,
   get radio(){return enAire?.texto||''},get id(){return activa()?sc.id:null}};
 })();

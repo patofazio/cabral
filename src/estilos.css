@@ -58,6 +58,8 @@ aside:empty{display:none}aside.peligro,aside.seco{color:#ffe4b3}aside.peligro:be
 #radioMision{margin-top:1cqw;max-width:26cqw;padding:.42cqw .9cqw .5cqw .75cqw;background:linear-gradient(90deg,#050b13e6,#050b13b8 82%,transparent);border-left:.24cqw solid #9fe3ff;letter-spacing:0;transition:opacity .3s}
 #radioMision small{display:block;font:bold .7cqw Consolas,monospace;letter-spacing:.16em;color:#9fe3ff;margin-bottom:.2cqw}
 #radioMision span{display:block;font:600 1.02cqw/1.35 system-ui,sans-serif;color:#eef5fa;text-shadow:0 1px 3px #000}
+#radioMision[data-voz=GUARDA],#radioMision[data-voz=MAQUINISTA]{border-left-color:#ffbf57}#radioMision[data-voz=GUARDA] small,#radioMision[data-voz=MAQUINISTA] small{color:#ffbf57}
+#radioMision[data-voz^=LEGIÓN]{border-left-color:#ff5546;background:linear-gradient(90deg,#1a0607e6,#1a0607b8 82%,transparent)}#radioMision[data-voz^=LEGIÓN] small{color:#ff7a6a}#radioMision[data-voz^=LEGIÓN] span{font-style:italic;color:#f3d6d2}
 #radioMision.entra{animation:radioEntra .28s ease-out}
 #radioMision.sale{opacity:0}
 @keyframes radioEntra{from{opacity:0;transform:translateX(-1.2cqw)}}

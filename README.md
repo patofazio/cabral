@@ -14,7 +14,9 @@ Para compartirlo como un solo archivo, corré `npm run build` y pasá `dist/CABR
 
 **Alpha 2.** En la **Oleada 2** la barra muestra cuánta gente subió. Mirá los carteles **OESTE** y **ESTE** sobre los arcos: si se ponen rojos, hay un asaltante parado delante y el embarque se frena. Traen pavés: esperá a que se asomen para tirarles a la cabeza, partiles el escudo a tiros o tirales una granada. La oleada termina con el último pasajero arriba y la plaza limpia. 
 
-**Alpha 3.** En la **Oleada 3** el tren arranca. Mirá la barra **TREN** bajo el objetivo: si un saboteador llega a un arco y se arrodilla, el cartel dice **CARGA** y tenés unos segundos para bajarlo antes de que explote. Desde la segunda ola los cubre un escudero. Ganás cuando el tren sale de la estación. Si caés o el tren queda destruido, **Reintentar** te devuelve al tren detenido.
+**Alpha 3.** En la **Oleada 3** el tren arranca. Mirá la barra **TREN** bajo el objetivo. El **zapador** se reconoce por la bomba con luz roja que lleva en las manos y el ícono sobre la cabeza. Cuando se arrodilla, el cartel del arco dice **BOMBA** y tenés unos segundos antes de que la tire contra la reja: bajalo o pegale a la bomba para que le estalle en las manos. Desde la segunda ola lo cubre un escudero. Ganás cuando el tren sale de la estación. Si caés o el tren queda destruido, **Reintentar** te devuelve al tren detenido.
+
+**Alpha 4 y 5.** Al salir el tren aparece una viñeta con los resultados de la misión y la bonificación por proteger el tren: se saltea con Enter, Espacio, clic o el mando. Escuchá los altavoces de la estación, el murmullo del andén y la percusión que se acelera con la partida.
 
 ### 1.9.5 · Racha de fuego (versión estable)
 

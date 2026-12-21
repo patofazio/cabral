@@ -86,7 +86,7 @@ const pruebas={
    SFX.mute(true);const o={},radios=new Set();
    // Sin responder: los asaltantes cortan los accesos y el embarque se detiene, sin bajar.
    jugarNivel(1,2);let max=0,bajo=false;
-   for(let i=0;i<30*75;i++){hp=100;tick(1/30);if(Evacuacion.avance<max)bajo=true;max=Math.max(max,Evacuacion.avance)}
+   for(let i=0;i<30*75;i++){hp=100;camion=null;tick(1/30);if(Evacuacion.avance<max)bajo=true;max=Math.max(max,Evacuacion.avance)}
    hud();o.quieto=[bajo,Evacuacion.cortados.join(),max<.6,$('#left').textContent.includes('CORTADO'),state,transition];
    // Matando a todos apenas aparecen, la oleada no termina antes de que suba la gente.
    jugarNivel(1,2);let antes=null;
@@ -105,13 +105,14 @@ const pruebas={
  },
  'último tren: el pavés frena las balas de frente, la cabeza asomada se puede bajar y una granada se lo arranca':async b=>{
   const r=await b.ev(`(()=>{
-   SFX.mute(true);jugarNivel(1,2);const o={};let f=null;
+   SFX.mute(true);entrada='teclado';jugarNivel(1,2);const o={};let f=null;
    for(let i=0;i<30*20&&!f;i++){hp=100;camion=null;tick(1/30);for(const g of foes)if(!g.dead&&!g.tarea)damage(g,1000,true);f=foes.find(g=>!g.dead&&g.tarea?.en)}
    if(!f)throw Error('No se plantó ningún escudero');
-   f.tm=99;f.tarea.rafaga=0;for(let i=0;i<20;i++){hp=100;tick(1/30)}draw();
+   const solo=()=>{for(const g of foes)if(g!==f&&!g.dead)damage(g,1000,true)}; // nadie más en la línea de tiro
+   f.tm=99;f.tarea.rafaga=0;for(let i=0;i<20;i++){hp=100;tick(1/30);solo()}draw();
    const tirarA=(x,y)=>{aim.x=x;aim.y=y;bloom=0;fire=0;shoot()};
    const b=cajaPaves(f),vida=f.hp;
-   for(let i=0;i<4;i++)tirarA(b.x+b.w/2,b.y+b.h*.55);
+   for(let i=0;i<4;i++)tirarA(b.x+b.w/2,b.y+b.h*.2); // arriba: el centro puede quedar detrás de una barrera de la plaza
    o.frena=[f.hp===vida,f.paves.hp<f.paves.max,!f.paves.caido,!!foes.find(g=>g===f&&!g.dead)];
    // Se asoma a tirar: la cabeza queda por encima del pavés.
    f.tarea.rafaga=4;f.next=9;for(let i=0;i<12;i++){hp=100;tick(1/30)}draw();
@@ -121,11 +122,27 @@ const pruebas={
    jugarNivel(1,2);f=null;
    for(let i=0;i<30*20&&!f;i++){hp=100;camion=null;tick(1/30);f=foes.find(g=>!g.dead&&g.tarea?.en)}
    f.hp=f.max=999;explode(f.X,.3,f.Z+.4,1);o.granada=[f.paves.caido,!f.dead];
+   // A tiros se parte en dos, y el escudero no se queda parado: deja el arco y busca otra cobertura.
+   jugarNivel(1,2);f=null;
+   for(let i=0;i<30*20&&!f;i++){hp=100;camion=null;tick(1/30);f=foes.find(g=>!g.dead&&g.tarea?.en)}
+   f.tm=99;f.tarea.rafaga=0;for(let i=0;i<10;i++){hp=100;tick(1/30);solo()}
+   // Cuenta solo los tiros que pegaron en el escudo: a veces se cruza otro soldado.
+   let tiros=0,intentos=0;while(!f.paves.caido&&intentos++<40){draw();const c2=cajaPaves(f),antes=f.paves.hp;tirarA(c2.x+c2.w/2,c2.y+c2.h*.2);if(f.paves.hp<antes||f.paves.caido)tiros++}
+   const xAntes=f.X;for(let i=0;i<45;i++){hp=100;tick(1/30)}
+   o.rompe=[f.paves.partido,tiros<=Math.ceil(PAVES.hp/weapon().power)?true:'tiros '+tiros,!f.tarea,Math.abs(f.X-xAntes)>.3||!!f.cv];
+   // El zapador: pegarle a la bomba que tiene en las manos la hace estallar y lo mata.
+   jugarNivel(1,3);let z=null;
+   for(let i=0;i<30*30&&!z;i++){hp=100;camion=null;tick(1/30);for(const g of foes)if(!g.dead&&!g.tarea)damage(g,1000,true);z=foes.find(g=>!g.dead&&g.tarea?.sabotaje&&g.tarea.fase==='arma')}
+   draw();const bomba=z.tarea.bomba,integra=Ferrocarril.integridad;tirarA(bomba.x+bomba.w/2,bomba.y+bomba.h/2);
+   for(let i=0;i<60;i++){hp=100;tick(1/30)}
+   o.bomba=[!!z.dead,z.tarea.solto,Ferrocarril.integridad===integra];
    inicio();return o;
   })()`);
   igual(r.frena,[true,true,true,true]);
   igual([r.asoma,r.cabeza],[true,true]);
   igual(r.granada,[true,true]);
+  igual(r.rompe,[true,true,true,true]);
+  igual(r.bomba,[true,true,true]);
  },
  'último tren: el tren sale con los saboteadores a raya y las cargas lo destruyen si nadie responde':async b=>{
   const r=await b.ev(`(()=>{
@@ -135,17 +152,18 @@ const pruebas={
    for(let i=0;i<30*100&&state==='play';i++){hp=100;tick(1/30);hud();if(Ferrocarril.integridad<1&&!bajo)bajo=$('#resistenciaMision i').style.width}
    o.pierde=[state,$('#message').textContent,parseFloat(bajo)<100,Ferrocarril.progreso()<1];
    // Respondiendo: el tren sale, los que quedan se repliegan sin contar como bajas y la oleada se gana.
-   jugarNivel(1,3);const radios=new Set();let integra=1,fuera=0;
-   for(let i=0;i<30*120&&!transition;i++){hp=100;tick(1/30);if(Misiones.radio)radios.add(Misiones.radio);
+   jugarNivel(1,3);const radios=new Set();let integra=1,fuera=0,vineta=0,antesVineta=0;
+   for(let i=0;i<30*130&&!transition;i++){if(Misiones.enCine()&&!vineta){vineta=1;antesVineta=points;draw();if(!transition&&state!=='play')break}hp=100;tick(1/30);if(Misiones.radio)radios.add(Misiones.radio);
     if(i===300){aim.x=808;aim.y=540;for(let k=0;k<8;k++){bloom=0;fire=0;shoot()}integra=Ferrocarril.integridad}
-    for(const f of foes){const t=f.tarea;if(f.dead||t?.retira)continue;if(t?.sabotaje?t.planta&&t.t>1.5:f.age>3)damage(f,1000,true)}}
+    for(const f of foes){const t=f.tarea;if(f.dead||t?.retira)continue;if(t?.sabotaje?t.fase==='arma'&&t.t>1.5:f.age>3)damage(f,1000,true)}}
    hud();o.gana=[!!transition,Ferrocarril.progreso(),Ferrocarril.integridad,integra,$('#left').textContent,foes.filter(f=>!f.dead).length];
-   o.radio=[...radios].some(t=>t.startsWith('El tren salió'));
+   o.radio=[...radios].some(t=>t.startsWith('¡Salió!'));o.vineta=[vineta];
    inicio();return o;
   })()`);
   igual(r.pierde,['lost','EL TREN NO SALIÓ',true,true]);
   igual(r.gana,[true,1,1,1,'EL TREN SALIÓ',0]);
   assert.ok(r.radio,'falta la radio de la victoria');
+  igual(r.vineta,[1]);
  },
  'último tren: hay punto de control antes de la salida y el reintento vuelve al tren detenido':async b=>{
   igual(await b.ev(`(()=>{

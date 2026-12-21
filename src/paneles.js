@@ -30,8 +30,9 @@ const htmlNiveles=()=>'<p>Elegí una oleada para practicar con el arma del nivel
   ['Furia','Con la barra llena, activala para tener balas infinitas y daño doble.'],
   ['Apoyo aéreo','Cuando esté listo, apuntá al objetivo y pedí el bombardeo.']
  ].map(([titulo,dato])=>'<dt>'+titulo+'</dt><dd>'+dato+'</dd>').join('')+'</dl>'
- +routeIds.map((id,i)=>'<div class="nivel"><span>'+ROMANOS[i]+' · '+SCENES[id].name+'<small>'+weapon(i+1).name+'</small></span>'
- +Array.from({length:roundsPerStage},(_,o)=>'<button type="button" data-n="'+(i+1)+'" data-o="'+(o+1)+'" aria-label="Nivel '+(i+1)+', oleada '+(o+1)+'">OLEADA '+(o+1)+'</button>').join('')+'</div>').join('');
+ +routeIds.map((id,i)=>'<div class="nivel"><span>'+ROMANOS[i]+' · '+SCENES[id].name+'<small>'+weapon(i+1).name+(OLEADAS_MISION[id]?' · ÚLTIMO TREN':'')+'</small></span>'
+ +Array.from({length:roundsPerStage},(_,o)=>{const m=OLEADAS_MISION[id]?.[o],nombre='Nivel '+(i+1)+', oleada '+(o+1)+(m?': '+m:'');
+  return '<button type="button" data-n="'+(i+1)+'" data-o="'+(o+1)+'" aria-label="'+nombre+'"'+(m?' title="'+m+'"':'')+'>OLEADA '+(o+1)+'</button>'}).join('')+'</div>').join('');
 const DESLIZABLES=[['general','Volumen general'],['efectos','Efectos'],['musica','Música']];
 const LLAVES=[
  ['escenarios25','Escenarios en 2.5D','Sombras, reflejos y profundidad. Mantené B en el teclado para ver la escena clásica.'],
