@@ -11,9 +11,8 @@ RAIZ = Path(__file__).resolve().parent.parent
 VISTA = 900
 # columnas, filas, escala del atlas, y por cuadro: ancla y punto de interés (boca del arma o mano)
 HOJAS = {
-    'guardia': (3, 2, .8, [((148, 283), (257, 124)), ((495, 272), (317, 160)), ((745, 283), None),
-                          ((148, 550), (145, 437)), ((420, 552), (590, 447)), ((740, 585), None)]),
-    'trinchera': (2, 2, .8, [((224, 235), None), ((677, 235), None), ((224, 528), None), ((673, 540), None)]),
+    'atacante': (4, 2, .9, [((133, 282), None), ((379, 282), None), ((555, 277), (504, 69)), ((792, 272), (697, 88)),
+                           ((100, 585), (166, 484)), ((325, 583), (393, 479)), ((555, 563), (640, 541)), ((792, 566), None)]),
     'asaltante': (3, 2, .9, [((155, 285), None), ((475, 287), None), ((760, 287), None),
                             ((150, 580), (240, 367)), ((445, 583), None), ((755, 550), None)]),
     'cuadrilla': (3, 2, .95, [((140, 278), None), ((430, 278), None), ((735, 272), (880, 103)),
@@ -101,7 +100,14 @@ def insignia(p, alfa):
         p[zona] = np.where(m[..., None], luz * np.array([150, 26, 22]), p[zona])
 
 
+def congreso():
+    """Segunda pintura del fondo de la Plaza, solo la franja del edificio."""
+    img = Image.open(RAIZ / 'arte/nano-banana/congreso_roto.jpg').convert('RGB').resize((1672, 941), Image.LANCZOS)
+    img.crop((0, 0, 1672, 560)).save(RAIZ / 'assets/congreso_roto.webp', 'WEBP', quality=84, method=6)
+
+
 def main():
+    congreso()
     tabla = {'giro': giro()}
     for nombre, (cols, filas, k, puntos) in HOJAS.items():
         img = Image.open(RAIZ / 'arte/nano-banana' / (nombre + '.jpg'))
@@ -118,6 +124,8 @@ def main():
             a, rgb = limpiar(alfa[y0:y1, x0:x1]), p[y0:y1, x0:x1].copy()
             if nombre == 'asaltante':
                 insignia(rgb, a)
+            if nombre in ('asaltante', 'atacante'):  # uniforme negro de noche: levantar las sombras
+                rgb = 255 * (rgb / 255) ** .74
             ys, xs = np.where(a > .1)
             bx, by, bx1, by1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
             # Alfa premultiplicado al reducir, para que el borde no traiga color de afuera.

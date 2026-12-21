@@ -18,3 +18,25 @@ CABRAL cinematic comic art. Hand-painted gritty military graphic novel in Buenos
 ```text
 One horizontal full bleed 4:3 cinematic illustrated comic panel from the Argentine military graphic novel CABRAL. Rainy night in Buenos Aires, Plaza del Congreso. An imposing recognizable Argentine National Congress with its green copper dome in the upper center, grand neoclassical portico, ornate columns and the quadriga. Low dramatic perspective from the wet stone steps directly below the portico. A ragged hole has been blasted through the bronze entrance doors, spilling warm amber light, smoke and dust onto the steps. Two Argentine defenders seen from behind moving up toward the opening on the right, one helping the other climb over fractured fluted marble column drums. Dark green modern helmets with sky blue bands, rain-soaked uniforms. One Argentine light blue and white flag to the left catches the firelight. Blue-black thunderclouds, orange reflections on wet steps and falling embers. A moment of quiet after the siege. Compose the dome, opening and soldiers within the central 70 percent of the painting, keep bottom quarter dark wet pavement and rubble for future captions. Painterly realist comic art with intricate ink linework, deep shadows, visible brush texture, strong atmospheric perspective. No text, no lettering, no panels, no caption, no watermark, no UI.
 ```
+
+## Congreso dañado, calzado con el fondo · congreso_roto.png
+
+La guía es `assets/plaza.webp`. El juego revela esta versión por zonas, con cada impacto.
+
+```text
+Edit the attached picture. Keep the EXACT same camera, framing, composition, perspective, building geometry, position of every column, window, lamp, flag, tree and stair: it must overlay pixel-perfect on the original. Only change the condition of the Argentine National Congress building: it has been heavily shelled. All over the whole facade: large irregular shell craters with exposed brick and bent rebar, broken cornices and balustrades, chipped and cracked columns, blown-out windows with black interiors and fire glowing inside, black soot stains rising above every window, cracked pediment, broken steps with rubble, small flames licking from openings. The damage must cover the left wing, right wing, both corner pavilions, the central portico, the pediment and the stairs evenly. The silhouette of the building, the dome and the sky stay the same. Same rainy night lighting, same painterly military graphic novel style, same colors in undamaged stone. No people, no text.
+```
+
+## Atacantes de espaldas · atacante.png
+
+```text
+The attached sheet shows an enemy soldier seen from behind (black helmet, black uniform, dark backpack, red scarf). Draw a NEW game sprite sheet of the same army, SEEN FROM BEHIND, exact grid of 3 columns by 2 rows, six equal cells, on a perfectly uniform flat pure magenta #FF00FF background. No grid lines, no scenery, no floor, no shadows, no text, no white outline, NO flags or patches on the uniform.
+Full body including boots in every cell, same scale, feet near the bottom of the cell.
+Row 1, left: rifleman running to the RIGHT seen from side-back, left leg forward, black assault rifle in both hands.
+Row 1, center: same run, right leg forward, opposite stride.
+Row 1, right: rifleman BACK VIEW kneeling on one knee, aiming his rifle AWAY from the viewer into the distance, slightly up and to the right. We see his back and backpack.
+Row 2, left: sapper running straight AWAY from the viewer, full BACK VIEW, left leg lifted behind, carrying a big satchel bomb with a glowing red light in his right hand, no rifle.
+Row 2, center: same sapper running straight away, full back view, right leg lifted behind, opposite stride.
+Row 2, right: same sapper BACK VIEW crouching down on both knees, placing the satchel bomb with the red light on the ground in front of him to the right side so the bomb is visible.
+Style: realistic hand-painted military graphic novel, deep ink shadows, cold blue moonlight, warm amber rim light.
+```

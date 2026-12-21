@@ -12,6 +12,7 @@
     cierre(n)          la oleada n terminó con victoria
     perdida()          texto de derrota propio de la misión (por ejemplo, el tren destruido), o null
     resistencia()      0..1 de lo que hay que proteger, para su barra, o null
+    protege            nombre de esa barra (por defecto, TREN)
     fondo() piso()     capas gráficas, en la vista 2.5D y en la clásica
     objetos()          [[Z,dibujar,dato]] que se ordenan por distancia con coberturas y enemigos
     guardar() restaurar(datos)   estado para los puntos de control */
@@ -54,6 +55,7 @@ const Misiones=(()=>{
  const perdida=()=>{const m=llamar('perdida')||null;if(m)motivoDerrota=m;return m};
  const motivo=()=>state==='lost'||state==='play'?motivoDerrota:null;
  const resistencia=()=>llamar('resistencia')??null;
+ const protege=()=>activa()&&actual.protege||'TREN';
  // Cinemáticas de misión: congelan la simulación desde el primer cuadro y se saltean con Enter,
  // Espacio, clic o el mando. {T, dibujar(t), fin()}.
  let escena=null;
@@ -111,6 +113,7 @@ const Misiones=(()=>{
   const r=resistencia(),vida=$('#resistenciaMision');
   if(vida.hidden!==(r===null))vida.hidden=r===null;
   if(r!==null){
+   const cartel=vida.querySelector('small');if(cartel.textContent!==protege())cartel.textContent=protege();
    const w=(clamp(r,0,1)*100).toFixed(1)+'%',i=vida.querySelector('i');if(i.style.width!==w)i.style.width=w;
    vida.classList.toggle('critica',r<.35);
   }
@@ -126,6 +129,6 @@ const Misiones=(()=>{
   }
   el.classList.toggle('sale',enAire.t<.35);
  }
- return {registrar,placa,activa,nivel,oleada,paso,onda,iluminacion,frente,aviso,hablar,callar,objetivo,progreso,cumplida,pensar,cierre,perdida,motivo,resistencia,blancos,cine:iniciarCine,enCine,pasoCine,saltarCine,dibujarCine,fondo,piso,objetos,guardar,restaurar,hud,
+ return {registrar,placa,activa,nivel,oleada,paso,onda,iluminacion,frente,aviso,hablar,callar,objetivo,progreso,cumplida,pensar,cierre,perdida,motivo,resistencia,protege,blancos,cine:iniciarCine,enCine,pasoCine,saltarCine,dibujarCine,fondo,piso,objetos,guardar,restaurar,hud,
   get radio(){return enAire?.texto||''},get id(){return activa()?sc.id:null}};
 })();

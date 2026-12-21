@@ -20,9 +20,9 @@ Entrá a **Entrenamiento → Salón del Congreso** para elegir una oleada. En ca
 
 Entrá a **Entrenamiento → Plaza del Congreso** para elegir una oleada. En campaña llegás después de Avenida de Mayo.
 
-1. **Las escalinatas.** Defendé los tres puestos de bandera celeste y blanca. Los atacan lanzacohetes que entran corriendo por los costados y se arrodillan de espaldas a vos. Bajalos antes de que se cierre el reloj que llevan sobre la cabeza. Cada aliado en pie te ayuda con fuego de apoyo.
+1. **Fuego sobre el Congreso.** Los enemigos que te dan la espalda le tiran al edificio. Bajalos primero y cuidá la barra **CONGRESO**: el daño no se recupera. Antes de cada cohete se cierra un reloj sobre la cabeza del que tira.
 2. **Fuego de mortero.** Buscá el reflejo rojo de los binoculares en las ventanas del Congreso. Son cuatro observadores. Salí de la zona de impacto o rodá. Donde ya cayeron escombros, podés agacharte sin disparar para protegerte.
-3. **Última defensa.** Tras el primer ataque llegan tres grupos más. Conservá al menos un puesto hasta que se abra la entrada. La campaña guarda al comenzar la oleada.
+3. **Última defensa.** Algunos corren con una bomba hacia la puerta. Es lo que más daño hace, y si les pegás en camino les explota encima. Después llegan tres grupos más. La campaña guarda al comenzar la oleada.
 
 ### 2.0 Beta 2 · Luces en la avenida (cerrada)
 

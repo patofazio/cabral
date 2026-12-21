@@ -287,37 +287,49 @@ const pruebas={
   })()`);
   igual(r,[true,8,'blindado',2,0,'avenida',3,2,'capitan',true,true,'prize']);
  },
- 'Bajo la cúpula: defensa, mortero, observadores, pérdida y control':async b=>{
+ 'Bajo la cúpula: atacan el Congreso, se los frena, bomba en la puerta, pérdida y control':async b=>{
   const r=await b.ev(`(()=>{
    const anterior=store.get(PARTIDA),o=[];
    const avanzar=n=>{for(let i=0;i<n;i++)Misiones.paso(1/30)};
-   const exponer=()=>{intro=0;for(const f of foes){f.X=2;f.Z=12;f.st='peek';f.vis=1}};
    try{
-    // El lanzacohetes entra corriendo, se arrodilla de cara a su puesto y cae de un tiro a la cabeza.
-    jugarNivel(4,1);exponer();avanzar(150);
-    const a=BajoCupula.asaltantes[0],t=Misiones.blancos().find(b=>b.asaltante);
-    o.push(a.st,a.i!==1&&Math.sign(a.X)===-a.d);
+    // El lanzacohetes entra, apunta de espaldas hacia su blanco y cae sin llegar a tirar.
+    jugarNivel(4,1);intro=0;avanzar(130);
+    const a=BajoCupula.atacantes[0],t=Misiones.blancos().find(b=>b.asaltante);
+    o.push(a.tipo,a.st);
     for(let i=0;i<9;i++)t.blanco(t.centro.x,t.centro.y);
-    o.push(a.st,Misiones.guardar().salvados);
-    // Sin respuesta, el cohete llega y rompe las bolsas. Al final caen los tres puestos.
-    jugarNivel(4,1);exponer();
+    o.push(a.st,Misiones.guardar().salvados,BajoCupula.integridad===100);
+    // Sin respuesta, el cohete llega, abre un boquete y baja la integridad hasta perder.
+    jugarNivel(4,1);intro=0;
     for(let i=0;i<400&&!BajoCupula.misiles.length;i++)avanzar(1);
-    o.push(BajoCupula.misiles.length,Misiones.guardar().linea.every(h=>h===4));
-    avanzar(25);o.push(Misiones.guardar().linea.some(h=>h===3));
-    avanzar(4200);o.push(!!Misiones.perdida());
-    jugarNivel(4,2);exponer();avanzar(220);
+    o.push(BajoCupula.misiles.length,BajoCupula.heridas.length);
+    avanzar(30);o.push(BajoCupula.heridas.length,BajoCupula.integridad<=93);draw();
+    avanzar(9000);o.push(Misiones.perdida());
+    // Morteros, bloques y observadores.
+    jugarNivel(4,2);intro=0;avanzar(220);
     o.push(hp<maxHp,Misiones.guardar().escombros.includes(2));
     hp=maxHp;cover=1;asoma=0;avanzar(220);o.push(hp===maxHp);
     for(let i=0;i<5;i++)for(const b of Misiones.blancos())b.blanco(b.centro.x,b.centro.y);
     o.push(Misiones.guardar().abatidos,Misiones.blancos().filter(b=>!b.asaltante).length);
-    inicio();campaign=true;reset();wave=4;pk.manos=2;nextWave();show('play');
-    exponer();avanzar(330);const linea=Misiones.guardar().linea;
-    round=2;reinforce();o.push(partida().control.mision.id,linea.some(h=>h<4));
-    inicio();start();o.push(round,pk.manos,JSON.stringify(linea)===JSON.stringify(Misiones.guardar().linea));
+    // La bomba sube la escalinata. Interceptada no daña; plantada, sí.
+    for(const frenar of [true,false]){
+     jugarNivel(4,2);intro=0;let z=null;
+     for(let i=0;i<1500&&!z;i++){avanzar(1);for(const a of BajoCupula.atacantes)if(a.tipo!=='bomba'&&a.st!=='cae')a.hp=0,a.st='cae',a.t=9;z=BajoCupula.atacantes.find(a=>a.st==='planta')}
+     const antes=BajoCupula.integridad;draw();
+     if(frenar){const b=Misiones.blancos().find(b=>b.Z===z.Z);for(let i=0;i<9;i++)b.blanco(b.centro.x,b.centro.y)}
+     avanzar(110);o.push(z.Y>2,frenar?BajoCupula.integridad===antes:BajoCupula.integridad<antes&&BajoCupula.heridas.includes(6));
+    }
+    inicio();campaign=true;reset();wave=4;pk.manos=2;nextWave();show('play');intro=0;
+    avanzar(400);const antes=Misiones.guardar();
+    round=2;reinforce();o.push(partida().control.mision.id,antes.integridad<100);
+    inicio();start();o.push(round,pk.manos,Misiones.guardar().integridad===antes.integridad&&BajoCupula.heridas.length>=antes.heridas.length);
+    hud();o.push($('#resistenciaMision small').textContent);
+    // Los controles de tres puestos siguen sirviendo.
+    const viejo=partida();const m=viejo.control.mision;delete m.integridad;delete m.heridas;m.linea=[4,2,0];store.set(PARTIDA,viejo);
+    inicio();start();o.push(round,BajoCupula.integridad);
     return o;
    }finally{store.set(PARTIDA,anterior);inicio()}
   })()`);
-  igual(r,['apunta',true,'cae',1,1,true,true,true,true,true,true,4,0,'plaza',true,3,2,true]);
+  igual(r,['cohete','apunta','cae',1,true,1,0,1,true,'El Congreso no resistió el ataque.',true,true,true,4,0,true,true,true,true,'plaza',true,3,2,true,'CONGRESO',3,50]);
  },
  'Pasos perdidos: la técnica entra, repara, se cubre, se pierde y se cierra con viñeta':async b=>{
   const r=await b.ev(`(()=>{
@@ -353,16 +365,15 @@ const pruebas={
    inicio();return o})()`);
   igual(r,['muerto',true,true,0,true]);
  },
- 'los tiradores y observadores usan solo las ventanas pintadas y nadie tapa los puestos':async b=>{
+ 'los tiradores y observadores usan solo las ventanas pintadas':async b=>{
   const r=await b.ev(`(()=>{
    const o=[];
    // Vanos medidos sobre la ilustración: el centro es más oscuro o más claro que la pared, nunca cielo.
    jugarNivel(2,2);intro=0;const vistos=new Set();
    for(let i=0;i<900;i++){hp=maxHp;tick(1/30);for(const t of Misiones.blancos())vistos.add(Ventanas.sitios.some((s,k)=>{const p=Ventanas.pos(k);return Math.abs(p.x-t.centro.x)<1&&Math.abs(p.y-t.centro.y)<1}))}
    o.push(vistos.size===1&&vistos.has(true));
-   jugarNivel(4,1);const guarda=covers.length===sc.covers.length;
-   o.push(guarda,covers.filter(v=>{const x=proj(v.X,0,v.Z).x;return x>690&&x<910}).length);inicio();return o})()`);
-  igual(r,[true,true,0]);
+inicio();return o})()`);
+  igual(r,[true]);
  },
  'las torretas giran hacia Cabral antes de tirar y la bala sale de la boca dibujada':async b=>{
   const r=await b.ev(`(()=>{

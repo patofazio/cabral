@@ -13,7 +13,7 @@ const CAMION={
 let camion=null,pedido=null;
 const hayCalle=()=>!inside()&&!heavy();
 function pedirCamion(){ // al empezar cada oleada
- pedido=null;if(!hayCalle()||Misiones.id==='avenida')return;
+ pedido=null;if(!hayCalle()||Misiones.id==='avenida'||Misiones.id==='plaza')return;
  if(round===2)pedido={tipo:'hidrante',en:rand(3,6)};
  else if(round===3||wave>=4)pedido={tipo:'blindado',en:rand(5,9)};
 }

@@ -62,8 +62,10 @@ function controlValido(c,n){
   n===2&&c.mision.id==='obelisco'&&Array.isArray(c.mision.rotas)&&cola.length>=3&&cola.every(comunes)||
   n===3&&c.mision.id==='avenida'&&cola[3]==='capitan'&&cola.every((k,i)=>i===3||comunes(k))||
   n===4&&c.mision.id==='plaza'&&cola.length>=3&&cola.every(comunes)&&
-   Array.isArray(c.mision.linea)&&c.mision.linea.length===3&&c.mision.linea.some(h=>h>0)&&
-   c.mision.linea.every(h=>Number.isInteger(h)&&h>=0&&h<=4)||
+   (Number.isInteger(c.mision.integridad)&&c.mision.integridad>0&&c.mision.integridad<=100||
+    // Controles de la primera Beta 4, con tres puestos.
+    Array.isArray(c.mision.linea)&&c.mision.linea.length===3&&c.mision.linea.some(h=>h>0)&&
+    c.mision.linea.every(h=>Number.isInteger(h)&&h>=0&&h<=4))||
   n===5&&c.mision.id==='interior'&&cola.length>=3&&cola.every(comunes));
  return (duelo||mision)&&(c.mejorRacha===undefined||Number.isSafeInteger(c.mejorRacha)&&c.mejorRacha>=0)&&
   c.round===roundsPerStage&&

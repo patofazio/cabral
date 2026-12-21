@@ -251,15 +251,15 @@ Copia portátil de referencia en `dist/CABRAL-2.0.0-beta.2.html`.
 
 Copia portátil de referencia en `dist/CABRAL-2.0.0-beta.3.html`. La defensa rehecha está en la Beta 4.
 
-- [x] **Las escalinatas.** Defender tres puestos aliados. Los atacan lanzacohetes que entran corriendo, se arrodillan de cara al puesto y tiran un cohete visible. Cada puesto resiste cuatro impactos. Los defensores dan fuego de apoyo mientras sigan en pie.
+- [x] **Fuego sobre el Congreso.** Defender el edificio de fusileros, lanzacohetes y portadores de bombas que atacan de espaldas al jugador. Reemplaza a los puestos aliados, que se mezclaban con los enemigos.
 - [x] **Fuego de mortero.** Abatir a los cuatro observadores de las ventanas. El primer impacto deja bloques de piedra que permiten protegerse de los siguientes al agacharse sin disparar.
-- [x] **Última defensa.** Resistir el asalto y tres grupos de refuerzos. La misión se pierde si caen los tres puestos. Conservar el estado de los puestos, las mejoras y los escombros al reintentar desde el punto de control.
+- [x] **Última defensa.** Resistir el asalto y tres grupos de refuerzos, y frenar las bombas que van a la puerta. La misión se pierde si el Congreso llega a cero. Conservar la integridad y los boquetes al reintentar desde el punto de control.
 - [x] **Brecha abierta.** Derrumbe sobre el acceso y viñeta salteable con los resultados de la defensa. Entrada al Salón del Congreso.
 - [x] Generar aliados, observadores, escombros, entrada destruida y viñeta de cierre con Nano Banana Pro. Prompts en `arte/nano-banana/BAJO-LA-CUPULA.md`.
 - [x] Probar en Chrome la defensa, la derrota, los morteros, el reintento y la campaña de siete niveles.
 - [x] Rehacer los puestos y las torretas tras jugar la Beta 3. Todo lo que dispara apunta a su blanco y todo lo que está en escena apoya en algo. Prompts en `arte/nano-banana/DEFENSA-Y-TORRETAS.md`.
 - [x] Llevar tiradores y observadores a las ventanas pintadas, animar el giro de la torreta cada 6° y sumar al jefe de carro. Regla para los próximos niveles: nada en altura fuera de la arquitectura del fondo.
-- [ ] Revisar con jugadores la dificultad de mantener los tres puestos y el aviso de los morteros en teléfono y mando.
+- [ ] Revisar con jugadores cuánto resiste el Congreso y el aviso de los morteros en teléfono y mando.
 
 #### Beta 4 · Pasos perdidos (Salón del Congreso, jugable)
 
