@@ -133,6 +133,15 @@ def main():
     paves = paves.crop(caja(paves, 8))
     paves = paves.resize((round(paves.width * 200 / paves.height), 200), Image.LANCZOS)
     info['paves'] = {'archivo': 'paves_legion.webp', 'w': paves.width, 'h': 200, 'bytes': guardar(paves, 'paves_legion.webp')}
+    # Placa de la viñeta de cierre: sin transparencia, se guarda entera y un poco más chica.
+    placa = Image.open(ORIGEN / 'vineta_ultimo_tren.jpg').convert('RGB')
+    placa = placa.resize((1000, round(placa.height * 1000 / placa.width)), Image.LANCZOS)
+    placa.save(DESTINO / 'vineta_ultimo_tren.webp', 'WEBP', quality=82, method=6)
+    info['vineta'] = {'archivo': 'vineta_ultimo_tren.webp', 'w': placa.width, 'h': placa.height, 'bytes': (DESTINO / 'vineta_ultimo_tren.webp').stat().st_size}
+    bomba = abrir('bomba_zapador.png')
+    bomba = bomba.crop(caja(bomba, 4))
+    bomba = bomba.resize((144, round(bomba.height * 144 / bomba.width)), Image.LANCZOS)
+    info['bomba'] = {'archivo': 'bomba_zapador.webp', 'w': 144, 'h': bomba.height, 'bytes': guardar(bomba, 'bomba_zapador.webp')}
     json.dump(info, sys.stdout, ensure_ascii=False, indent=1)
 
 

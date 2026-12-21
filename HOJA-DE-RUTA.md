@@ -201,7 +201,7 @@ Al jugarla aparecieron tiempos muertos de hasta 20 s entre escuadras, pocos enem
 
 #### Lo que sigue
 
-- [ ] Reemplazar la viñeta dibujada en código por la placa de Nano Banana (`vineta_ultimo_tren.png`, prompt 13) y la bomba del zapador (`bomba_zapador.png`, prompt 14). El arte nuevo se pide siempre primero a Nano Banana 3.
+- [x] La viñeta usa la placa de Nano Banana (Cabral mira salir al último tren), con acercamiento lento, humo y faroles de cola que laten. El texto pasó a la derecha para no tapar a Cabral. La bomba del zapador también es arte de Nano Banana. El arte nuevo se pide siempre primero a Nano Banana 3.
 
 - [ ] Jugar Constitución completa con jugadores nuevos, en las dos cámaras, con mando y en teléfono. Medir si se entiende qué defender y por qué se ganó o se perdió.
 - [ ] Con Constitución aprobada, pasar a la Beta: misiones propias para los otros seis niveles con el mismo motor.

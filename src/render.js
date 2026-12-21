@@ -4,7 +4,7 @@ const SRC={nubes:'assets/nubes.webp',constitucion:'assets/constitucion.webp',con
  // Último tren (Nano Banana, procesados con herramientas/procesar_nano.py)
  tren_coche:'assets/tren_coche.webp',tren_locomotora:'assets/tren_locomotora.webp',pasajeros_ventanilla:'assets/pasajeros_ventanilla.webp',guarda_farol:'assets/guarda_farol.webp',
  pasajero_valija:'assets/pasajero_valija.webp',pasajero_madre:'assets/pasajero_madre.webp',pasajero_mochila:'assets/pasajero_mochila.webp',pasajero_anciano:'assets/pasajero_anciano.webp',pasajero_bulto:'assets/pasajero_bulto.webp',
- humo_tren:'assets/humo_tren.webp',chispas_rieles:'assets/chispas_rieles.webp',paves_legion:'assets/paves_legion.webp'};
+ humo_tren:'assets/humo_tren.webp',chispas_rieles:'assets/chispas_rieles.webp',paves_legion:'assets/paves_legion.webp',vineta_ultimo_tren:'assets/vineta_ultimo_tren.webp',bomba_zapador:'assets/bomba_zapador.webp'};
 const IMG={};for(const k in SRC){IMG[k]=new Image();IMG[k].src=SRC[k]}
 const TAU=Math.PI*2;
 const mk=(w,h,fn)=>{const e=document.createElement('canvas');e.width=w;e.height=h;fn(e.getContext('2d'),w,h);return e};

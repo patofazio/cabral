@@ -1,8 +1,8 @@
 # Cambios
 
-## 2.0.0-alpha.5.1 · Último tren: viñeta y escudo
+## 2.0.0-alpha.5.2 · Último tren: viñeta ilustrada y escudo
 
-- En la viñeta de cierre el tren se aleja por la vía visto desde la cola, con los faroles rojos, en lugar de deslizarse de costado. Es provisorio hasta tener la placa de Nano Banana.
+- La viñeta de cierre usa una placa ilustrada: Cabral, de espaldas, mira cómo el último tren sale de la estación, con humo y faroles de cola que laten. La bomba del zapador también tiene arte nuevo.
 - En el juego, el escudo de los escuderos se llama «escudo» («ESCUDO ROTO» al partirse).
 
 ## 2.0.0-alpha.5 · Último tren: misión completa

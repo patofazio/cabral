@@ -208,41 +208,24 @@ const UltimoTren=(()=>{
   c.fillStyle='#b42f18';c.fillRect(X0+14,Y0+14,W,H);c.fillStyle='#f4ead2';c.fillRect(X0-8,Y0-8,W+16,H+16);c.fillStyle='#0b0f16';c.fillRect(X0,Y0,W,H);
   // Escena: la estación de fondo, la vía y el tren que se aleja hacia la noche.
   const SW=700;c.save();c.beginPath();c.rect(X0,Y0,SW,H);c.clip();
-  const cielo=c.createLinearGradient(0,Y0,0,Y0+H);cielo.addColorStop(0,'#0b1730');cielo.addColorStop(.6,'#1f2c47');cielo.addColorStop(1,'#120f14');c.fillStyle=cielo;c.fillRect(X0,Y0,SW,H);
-  const im=IMG.constitucion;c.globalAlpha=a*.55;c.drawImage(im,0,0,im.width,im.height*.72,X0-170,Y0+10,SW+250,(SW+250)*im.height*.72/im.width);c.globalAlpha=a;
-  // Vía en perspectiva: todo converge al punto de fuga. Un tramo a distancia d cae en u=d/(d+1).
-  const hy=Y0+H*.62,VP={x:X0+SW-120,y:hy},M0={x:X0+SW*.3,y:Y0+H+30},ANCHO=190;
-  const en=d=>{const u=d/(d+1);return {u,x:lerp(M0.x,VP.x,u),y:lerp(M0.y,VP.y,u),r:ANCHO*(1-u)}};
-  c.fillStyle='#0d0b10';c.fillRect(X0,hy,SW,H);
-  for(let i=0;i<40;i++){const p=en(i*.12),q=en(i*.12+.05);c.fillStyle='#2a221d';c.beginPath();c.moveTo(p.x-p.r*1.15,p.y);c.lineTo(p.x+p.r*1.15,p.y);c.lineTo(q.x+q.r*1.15,q.y);c.lineTo(q.x-q.r*1.15,q.y);c.fill()}
-  c.strokeStyle='#7a6c5f';c.lineWidth=2.5;for(const s of[-.72,.72]){c.beginPath();c.moveTo(M0.x+s*ANCHO,M0.y);c.lineTo(VP.x,VP.y);c.stroke()}
-  // El tren, visto desde la cola: la cara trasera y el costado que se va hacia el punto de fuga.
-  const d=quieto?1.4:.35+2.6*clamp((t-.2)/5.4,0,1)**1.35,cola=en(d),punta=en(d+2.4);
-  const seccion=(p)=>{const w=p.r*1.5,h=w*1.18;return {l:p.x-w/2,r:p.x+w/2,b:p.y-p.r*.08,t:p.y-p.r*.08-h,w,h}};
-  const A=seccion(cola),B=seccion(punta);
-  // Humo de la locomotora, en la punta.
-  for(let j=0;j<8;j++){const p=en(d+2.4-j*.12),s=seccion(p);spr(IMG.humo_tren,p.x+j*3,s.t-10-j*12,30+j*22,30+j*22,.5*(1-j/8)*a,j)}
-  const lado=c.createLinearGradient(A.l,0,B.l,0);lado.addColorStop(0,'#2d4257');lado.addColorStop(1,'#141d28');
-  c.fillStyle=lado;c.beginPath();c.moveTo(A.l,A.t);c.lineTo(B.l,B.t);c.lineTo(B.l,B.b);c.lineTo(A.l,A.b);c.fill();
-  // Franja de ventanillas encendidas a lo largo del costado.
-  const fr=(s,v)=>s.t+s.h*v;
-  c.fillStyle='#ffc46a';c.globalAlpha=a*.85;c.beginPath();c.moveTo(A.l,fr(A,.3));c.lineTo(B.l,fr(B,.3));c.lineTo(B.l,fr(B,.48));c.lineTo(A.l,fr(A,.48));c.fill();c.globalAlpha=a;
-  c.strokeStyle='#0b0f16';c.lineWidth=2;for(let i=1;i<10;i++){const p=seccion(en(d+i*.24));c.beginPath();c.moveTo(p.l,p.t);c.lineTo(p.l,p.b);c.stroke()}
-  c.fillStyle='#e5dec8';c.beginPath();c.moveTo(A.l,fr(A,.56));c.lineTo(B.l,fr(B,.56));c.lineTo(B.l,fr(B,.6));c.lineTo(A.l,fr(A,.6));c.fill();
-  // Cara trasera: puerta de intercomunicación, faroles rojos de cola.
-  c.fillStyle='#22313f';c.beginPath();c.roundRect(A.l,A.t,A.w,A.h,A.w*.1);c.fill();
-  c.fillStyle='#0b0f16';c.fillRect(A.l+A.w*.36,A.t+A.h*.18,A.w*.28,A.h*.72);
-  c.fillStyle='#ffc46a';c.fillRect(A.l+A.w*.4,A.t+A.h*.24,A.w*.2,A.h*.22);
-  c.fillStyle='#e5dec8';c.fillRect(A.l,A.t+A.h*.56,A.w*.34,A.h*.04);c.fillRect(A.l+A.w*.66,A.t+A.h*.56,A.w*.34,A.h*.04);
-  add(()=>{for(const s of[.14,.86])spr(GLOW.rojo,A.l+A.w*s,A.t+A.h*.78,A.w*.5,A.w*.5,.95*a);spr(GLOW.oro,B.r,B.t+B.h*.5,B.w*3,B.w*2,.7*a)});
-  c.fillStyle='#ff3a2a';for(const s of[.14,.86]){c.beginPath();c.arc(A.l+A.w*s,A.t+A.h*.78,Math.max(1.5,A.w*.05),0,TAU);c.fill()}
+  // Placa de Nano Banana: Cabral mira salir al último tren. Se acerca despacio, centrada en el tren.
+  const placa=IMG.vineta_ultimo_tren,s=Math.max(SW/placa.width,H/placa.height),z=quieto?1:1+.07*smooth(t/6);
+  const pw=placa.width*s*z,ph=placa.height*s*z,foco=[.55,.52],px=X0+(SW-placa.width*s)/2+foco[0]*placa.width*s-foco[0]*pw,py=Y0+foco[1]*H-foco[1]*ph;
+  const en=(u,v)=>[px+u*pw,py+v*ph];
+  c.drawImage(placa,px,py,pw,ph);
+  // Humo que sigue saliendo de la locomotora y faroles de cola que laten.
+  for(let j=0;j<6;j++){const u=quieto?j/6:((t*.18+j/6)%1),[hx,hy]=en(.82-u*.08,.42-u*.32),r=pw*(.05+u*.12);spr(IMG.humo_tren,hx,hy,r,r,.42*Math.sin(u*Math.PI)*a,u*2)}
+  const pulso=quieto?1:.75+.25*Math.sin(t*5);
+  add(()=>{for(const u of[.502,.603]){const [lx,ly]=en(u,.57);spr(GLOW.rojo,lx,ly,pw*.06,pw*.06,.9*pulso*a)}const [vx,vy]=en(.55,.5);spr(GLOW.oro,vx,vy,pw*.08,pw*.06,.35*a)});
   // Onomatopeya de la bocina.
   if(t>.25&&t<2.6){const v=clamp((t-.25)/.2,0,1)*clamp((2.6-t)/.4,0,1);c.save();c.globalAlpha=a*v;c.translate(X0+430,Y0+170);c.rotate(-.12);
    c.font="italic 78px Impact,'Arial Narrow',sans-serif";c.textAlign='center';c.lineJoin='round';c.lineWidth=12;c.strokeStyle='#0b0f16';c.strokeText('¡TUUUUT!',0,0);c.fillStyle='#ffd34d';c.fillText('¡TUUUUT!',0,0);c.restore()}
-  c.fillStyle=c.createPattern(tramaComic(),'repeat');c.fillRect(X0,Y0,SW,H);
+  c.globalAlpha=a*.5;c.fillStyle=c.createPattern(tramaComic(),'repeat');c.fillRect(X0,Y0,SW,H);c.globalAlpha=a;
   // Recuadro de texto de historieta.
-  c.fillStyle='#ffdf9f';c.fillRect(X0+18,Y0+H-104,SW-36,78);c.strokeStyle='#0b0f16';c.lineWidth=3;c.strokeRect(X0+18,Y0+H-104,SW-36,78);
-  c.fillStyle='#121b29';c.font="italic 600 24px Georgia,serif";c.textAlign='left';c.fillText('El tren salió, Cabral. Lo conseguimos.',X0+36,Y0+H-70);c.fillText('Ahora vamos por la avenida.',X0+36,Y0+H-40);
+  // A la derecha, sobre las vías, para no tapar a Cabral.
+  const cx=X0+SW*.37,cw=SW*.63-14;
+  c.fillStyle='#ffdf9f';c.fillRect(cx,Y0+H-96,cw,74);c.strokeStyle='#0b0f16';c.lineWidth=3;c.strokeRect(cx,Y0+H-96,cw,74);
+  c.fillStyle='#121b29';c.font="italic 600 21px Georgia,serif";c.textAlign='left';c.fillText('El tren salió, Cabral. Lo conseguimos.',cx+16,Y0+H-64,cw-28);c.fillText('Ahora vamos por la avenida.',cx+16,Y0+H-36,cw-28);
   c.restore();
   c.fillStyle='#0b0f16';c.fillRect(X0+SW,Y0,6,H);
   // Resultados.
@@ -391,7 +374,7 @@ const UltimoTren=(()=>{
    if(!waiting()){
     const antes=t.t,T=sab().T;t.t+=dt;const u=t.t/T,ritmo=u>.7?5:u>.4?3:2;
     if(Math.floor(antes*ritmo)!==Math.floor(t.t*ritmo))SFX.bomba(u);
-    if(t.bomba&&Math.random()<dt*14)spark(worldX(t.bomba.x,f.Z),worldY(t.bomba.y-t.bomba.h*.5,f.Z),f.Z-.3,2.5,'#ffd27a',.25);
+    if(t.bomba&&Math.random()<dt*14)spark(worldX(t.bomba.x+t.bomba.w*.85,f.Z),worldY(t.bomba.y+t.bomba.h*.5,f.Z),f.Z-.3,2.5,'#ffd27a',.25);
     if(t.t>=T){t.fase='lanza';f.thr=0;f.did=0}
    }
    return{H,L,gun};
@@ -408,19 +391,13 @@ const UltimoTren=(()=>{
   if(d<.4)f.fuera=true;
   return{H:.82,L:clamp(f.vx*.05,-.24,.24),gun:.5};
  }
- // Bomba de juguete de la Legión: caja con dinamita, cinta de peligro y visor. Se dibuja una sola vez.
- const BOMBA=mk(72,52,g=>{
-  g.fillStyle='#0c0f12';g.beginPath();g.roundRect(4,14,64,34,5);g.fill();
-  const caja=g.createLinearGradient(0,16,0,46);caja.addColorStop(0,'#4b5238');caja.addColorStop(1,'#20261a');g.fillStyle=caja;g.beginPath();g.roundRect(6,16,60,30,4);g.fill();
-  for(let i=0;i<6;i++){g.fillStyle=i%2?'#14161a':'#f2c230';g.beginPath();g.moveTo(6+i*10,46);g.lineTo(13+i*10,38);g.lineTo(19+i*10,38);g.lineTo(12+i*10,46);g.fill()}
-  for(const x of [12,24,36,48]){const d=g.createLinearGradient(x,0,x+10,0);d.addColorStop(0,'#7c1410');d.addColorStop(.5,'#d9382a');d.addColorStop(1,'#6a0f0c');g.fillStyle=d;g.beginPath();g.roundRect(x,4,10,26,3);g.fill()}
-  g.fillStyle='#2b2b2b';g.fillRect(8,14,56,4);
-  g.fillStyle='#050807';g.fillRect(40,22,22,12);g.fillStyle='#ff4030';g.font='bold 10px Consolas,monospace';g.fillText('0:0',42,31);
-  g.strokeStyle='#d8c070';g.lineWidth=1.5;g.beginPath();g.moveTo(17,4);g.quadraticCurveTo(22,-2,30,2);g.stroke();
- });
+ // Bomba de la Legión (arte de Nano Banana, 144 × 118), un poco apagada para la noche.
+ let bombaTono=null;
+ const BOMBA_PROP=118/144;
+ const bomba=()=>bombaTono??=mk(IMG.bomba_zapador.width,IMG.bomba_zapador.height,g=>{g.filter='brightness(.85)';g.drawImage(IMG.bomba_zapador,0,0)});
  // Dónde está la bomba en pantalla: en las manos, a la altura del pecho al correr y de las rodillas al cebarla.
  function cajaBomba(f){
-  const p=f.pose;if(!p)return null;const w=p.s*.5,h=w*52/72;
+  const p=f.pose;if(!p)return null;const w=p.s*.5,h=w*BOMBA_PROP;
   return {x:p.hand.x-w*.35,y:p.hand.y-h*.65,w,h};
  }
  function dibujarZapador(f,alfa){
@@ -428,9 +405,9 @@ const UltimoTren=(()=>{
   const conBomba=!t.solto,u=t.fase==='arma'?clamp(t.t/sab().T,0,1):0;
   if(conBomba){
    const b=t.bomba=cajaBomba(f);
-   c.save();c.globalAlpha=alfa;c.drawImage(BOMBA,b.x,b.y,b.w,b.h);c.restore();
+   c.save();c.globalAlpha=alfa;c.drawImage(bomba(),b.x,b.y,b.w,b.h);c.restore();
    const prende=window.reducedMotion?true:Math.sin(time*(7+u*34))>-.1;
-   if(prende)add(()=>spr(GLOW.rojo,b.x+b.w*.72,b.y+b.h*.5,b.w*1.6,b.w*1.6,.85));
+   if(prende)add(()=>spr(GLOW.rojo,b.x+b.w*.37,b.y+b.h*.53,b.w*1.4,b.w*1.4,.85));
    if(t.fase==='arma'){
     // Reloj alrededor de la bomba: ámbar y después rojo.
     const r=Math.max(12,b.w*.95),cx=b.x+b.w/2,cy=b.y+b.h/2;
@@ -455,7 +432,7 @@ const UltimoTren=(()=>{
  function dibujarLanzadas(){
   for(const b of o3.lanzadas){
    const [cx]=ARCOS_ANDEN[b.arco],Z1=20.8,X1=(cx-800)*Z1/F,u=b.t,q=proj(lerp(b.X0,X1,u),1.2+2*u*(1-u),lerp(b.Z0,Z1,u)),w=q.s*.45;
-   c.save();c.translate(q.x,q.y);c.rotate(u*9);c.drawImage(BOMBA,-w/2,-w*.36,w,w*.72);c.restore();
+   c.save();c.translate(q.x,q.y);c.rotate(u*9);c.drawImage(bomba(),-w/2,-w*BOMBA_PROP/2,w,w*BOMBA_PROP);c.restore();
    add(()=>spr(GLOW.rojo,q.x,q.y,w*1.8,w*1.8,.9));
   }
  }
