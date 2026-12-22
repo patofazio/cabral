@@ -14,9 +14,12 @@ const encargos = new Map([
   ['heli',['LA-PLAZA-DE-TODOS','16:9',['guia_helicoptero.png']]], ['heli_restos',['LA-PLAZA-DE-TODOS','16:9',['guia_helicoptero.png']]],
   ['baliza',['LA-PLAZA-DE-TODOS','3:2']], ['refuerzos',['LA-PLAZA-DE-TODOS','4:3',['guia_mayo.png']]],
   ['taller',['PASOS-PERDIDOS','16:9',['cuadrilla.jpg']]],
+  ['mastil_izq',['EL-ULTIMO-BALCON','1:1',['guia_mastil_izq.png']]], ['mastil_der',['EL-ULTIMO-BALCON','1:1',['guia_mastil_der.png']]],
+  ['abanderado',['EL-ULTIMO-BALCON','3:2']], ['abanderado_corre',['EL-ULTIMO-BALCON','16:9',['abanderado.jpg']]],['balcon_roto',['EL-ULTIMO-BALCON','9:16',['guia_columna.png']]],
+  ['amanecer',['EL-ULTIMO-BALCON','4:3',['guia_cabildo.jpg']]],
   ['cuadrilla',['PASOS-PERDIDOS','3:2',['tablero.jpg']]], ['gabinete',['PASOS-PERDIDOS','3:2']],
   ['restos', ['LUCES-EN-LA-AVENIDA', '2:3']],
-  ['defensa', ['BAJO-LA-CUPULA', '1:1']], ['brecha', ['BAJO-LA-CUPULA','4:3']],
+  ['retratos_mascara',['JEFES','3:2',['guia_jefes.png','retratos.jpg','guia_rosada.png']]], ['retratos',['JEFES','3:2',['guia_jefes.png','vigia.jpg']]], ['organo',['BAJO-LA-CUPULA','3:4',['columna.jpg']]], ['defensa', ['BAJO-LA-CUPULA', '1:1']], ['brecha', ['BAJO-LA-CUPULA','4:3']],
   ['columna', ['LUCES-EN-LA-AVENIDA', '2:3']], ['cupula', ['LUCES-EN-LA-AVENIDA', '4:3']]
 ]);
 
@@ -42,7 +45,7 @@ async function main() {
   const respuesta = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-image:generateContent', {
     method: 'POST',
     redirect: 'error',
-    signal: AbortSignal.timeout(180000),
+    signal: AbortSignal.timeout(360000),
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': clave },
     body: JSON.stringify({
       contents: [{ parts: [
@@ -54,7 +57,7 @@ async function main() {
         imageConfig: { aspectRatio, imageSize: '2K' }
       }
     })
-  }).catch(() => { throw new Error('No se pudo confirmar la respuesta. Revisá el consumo antes de reintentar.'); });
+  }).catch(e => { throw new Error("No se pudo confirmar la respuesta (" + (e.cause?.code || e.name) + "). Revisá el consumo antes de reintentar."); });
   if (!respuesta.ok) throw new Error('Google devolvió HTTP ' + respuesta.status);
   const json = await respuesta.json().catch(() => null);
   const imagen = json?.candidates?.[0]?.content?.parts?.find(p => !p.thought && formatos.has(p.inlineData?.mimeType))?.inlineData;

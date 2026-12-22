@@ -6,7 +6,7 @@ function iniciarImpacto(){
  else if(practica)ayudaT=4;
 }
 function pasoImpacto(dt){
- ayudaT=Math.max(0,ayudaT-dt);
+ ayudaT=Math.max(0,ayudaT-dt);capituloT=Math.max(0,capituloT-dt);
  $('nav').classList.toggle('oculta',!ayudaT&&aim.y<846);
 }
 

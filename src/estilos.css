@@ -69,8 +69,7 @@ aside:empty{display:none}aside.peligro,aside.seco{color:#ffe4b3}aside.peligro:be
 #boss>div{position:relative;width:100%;height:1.05cqw;background:repeating-linear-gradient(-35deg,#190e25 0 .35cqw,#24122d .35cqw .7cqw);border:.12cqw solid #ffe5b0;margin-top:.3cqw;transform:skew(-10deg);box-shadow:.2cqw .25cqw 0 #080c15}
 #boss i{position:relative;z-index:1;display:block;height:100%;background:linear-gradient(#ff8c83 0%,#e63a4e 48%,#a71336 52%,#df3151 100%);box-shadow:inset 0 0 .25cqw #fff8;transition:width .12s linear}
 #boss .phase{position:absolute;z-index:2;top:-.18cqw;height:1.25cqw;width:.18cqw;background:#fff0a9;box-shadow:0 0 .3cqw #fff,0 0 .55cqw #ffcf68}
-#boss .phase65{left:65%}#boss .phase30{left:30%}
-#boss:not(.commander) .phase,#boss.ira .phase{display:none}
+#boss .phase[hidden]{display:none}
 #boss.commander{width:44cqw;--luz:#7befff;--medio:#268aa5;--fondo:#12536e}
 #boss.commander.ira{--luz:#ff9750;--medio:#ee3926;--fondo:#941521}
 #boss.commander>span{background:#0b121c;color:#fff;border-color:var(--luz);text-shadow:0 0 .55cqw var(--medio)}
@@ -316,3 +315,29 @@ aside.urgente:before{display:none!important}
 #equipoRadio small{display:block;color:#873019;font:bold .81cqw Consolas,monospace;text-transform:uppercase}
 #radioMision:has(>svg){position:relative;min-height:4.55cqw;padding-left:4.7cqw}
 #radioMision>svg{position:absolute;left:.65cqw;top:.55cqw;border-color:#bbcddb88}
+
+/* ───────── Objetivos y jefes ───────── */
+#left{display:inline-block;font-size:1.06cqw;line-height:1;margin-top:.5cqw;padding:.32cqw .8cqw .34cqw;background:#0a1220c9;letter-spacing:.06em;clip-path:polygon(.5cqw 0,100% 0,calc(100% - .5cqw) 100%,0 100%)}
+#left:empty{visibility:hidden}
+#bars,#progresoMision,#resistenciaMision{width:17cqw}
+#progresoMision{height:.42cqw}
+#resistenciaMision small{font-size:.78cqw}
+#resistenciaMision div{height:.56cqw}
+#hito{position:absolute;left:50%;top:calc(100% + .6cqw);transform:translateX(-50%) rotate(-1.2deg);display:flex;align-items:center;gap:.55cqw;white-space:nowrap;padding:.22cqw 1cqw .28cqw .6cqw;background:#ffdf9f;color:#101b2a;font:italic 1.35cqw Impact,'Arial Narrow',sans-serif;letter-spacing:.05em;box-shadow:.22cqw .26cqw 0 #b42f18;text-shadow:none}
+#hito[hidden]{display:none}
+#hito i{font:bold 1cqw system-ui,sans-serif;background:#b42f18;color:#fff3d8;width:1.5cqw;height:1.5cqw;display:grid;place-items:center;border-radius:50%}
+#hito.entra{animation:hito .32s cubic-bezier(.2,1.5,.5,1)}
+#boss:not([hidden])~#hito{top:calc(100% + 4.6cqw)}
+@keyframes hito{from{opacity:0;transform:translateX(-50%) rotate(-1.2deg) scale(1.7)}}
+#boss>span{border-color:var(--filete,#ffcf68)}
+#boss:not(.commander)>div{border-color:var(--filete,#ffe5b0)}
+#boss u{position:absolute;left:0;top:0;height:100%;background:#fff4d6;transition:width .55s .22s ease-out}
+#boss.entra>div{animation:barra .55s cubic-bezier(.2,.9,.3,1)}
+#boss.entra>span{animation:rotulo .3s ease-out}
+#boss.salta{animation:salta .4s linear}
+@keyframes barra{from{clip-path:inset(-1cqw 100% -1cqw 0)}to{clip-path:inset(-1cqw -1cqw -1cqw 0)}}
+@keyframes rotulo{from{opacity:0;transform:translateY(-.8cqw)}}
+@keyframes salta{20%{transform:translateX(calc(-50% - .5cqw)) scale(1.04)}45%{transform:translateX(calc(-50% + .5cqw)) scale(1.03)}70%{transform:translateX(calc(-50% - .25cqw))}}
+.reduced-motion :is(#boss,#boss>div,#boss>span,#hito){animation:none!important}
+.reduced-motion #boss u{transition:none}
+body:not([data-state=play]):not([data-state=pause]) :is(#boss,#hito){visibility:hidden}

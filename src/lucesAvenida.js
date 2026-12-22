@@ -64,6 +64,16 @@ const LucesAvenida=(()=>{
    }
    return;
   }
+  // El blindado de mando entra en escena con la cámara encima.
+  if(round===3&&!vistos.has('blindado')&&v.X*v.d>-11){
+   presentarMision('blindado',{vale:()=>v&&!v.fin,punto(){const p=Columna.centro(v,[250,600]);return {...p,z:2.4}},
+    paso(dt,t,en){
+     const vel=v.velocidad=damp(v.velocidad,clamp(-v.X*v.d*1.6,0,3.3),5,dt);
+     v.X+=v.d*vel*dt;v.giro+=vel*dt/.71;v.objetivo=x;Columna.mecer(v,dt);Columna.arma(v,dt);
+     if(en(.05))SFX.motor(-v.d*.4,3);if(en(1.4)){SFX.crujido(0);shake=Math.max(shake,.25)}
+    }});
+   return;
+  }
   const k=v.k;
   // Entra en cuadro antes de detenerse, incluso si le acertaron apenas asomó.
   const avance=v.X*v.d;
@@ -99,7 +109,7 @@ const LucesAvenida=(()=>{
   puff('smoke',X,Y,Z,{r:.19,vy:.48,life:.36,a:.48});
   if(++v.rafaga<2+v.tipo)v.recarga=.17;
   else{
-   v.rafaga=0;v.recarga=(v.tipo===2?2.45:2.85)*dif().reaccion*(v.jefe?.st==='muerto'?1.55:1);
+   v.rafaga=0;v.recarga=(v.tipo===2?2.45:2.85)*dif().reaccion*(v.jefe?.st==='muerto'?1.55:1)*(v.herido?.72:1);
    if(v.tipo){v.destino=clamp(avance+pick([-1,1])*rand(2.5,4.5),-5,5);if(v.jefe.st==='dentro'){v.jefe.st='fuera';v.jefe.t=1.9}}
   }
  }
@@ -134,6 +144,9 @@ const LucesAvenida=(()=>{
     for(let i=0;i<7;i++)puff(i<4?'fire':'smoke',v.X+rand(-.5,.5),2.8,v.Z-.2,{vy:rand(2,4.5),r:rand(.4,.75),gr:1.6,life:i<4?rand(.4,.8):rand(1.2,2),a:.7})}
   }
   if(parte==='motor'||parte==='chapa')v.motor=Math.max(0,v.motor-fuerza*(parte==='chapa'?.19:1));
+  if(round===3&&!v.herido&&(!v.torre||!v.motor)&&(v.torre||v.motor)){
+   v.herido=true;Jefes.fase(v.torre?'…sin motor. ¡Torreta, fuego a discreción!…':'…perdimos la torreta. ¡Embistan con lo que quede!…');
+  }
   const neutralizado=round===3?!v.torre&&!v.motor:!v.motor||round===2&&v.pinchada>=0&&!v.torre;
   if(!neutralizado)return;
   if(round===1&&!v.descargo)limpios++;
@@ -142,6 +155,8 @@ const LucesAvenida=(()=>{
   chatarra.push({tipo:v.tipo,d:v.d,X:v.X,Z:v.Z,edad:0,impulso:v.velocidad||0,k:v.k});
   points+=Math.round((round===3?850:350)*dif().puntos);charge(10);
   Columna.explotar(v);
+  if(round<3)Misiones.hito(round===1?'TRANSPORTE '+fuera+' DE 2 DETENIDO':'BLINDADO '+fuera+' DE 4 DETENIDO');
+  if(round===3)Jefes.remate('blindado',{X:v.X,Y:1.7,Z:v.Z-.4});
   if(round===3)Misiones.hablar('¡Cayó el blindado! Despejá la escolta del Capitán.','SOSA',true,true);
  }
  function impacto(px,py){
@@ -187,17 +202,17 @@ const LucesAvenida=(()=>{
    if(round===3&&boss&&!boss.dead)return 'VENCÉ AL CAPITÁN';
    return quedan?'DESPEJÁ LA AVENIDA · '+quedan:'PASO LIBRE';
   }
-  if(round===3)return 'CAPITÁN · '+(!v||v.motor&&v.torre?'MOTOR Y TORRETA':v.torre?'ROMPÉ LA TORRETA':'ROMPÉ EL MOTOR');
+  if(round===3)return 'EL YUNQUE · '+(!v||v.motor&&v.torre?'MOTOR Y TORRETA':v.torre?'ROMPÉ LA TORRETA':'ROMPÉ EL MOTOR');
   if(camion)return 'CONVOY ALIADO · CUBRÍ A SOSA';
   return (round===1?'TRANSPORTES':'BLINDADOS')+' DETENIDOS · '+fuera+'/'+total;
  }
  function progreso(){
   if(!total)return 1;
+  if(round===3)return null;
   let avance=0;
   if(v&&!v.fin){
    avance=1-v.motor/v.vidaMotor;
    if(round===2)avance=Math.max(avance,((v.pinchada>=0?1:0)+1-v.torre/v.vidaTorre)/2);
-   if(round===3)avance=1-(v.motor+v.torre)/(v.vidaMotor+v.vidaTorre);
   }
   return (fuera+avance)/total;
  }
@@ -211,7 +226,7 @@ const LucesAvenida=(()=>{
    ['«Veo la cúpula, Cabral. Nos necesitan en las','escalinatas. Seguí hasta la plaza.»  — Ríos'],(t,quieto)=>{
     const w=800+(quieto?0:Math.min(6,t)*5);
     c.drawImage(IMG.cupula,385-w/2,-16,w,w*.75);
-   }),fin(){transition=.4}});
+   }),fin(){pasarDeOleada()}});
  }
  function guardar(){return {id:'avenida',base:{...base},frenados,silenciadas,limpios,
   chatarra:chatarra.map(({tipo,d,X})=>({tipo,d,X}))}}
@@ -224,6 +239,7 @@ const LucesAvenida=(()=>{
   frenados=clamp(d.frenados|0,0,7);silenciadas=clamp(d.silenciadas|0,0,5);limpios=clamp(d.limpios|0,0,2);
  }
  Misiones.registrar('avenida',{nivel,oleada,paso,objetivo,progreso,blancos,onda,cierre,guardar,restaurar,
+  jefe:()=>round===3&&v&&!v.fin&&Math.abs(v.X)<11.5?{clave:'blindado',vida:(v.motor+v.torre)/(v.vidaMotor+v.vidaTorre),cortes:[],abierto:v.jefe.st==='fuera'&&v.jefe.sale>.6}:null,
   objetos:()=>[...chatarra.map(r=>[r.Z+.1,Columna.restos,r]),...tapas.map(p=>[p.Z,Columna.dibujarTapa,p]),...(v&&!v.fin?[[v.Z,Columna.dibujar,v]]:[])],cumplida:()=>fuera===total&&!v});
  return {get vehiculo(){return v}};
 })();

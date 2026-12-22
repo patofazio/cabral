@@ -272,20 +272,34 @@ Copia portátil de referencia en `dist/CABRAL-2.0.0-beta.4.html`.
 - [x] Generar la técnica, el gabinete y la viñeta con Nano Banana Pro. Prompts en `arte/nano-banana/PASOS-PERDIDOS.md`.
 - [ ] Jugar las tres oleadas y ajustar la oscuridad del apagón, el tiempo para proteger a la técnica y la lectura en teléfono y mando.
 
-#### Beta 5 · La plaza de todos (Plaza de Mayo, jugable)
+#### Beta 5 · La plaza de todos (Plaza de Mayo, cerrada)
+
+Copia portátil de referencia en `dist/CABRAL-2.0.0-beta.5.html`.
 
 - [x] **Rodeados.** Seis tiradores en las ventanas pintadas de la Casa Rosada y tres grupos por los costados.
 - [x] **Las balizas.** Encender a tiros tres balizas, sostener la señal y frenar a los zapadores. Reemplaza a la antena, para que lo que se defiende sea parte de la acción.
 - [x] **El helicóptero.** Derribarlo, vencer al segundo Capitán y aguantar hasta que llega Sosa. Puntos de control al comenzar la oleada y antes del duelo.
 - [x] **Llegaron.** Aviación, columna blindada y viñeta salteable. Enlazar con el Cabildo.
 - [x] Pintar el helicóptero con Nano Banana Pro sobre una guía 3D de nueve ángulos. Prompts en `arte/nano-banana/LA-PLAZA-DE-TODOS.md`.
-- [ ] Jugar las tres oleadas y ajustar la vida del helicóptero, el tiempo del faro y la frecuencia de los zapadores en ambas cámaras, teléfono y mando. Ajustar antes de cerrar la Beta 5.
+- [ ] Jugar las tres oleadas y ajustar la vida del helicóptero, el tiempo del faro y la frecuencia de los zapadores en ambas cámaras, teléfono y mando.
 
-#### Próximos niveles
+#### Beta 6 · El último balcón (Balcón del Cabildo, jugable)
 
-| Versión y misión | Primera oleada | Segunda oleada | Tercera oleada y cierre |
-|---|---|---|---|
-| Beta 6 · El último balcón (Cabildo) | Ascender bajo los reflectores y vencer a la guardia de élite. | Superar a la última guardia y despedirse por radio. | Duelo en cuatro fases. Destruir reflectores y columnas, incendiar el balcón y sobrevivir al colapso parcial. Amanecer. |
+Con la Beta 6, los siete niveles de la campaña tienen misión propia.
+
+- [x] **Bajo los reflectores.** Los dos reflectores de la plaza suben el haz hasta el balcón. Si iluminan a Cabral descubierto, lo marcan: la guardia de élite tira desde las ventanas pintadas de la Rosada con mira rápida y los tiros pegan más. El vidrio blindado aguanta dos impactos.
+- [x] **La bandera.** La última guardia sale al pie de los dos mástiles de la fachada para arriar las banderas. Si arrían las dos, la misión se pierde. Al final Ríos se despide por radio. Reemplaza a «superar a la última guardia» para que lo que se defiende sea parte del decorado.
+- [x] **El último balcón.** El duelo con el Comandante cambia el balcón en cada fase: vuelven los reflectores, se prenden fuego las columnas y la derecha se parte con un derrumbe. Al caer el Comandante no entran más refuerzos y, con el balcón despejado, amanece. Viñeta «Amanecer» y final de campaña.
+- [x] Pintar con Nano Banana Pro los mástiles sin bandera, el guardia que arría y la viñeta. El balcón partido se rechazó tres veces porque agregaba columnas: el cráter pintado se monta sobre las columnas originales. Prompts en `arte/nano-banana/EL-ULTIMO-BALCON.md`.
+- [ ] Jugar las tres oleadas y ajustar la frecuencia del haz, el tiempo para arriar cada bandera y la vida del Comandante con el balcón en llamas, en ambas cámaras, teléfono y mando.
+
+#### Beta 7 · Siete jefes (jugable)
+
+- [x] **Un jefe por nivel.** Sistema común de entrada, barra, fases y remate en `src/jefes.js`. Tres jefes nuevos (El Dinamitero, El Órgano y La Sombra) y cuatro rehechos sobre lo que había (El Vigía, El Yunque, El Carancho y El Comandante).
+- [x] **Objetivos a la vista.** Cartel con nombre y objetivo al empezar cada oleada, indicador más grande y sello en cada hito. Nada de eso detiene el combate.
+- [x] **Lectura bajo fuego.** Daño en los bordes, menos sangre sobre el lente y aviso de derrumbe con el centro libre.
+- [x] Medir con un bot que dispara sin cubrirse: cada jefe de misión dura entre 11 y 25 segundos y las oleadas de jefe terminan. En esta PC, la escena más cargada (El Órgano con lluvia, ráfagas y explosiones) no baja de 90 cuadros/s.
+- [ ] Jugar los siete jefes y ajustar vida, umbral para trabar la salva y tiempo de La Sombra en ambas cámaras, en las tres dificultades, con teléfono y mando.
 
 **Secuencia por nivel.** Primero escenario y mecánica principal, después segunda oleada y enemigos especializados, luego tercera oleada y guardado. Por último, arte, radio, sonido, viñeta y equilibrio. Guardar antes de los grandes encuentros y conservar cada entrega jugable.
 

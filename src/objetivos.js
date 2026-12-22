@@ -6,7 +6,7 @@ const antesDelJefe=()=>campaign&&round===roundsPerStage&&esJefe(queue[0]);
 function entradaSegura(){
  return hp>0&&!muerte&&!shots.length&&!nades.length&&!late.length&&!strike&&
   !bombas.length&&!ondas.length&&!cohetes.length&&!cornisas.length&&
-  !drums.some(b=>b.boom!==undefined)&&!alarm?.span;
+  !drums.some(b=>b.boom!==undefined)&&!alarm?.span&&!Jefes.festeja;
 }
 function guardarEncuentro(){
  if(practica)return;

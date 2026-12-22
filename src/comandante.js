@@ -103,7 +103,7 @@ function thinkCommander(f,dt){
   else queue.unshift('demoledor','soldado','tirador');
   spawn=0;
   orden(f,f.phase===2?'relevo':'furia',.75);ondaVisual(f,f.phase===2?'#67edff':'#ff8a3c');
-  if(f.phase===2)say('Refuerzos');
+  if(f.phase===2)say('Refuerzos');Jefes.fase();
   drops.push({X:clamp(f.X,-4,4),Z:Math.max(8,f.Z-1.4),y:2.4,v:0,t:12,type:'botiquin',box:null}); // un respiro por fase
   nextLight=.08;SFX.radio();musica();
  }

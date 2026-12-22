@@ -1,5 +1,32 @@
 # Cambios
 
+## 2.0.0-beta.7 · Siete jefes
+
+- Cada nivel cierra con un jefe propio. Todos comparten entrada con cámara y nombre, barra grande, aviso al cambiar de fase y un remate con cámara lenta y sello. La entrada se puede saltear.
+- **El Dinamitero** (Constitución, nuevo) entra con el tren a medio salir y va de arco en arco con cargas más rápidas. Si le pegás a la bomba, le explota encima y queda aturdido. Si el tren se le escapa, va por Cabral.
+- **El Vigía** (9 de Julio) tiene más del doble de vida y tres tácticas: un señuelo y un tiro, dos señuelos y dos tiros seguidos, y cambio rápido de ventana. Al caer, se desploma desde la ventana.
+- **El Yunque** (Avenida de Mayo) es el blindado de mando, ahora con presentación y barra. Después llega el Capitán.
+- **El Órgano** (Plaza del Congreso, nuevo) es un camión lanzacohetes que bombardea el edificio. Mientras carga la salva, los tubos se ponen al rojo: si los castigás lo suficiente, se traba y queda abierto. Desde la segunda fase también le tira a Cabral, y en la tercera cambia de lugar.
+- **La Sombra** (Salón del Congreso, nueva) corta la línea en el último circuito. Es casi invisible: la delatan los ojos verdes y el láser. Le apunta por turnos a la técnica y a Cabral. Un par de aciertos mientras apunta la dejan a la vista. Mientras está, no hay derrumbes.
+- **El Carancho** (Plaza de Mayo) es el helicóptero, con presentación, barra grande y fases. En la última encadena dos ataques antes de quedar expuesto.
+- **El Comandante** se sobrecarga antes de explotar.
+- Cada oleada empieza con un cartel que dice su nombre y el objetivo en una línea, sin frenar el combate. El objetivo de arriba es más grande y tiene fondo. Un sello marca los hitos cumplidos: observadores, balizas, circuitos, blindados, reflectores.
+- Se ve mejor cuando te pegan: el rojo queda en los bordes, la sangre tapa menos y dura menos, y el aviso de derrumbe deja libre el centro.
+- Arte generado con Nano Banana 3: camión lanzacohetes en tres estados y retratos de los jefes. Prompts en `arte/nano-banana/`.
+- Seis pruebas nuevas: los siete jefes de punta a punta, las reglas del Dinamitero, el Vigía, el Órgano y la Sombra, y los carteles.
+
+## 2.0.0-beta.6 · El último balcón
+
+- El Balcón del Cabildo tiene tres oleadas propias en campaña y Entrenamiento. Con esta Beta, los siete niveles tienen misión.
+- En la primera, los dos reflectores de la plaza suben el haz hasta el balcón y siguen a Cabral con retraso. Si lo iluminan descubierto, queda marcado: se blanquea la vista, la guardia de élite apunta en un segundo desde las ventanas pintadas de la Casa Rosada y los tiros pegan más. El vidrio blindado aguanta dos impactos antes de romperse.
+- En la segunda, la última guardia sale al pie de los dos mástiles de la fachada a arriar las banderas, que bajan por el mástil mientras tiran de la driza. Al guardia que arría se lo ve recortado contra la fachada, con la driza encendida hasta la bandera y la marca ARRÍA en la vereda, que muestra cuánto le falta. Si llegan abajo, se iza el estandarte de la Legión; si arrían las dos, la misión se pierde. La barra BANDERAS muestra lo que queda. Al final Ríos se despide por radio.
+- La tercera es el duelo con el Comandante, y cada fase cambia el balcón: en la segunda vuelven los reflectores, en la tercera se prenden fuego las columnas y en la cuarta la columna derecha se parte con un derrumbe sobre los sacos. Al caer el Comandante no entran más refuerzos y, con el balcón despejado, amanece. Viñeta «Amanecer» y final de campaña.
+- Las banderas de la fachada ahora flamean: los mástiles pintados se limpian con parches de la misma ilustración y la tela se anima en el juego.
+- Arte generado con Nano Banana Pro: mástiles sin bandera, guardia que arría, cráter de la columna y viñeta.
+- El cierre de cada nivel espera de verdad: la placa final no sale mientras quede algún enemigo o algo pendiente. Con la plaza despejada hay hasta seis segundos para juntar lo que quedó en el piso (se termina antes si no queda nada), y recién ahí van la placa final y el arma desbloqueada, una atrás de la otra, sin volver al juego en el medio.
+- Constitución: la placa del último tren ya no se adelanta cuando sale el tren; espera, como los demás niveles, a que se vayan o caigan los que quedan. El humo de la placa sale de la chimenea de la locomotora, siguiendo la columna pintada.
+- La Beta 5 queda cerrada.
+
 ## 2.0.0-beta.5 · La plaza de todos
 
 - Plaza de Mayo tiene tres oleadas propias en campaña y Entrenamiento. En la primera hay seis tiradores en las ventanas pintadas de la Casa Rosada y tres grupos que entran por los costados, anunciados por radio.

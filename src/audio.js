@@ -320,6 +320,11 @@ const SFX=(()=>{
   }),
   entrada:on(()=>{const o=out(0,.67);tn(o,{f:144,f2:38,v:.6,d:1.36});nz(o,{f:1850,f2:90,v:.47,d:1.6});for(const at of [.12,.35,.6])tn(o,{f:375,f2:145,v:.15,d:.3,type:'triangle',at})}),
   wave:on(()=>{const o=out(0,.6);tn(o,{f:110,v:.3,d:1.1,type:'sawtooth'});tn(o,{f:164.8,v:.18,d:1.1,type:'sawtooth'});tn(o,{f:55,f2:40,v:.8,d:1.2})}),
+  // ── jefes y objetivos ──
+  fase:on(()=>{const o=out(0,.5);tn(o,{f:98,f2:49,type:'sawtooth',v:.3,d:.55});tn(o,{f:147,f2:73,type:'sawtooth',v:.18,d:.5,at:.05});nz(o,{f:500,f2:2600,type:'bandpass',q:1,v:.3,d:.35,a:.05})}),
+  remate:on(()=>{const o=out(0,.8);tn(o,{f:92,f2:19,v:1.3,d:1.6});nz(o,{f:3800,f2:70,v:.8,d:1.1});nz(o,{f:240,f2:40,v:.8,d:2.2,at:.05,a:.04});for(const f of [196,293.7,392])tn(o,{f,f2:f*.99,type:'triangle',v:.11,d:1.3,at:.3,a:.05})}),
+  sello:on(()=>{const o=out(0,.35);tn(o,{f:130,f2:38,v:1,d:.22});nz(o,{f:1700,f2:200,v:.6,d:.12});nz(o,{f:4200,type:'bandpass',q:2,v:.16,d:.05,at:.01})}),
+  hito:on(()=>{const o=out(0,.3);[[587,0],[880,.09]].forEach(([f,at])=>tn(o,{f,type:'triangle',v:.13,d:.2,at}))}),
   win:on(()=>{const o=out(0,.5);[[262,0],[330,.14],[392,.28],[523,.42],[659,.42],[784,.42]].forEach(([f,at])=>tn(o,{f,at,type:'triangle',v:.17,d:.7}))}),
   lose:on(()=>{const o=out(0,.6);[220,185,147,110].forEach((f,i)=>tn(o,{f,f2:f*.97,type:'sawtooth',v:.14,d:.5,at:i*.22}))}),
   heart:on(()=>{const o=out(0);tn(o,{f:62,f2:38,v:.7,d:.12});tn(o,{f:55,f2:34,v:.5,d:.14,at:.17})}),

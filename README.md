@@ -8,7 +8,29 @@ Cloná o descargá el repositorio y abrí `index.html` con doble clic. No se ins
 
 Para compartirlo como un solo archivo, corré `npm run build` y pasá `dist/CABRAL.html`.
 
-### 2.0 Beta 5 · La plaza de todos
+### 2.0 Beta 7 · Siete jefes
+
+Cada nivel cierra con un jefe. Podés ir directo desde **Entrenamiento**, eligiendo la oleada 3 de cada escenario. La entrada se saltea con Enter, Espacio, clic o el mando.
+
+| Nivel | Jefe | Cómo se le gana |
+|---|---|---|
+| 1 · Constitución | **El Dinamitero** | Pegale a la bomba mientras la arma: le explota encima y queda aturdido. |
+| 2 · 9 de Julio | **El Vigía** | Ignorá los reflejos ámbar, buscá el láser y tirale cuando queda expuesto. |
+| 3 · Avenida de Mayo | **El Yunque** y el Capitán | Rompé el motor y la torreta. Después, duelo a pie. |
+| 4 · Plaza del Congreso | **El Órgano** | Tirale a los tubos mientras se ponen al rojo para trabar la salva. |
+| 5 · Salón del Congreso | **La Sombra** | Buscá los ojos verdes. Si le pegás mientras apunta, queda a la vista. |
+| 6 · Plaza de Mayo | **El Carancho** y el Capitán | Después de atacar, los motores del helicóptero quedan al rojo. |
+| 7 · Balcón del Cabildo | **El Comandante** | Cuatro fases. Descargale todo cuando se le abre el núcleo. |
+
+### 2.0 Beta 6 · El último balcón (cerrada)
+
+Entrá a **Entrenamiento → Balcón del Cabildo** para elegir una oleada. En campaña es el último nivel, después de Plaza de Mayo.
+
+1. **Bajo los reflectores.** Cuando un haz sube hasta el balcón y se queda quieto, cubrite o rodá: si te ilumina descubierto, la guardia de la Rosada apunta en un segundo y los tiros pegan más. Cada reflector se apaga con tres tiros a la lente.
+2. **La bandera.** Un triángulo rojo marca al guardia que arría una bandera al pie del mástil. Bajalo antes de que la arríe del todo. Si arrían las dos, se pierde. La barra **BANDERAS** muestra lo que queda.
+3. **El último balcón.** Duelo con el Comandante. En la segunda fase vuelven los reflectores, en la tercera se prenden fuego las columnas y en la cuarta se parte la columna derecha. Cuando cae, despejá el balcón y amanece. La campaña guarda antes del duelo.
+
+### 2.0 Beta 5 · La plaza de todos (cerrada)
 
 Entrá a **Entrenamiento → Plaza de Mayo** para elegir una oleada. En campaña llegás después del Salón del Congreso.
 
@@ -206,12 +228,16 @@ Son scripts clásicos que comparten ámbito y se cargan en el orden de `index.ht
 | `asedio.js` | Demoledor, pulsos y estado de los sacos |
 | `tactica.js` | Lo que los enemigos entienden de vos, y el capitán |
 | `comandante.js`, `maniobras.js`, `duelo.js` | El jefe: decisiones, ataques que cruzan la calle y armadura |
-| `presentacion.js` | Presentaciones salteables del Capitán y del Comandante |
+| `presentacion.js` | Presentaciones salteables de los jefes y sus fichas (nombre, consejo, color, retrato) |
+| `jefes.js` | Lo común a todos los jefes: barra, fases, remate y sello |
+| `organo.js` | El Órgano, camión lanzacohetes de la Plaza del Congreso |
 | `art.js` | Coordenadas de los sprites. Lo genera `empaquetar.py`: no editar a mano |
 
 **Agregar un nivel:** sumá el escenario en `SCENES` (con `suelo`, la altura en pantalla donde empieza el piso pintado), su id en `routeIds`, un parte en `PARTES`, un número romano en `ROMANOS` y la cantidad de enemigos en `beginRound`.
 
 **Agregar un ataque al comandante:** sumá una entrada en `ATAQUES` (`comandante.js`) con la fase, cuánto conviene y cómo empieza, su rama en `thinkCommander` y, si marca un lugar, su aviso en `avisoPeligro`.
+
+**Agregar un jefe a una misión:** sumá su ficha en `FICHAS` (`presentacion.js`), presentalo con `presentarMision` o `presentarSoldado`, devolvé `{clave, vida, cortes, abierto}` desde `jefe()` en `Misiones.registrar` y llamá a `Jefes.remate(clave, lugar)` cuando cae.
 
 **Publicar una versión:** subí el número en `package.json` y en `VERSION` (`src/progreso.js`). El build avisa si no coinciden.
 

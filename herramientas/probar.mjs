@@ -45,8 +45,10 @@ const pruebas={
     for(let i=0;i<9000&&state==='play';i++){
      if(!vistas.has(round)){vistas.add(round);if(round===1)covers[0].hp=11;else if(covers[0].hp>11)throw Error('Se restauró una cobertura entre oleadas')}
      hp=maxHp;tick(1/30);
-     if((n===2||n===3||n===4||n===6)&&!Misiones.enCine()){
-      for(const b of Misiones.blancos())b.blanco(b.centro.x,b.centro.y);
+     if((n===2||n===3||n===4||n===6||n===7)&&!Misiones.enCine()){
+      if(!cine)for(const b of Misiones.blancos())b.blanco(b.centro.x,b.centro.y);
+      // El Cabildo: los reflectores son parte del decorado y se rompen con el tiro real.
+      if(n===7)for(const f of UltimoBalcon.focos)if(!f.danos){const p=proj(f.X,f.Y,f.Z);Profundidad.impacto(p.x,p.y)}
       if(n===2&&round===3&&partida()?.control?.mision?.id!=='obelisco')throw Error('Falta el punto del Vigía');
      }
      if(boss&&!controles.includes(n)){
@@ -157,17 +159,19 @@ const pruebas={
    o.pierde=[state,$('#message').textContent,parseFloat(bajo)<100,Ferrocarril.progreso()<1];
    // Respondiendo: el tren sale, los que quedan se repliegan sin contar como bajas y la oleada se gana.
    jugarNivel(1,3);const radios=new Set();let integra=1,fuera=0,vineta=0,antesVineta=0;
-   for(let i=0;i<30*130&&!transition;i++){if(Misiones.enCine()&&!vineta){vineta=1;antesVineta=points;draw();if(!transition&&state!=='play')break}hp=100;tick(1/30);if(Misiones.radio)radios.add(Misiones.radio);
+   for(let i=0;i<30*130&&!Misiones.enCine();i++){hp=100;tick(1/30);if(Misiones.radio)radios.add(Misiones.radio);
     if(i===300){aim.x=808;aim.y=540;for(let k=0;k<8;k++){bloom=0;fire=0;shoot()}integra=Ferrocarril.integridad}
     for(const f of foes){const t=f.tarea;if(f.dead||t?.retira)continue;if(t?.sabotaje?t.fase==='arma'&&t.t>1.5:f.age>3)damage(f,1000,true)}}
-   hud();o.gana=[!!transition,Ferrocarril.progreso(),Ferrocarril.integridad,integra,$('#left').textContent,foes.filter(f=>!f.dead).length];
+   vineta=+Misiones.enCine();draw();hud();o.gana=[!!transition,Ferrocarril.progreso(),Ferrocarril.integridad,integra,$('#left').textContent,foes.filter(f=>!f.dead).length];
    o.radio=[...radios].some(t=>t.startsWith('¡Salió!'));o.vineta=[vineta];
+   // La placa final pasa directo al arma desbloqueada, sin volver al juego en el medio.
+   for(let i=0;i<30*10&&Misiones.enCine();i++)Misiones.pasoCine(1/30);o.vineta.push(state,transition);
    inicio();return o;
   })()`);
   igual(r.pierde,['lost','EL TREN NO SALIÓ',true,true]);
   igual(r.gana,[true,1,1,1,'EL TREN SALIÓ',0]);
   assert.ok(r.radio,'falta la radio de la victoria');
-  igual(r.vineta,[1]);
+  igual(r.vineta,[1,'win',0]); // en Entrenamiento después de la placa va el resultado
  },
  'último tren: hay punto de control antes de la salida y el reintento vuelve al tren detenido':async b=>{
   igual(await b.ev(`(()=>{
@@ -198,7 +202,7 @@ const pruebas={
    jugarNivel(1,2);tick(1/30);hud();
    o.oleada2=[Misiones.radio.includes('acceso oeste'),$('#left').textContent,barra.hidden];
    jugarNivel(7);tick(1/30);hud();
-   o.otro=[Misiones.id,radio.hidden,barra.hidden,$('#left').textContent.startsWith('DESPEJÁ · ')];
+   o.otro=[Misiones.id,Misiones.radio.startsWith('Te buscan con los reflectores'),$('#left').textContent.startsWith('REFLECTORES 0/2')];
    jugarNivel(1);Instruccion.empezar();tick(1/30);hud();
    o.instruccion=[Misiones.id,radio.hidden,$('#left').textContent];
    Instruccion.cancelar();campaign=false;practica=false;reset();show('play');tick(1/30);hud();
@@ -209,7 +213,7 @@ const pruebas={
   igual(r.evacuacion,[true,true,true,true]);
   igual(r.avance,['DESPEJÁ LOS ACCESOS · 1/6',true]);
   igual(r.oleada2,[true,'EVACUACIÓN · 0 %',false]);
-  igual(r.otro,[null,true,true,true]);
+  igual(r.otro,['alto',true,true]);
   igual(r.instruccion,[null,true,'INSTRUCCIÓN']);
   igual(r.balcon,[null,true]);
  },
@@ -226,6 +230,7 @@ const pruebas={
     const cp=partida();o.push(cp.control.mision.id,cp.wave,cp.control.round);
     inicio();o.push($('#action').textContent);start();intro=0;
     for(let i=0;i<90&&!Misiones.blancos().length;i++)tick(1/30);
+    if(cine)terminarCine();
     o.push(KilometroCero.puestos.some(p=>p.estado==='senuelo'),Misiones.blancos().length);
     const blanco=Misiones.blancos()[0].centro;
     aim.x=blanco.x;aim.y=blanco.y;draw();shoot();o.push(stat.hits>0,KilometroCero.puestos.some(p=>p.roto));
@@ -245,7 +250,7 @@ const pruebas={
  },
  'Luces en la avenida: desembarco, torreta, convoy aliado, controles y viñeta':async b=>{
   const r=await b.ev(`(()=>{
-   const anterior=store.get(PARTIDA),o=[],avance=()=>{hp=maxHp;tick(1/30)};
+   const anterior=store.get(PARTIDA),o=[],avance=()=>{hp=maxHp;if(cine?.m)terminarCine();tick(1/30)};
    try{
     jugarNivel(3);intro=0;
     for(let i=0;i<210;i++)avance();
@@ -342,7 +347,7 @@ const pruebas={
     o.push(PasosPerdidos.techo>=718);
     // Sin cubrirla, los tiros la alcanzan. El azar puede cortar algún ataque, así que hay tres intentos.
     for(let k=0;k<3&&state!=='lost';k++){jugarNivel(5,3);intro=0;
-    for(let i=0;i<4000&&state==='play';i++){hp=maxHp;foes=foes.filter(f=>!f.k.big);for(const f of foes)if(!f.dead){leave(f);f.st='open';f.tm=9;f.way=[];f.vis=1;f.Z=Math.min(f.Z,14);f.X=clamp(f.X,-4,1.5)}tick(1/30)}}
+    for(let i=0;i<4000&&state==='play';i++){hp=maxHp;foes=foes.filter(f=>!f.k.big||f.ficha);for(const f of foes)if(!f.dead&&!f.ficha){leave(f);f.st='open';f.tm=9;f.way=[];f.vis=1;f.Z=Math.min(f.Z,14);f.X=clamp(f.X,-4,1.5)}tick(1/30)}}
     o.push(state,PasosPerdidos.vida);
     inicio();campaign=true;reset();wave=5;nextWave();round=2;show('play');points=1500;reinforce();
     o.push(partida().control.mision.id);
@@ -393,7 +398,7 @@ inicio();return o})()`);
     o.push(Misiones.cumplida(),Misiones.guardar().frenados>0);
     // El faro fija a quien se queda quieto y dispara. Los motores al rojo reciben más.
     jugarNivel(6,3);intro=0;let tiros=0;
-    for(let i=0;i<400&&!tiros;i++){hp=maxHp;x=800;tick(1/30);tiros=shots.filter(s=>s.vehiculo).length}
+    for(let i=0;i<400&&!tiros;i++){if(cine)terminarCine();hp=maxHp;x=800;tick(1/30);tiros=shots.filter(s=>s.vehiculo).length}
     o.push(tiros>0);
     for(let i=0;i<200&&!Helicoptero.recalentado;i++){hp=maxHp;tick(1/30)}
     const m=Helicoptero.punto(.2,.36,-.3),v=Helicoptero.vida;Misiones.blancos().find(b=>b.heli).blanco(m.x,m.y);
@@ -401,7 +406,7 @@ inicio();return o})()`);
     // Campaña: controles, caída, Capitán, cuenta y cierre.
     inicio();campaign=true;reset();wave=6;nextWave();round=2;show('play');points=3000;reinforce();
     o.push(partida().control.mision.id);inicio();start();intro=0;o.push(wave,round,points,Helicoptero.vivo);
-    for(let i=0;i<900&&!boss;i++){hp=maxHp;tick(1/30);limpiar();tirar()}
+    for(let i=0;i<900&&!boss;i++){if(cine)terminarCine();hp=maxHp;tick(1/30);limpiar();tirar()}
     o.push(partida().control.pendientes[0],!!LaPlaza.restos);
     inicio();start();o.push(boss?.kind,!!LaPlaza.restos,Helicoptero.activo);
     let cuenta=false;
@@ -412,6 +417,43 @@ inicio();return o})()`);
    }finally{store.set(PARTIDA,anterior);inicio()}
   })()`);
   igual(r,[true,6,true,1,true,true,true,true,true,'mayo',6,3,3000,true,'capitan',true,'capitan',true,false,true,2,true,'perk']);
+ },
+ 'El último balcón: reflectores que marcan, guardia, banderas, despedida, duelo por fases y amanecer':async b=>{
+  const r=await b.ev(`(()=>{
+   const anterior=store.get(PARTIDA),o=[],limpiar=()=>{for(const f of foes)if(!f.dead&&f.kind!=='jefe')damage(f,999,true)};
+   const tirar=()=>{for(const b of Misiones.blancos())for(let i=0;i<4;i++)b.blanco(b.centro.x,b.centro.y)};
+   const foco=f=>{const p=proj(f.X,f.Y,f.Z);return Profundidad.impacto(p.x,p.y)};
+   try{
+    // Quieto y sin cubrirse, el haz lo encuentra y los tiros vienen marcados.
+    jugarNivel(7,1);intro=0;let marcado=false;
+    for(let i=0;i<600&&!marcado;i++){hp=maxHp;x=800;cover=0;tick(1/30);marcado=UltimoBalcon.marcado>0}
+    o.push(marcado);
+    // El vidrio blindado aguanta dos tiros: el tercero apaga el reflector.
+    const f=UltimoBalcon.focos[0];foco(f);foco(f);o.push(f.danos);foco(f);o.push(f.danos);
+    for(let i=0;i<2400&&!Misiones.cumplida();i++){hp=maxHp;tick(1/30);tirar();for(const g of UltimoBalcon.focos)if(!g.danos)foco(g)}
+    o.push(Misiones.cumplida(),Misiones.guardar().caidos);
+    // Sin respuesta, la guardia arría las dos banderas y la misión se pierde.
+    jugarNivel(7,2);intro=0;
+    for(let i=0;i<2400&&state==='play';i++){hp=maxHp;tick(1/30)}
+    o.push(UltimoBalcon.banderas.map(b=>b.estado).join(),state,Misiones.motivo());
+    // Defendidas, siguen arriba y Ríos se despide antes de cerrar.
+    jugarNivel(7,2);intro=0;
+    for(let i=0;i<3000&&!Misiones.cumplida();i++){hp=maxHp;tick(1/30);tirar()}
+    o.push(Misiones.cumplida(),UltimoBalcon.banderas.every(b=>b.estado==='arriba'),Misiones.guardar().frenados);
+    // Duelo: cada fase cambia el balcón. Al caer el Comandante no entran más refuerzos y amanece.
+    jugarNivel(7,3);intro=0;const fases=[];
+    for(let i=0;i<5000&&!Misiones.enCine();i++){
+     if(cine)terminarCine();hp=maxHp;tick(1/30);limpiar();
+     if(boss?.kind==='jefe'&&!boss.dead&&i%4===0)damage(boss,boss.exhausted?80:25,false);
+     const ph=UltimoBalcon.fase;if(!fases.includes(ph))fases.push(ph);
+     if(ph===2&&!o.relit)o.relit=UltimoBalcon.focos.every(g=>!g.danos);
+    }
+    o.push(fases.join(),!!o.relit,Profundidad.escena('alto').incendio>0,UltimoBalcon.colapso,UltimoBalcon.amanecer,Misiones.enCine());
+    delete o.relit;draw();
+    return o;
+   }finally{store.set(PARTIDA,anterior);inicio()}
+  })()`);
+  igual(r,[true,0,1,true,4,'legion,legion','lost','Arriaron las dos banderas de la Rosada.',true,true,6,'1,2,3,4',true,true,1,1,true]);
  },
  'las torretas giran hacia Cabral antes de tirar y la bala sale de la boca dibujada':async b=>{
   const r=await b.ev(`(()=>{
@@ -470,7 +512,7 @@ inicio();return o})()`);
     show('play');round=2;reinforce();intro=0;
     if(wave===3||wave===6){
      for(let i=0;i<900&&!Misiones.cumplida();i++){
-      Misiones.paso(1/30);
+      Misiones.paso(1/30);if(cine)terminarCine();
       for(const b of Misiones.blancos())b.blanco(b.centro.x,b.centro.y);
      }
      if(!Misiones.cumplida())throw Error('No cayó el blindado');
@@ -484,7 +526,7 @@ inicio();return o})()`);
     Profundidad.restaurar(decorado);
     shots=[{X:2,Y:1,Z:9,target:50,t:.8,speed:1,dmg:3,gy:0}];tick(1/60);
     if(boss||partida().control?.pendientes[0]==='${jefe}')throw Error('Guardó con disparos pendientes');
-    for(let i=0;i<120&&!boss;i++)tick(1/60);
+    for(let i=0;i<260&&!boss;i++)tick(1/60); // el Capitán espera a que baje el sello del jefe anterior
     const c=partida().control;if(!cine||!c)throw Error('Sin encuentro');
     const foto=localStorage.getItem(PARTIDA);jugarNivel(1);tick(.02);inicio();
     for(const reto of [false,true]){campaign=false;challenge=reto;reset();show('play');guardarPartida();tick(.02)}
@@ -574,8 +616,8 @@ inicio();return o})()`);
    backdrop=()=>{o.push(c.getTransform().isIdentity);fondoOriginal()};
    try{
     damage(f,999,true);drops=[{type:'municion',X:1,Z:8,v:0,y:0,t:9}];
-    tick(.02);draw();o.push(slow>0&&botin>1.9);for(let i=0;i<18;i++)tick(1/60);
-    draw();o.push(botin>1.6&&botin<1.8);
+    tick(.02);draw();o.push(slow>0&&botin>5.9);for(let i=0;i<18;i++)tick(1/60);
+    draw();o.push(botin>5.6&&botin<5.8);
    }finally{backdrop=fondoOriginal}
    ayudaT=.01;aim.y=400;pasoImpacto(.1);o.push($('nav').classList.contains('oculta'));
    aim.y=860;pasoImpacto(.1);o.push(!$('nav').classList.contains('oculta'));aim.y=450;
@@ -664,6 +706,8 @@ inicio();return o})()`);
     entrada='teclado';
     for(const reducida of [false,true])for(const [n,sx,sy,z,veces] of casos){
      window.reducedMotion=reducida;jugarNivel(n);
+     // La misión del Cabildo blinda el vidrio de los reflectores. Acá se prueba el decorado solo.
+     if(n===7)for(const f of Profundidad.escena('alto').focos)delete f.blindaje;
      // Aislar el decorado. El disparo sigue el mismo recorrido que con el mouse.
      foes=[];covers=[];drums=[];intro=0;camara(reducida,800);
      const pantalla=()=>[sx+viewX-camX*F/z,sy+viewY];
@@ -1096,13 +1140,13 @@ inicio();return o})()`);
    igual(r,[false,true,true,'trabada',true,true,true,false,true,0,false],fps+' fps');}
  },
  'la sangre se puede apagar':async b=>{
-  const r=await b.ev(`(()=>{const o=[];for(const s of[true,false]){opciones.sangre=s;reset();show('play');for(let i=0;i<90;i++){hp=100;tick(1/30)}charcos=[];lente=[];fx=[];const f=foes.find(f=>!f.dead);bloodFx(f.X,1,f.Z,true);damage(f,99,true);wound(20,0);for(let i=0;i<60;i++){hp=100;tick(1/30)}o.push(charcos.length>0,lente.length>0||!s&&lente.length>0)}opciones.sangre=true;inicio();return o})()`);
+  const r=await b.ev(`(()=>{const o=[];for(const s of[true,false]){opciones.sangre=s;reset();show('play');for(let i=0;i<90;i++){hp=100;tick(1/30)}charcos=[];lente=[];fx=[];const f=foes.find(f=>!f.dead);bloodFx(f.X,1,f.Z,true);damage(f,99,true);wound(20,0);let mancha=false;for(let i=0;i<60;i++){hp=100;tick(1/30);mancha||=lente.length>0}o.push(charcos.length>0,mancha)}opciones.sangre=true;inicio();return o})()`);
   igual(r,[true,true,false,false]);
  },
  'al ganar la oleada se pueden agarrar los premios':async b=>{
   const r=await b.ev(`(()=>{const o=[];const armar=(n,tipos)=>{reset();show('play');round=n;intro=0;queue=[];foes=[];pedido=null;drops=tipos.map((type,i)=>({X:i*2-1,Z:9,y:0,v:0,t:3,type,box:null}));tick(1/60);draw()};
-   armar(1,['granadas']);o.push(botin>1.9,transition);aim.x=drops[0].box.x+drops[0].box.w/2;aim.y=drops[0].box.y+drops[0].box.h/2;const antes=bombs;keys.add('fire');for(let i=0;i<40&&drops.length;i++)tick(1/60);keys.clear();tick(1/60);o.push(bombs-antes,drops.length,transition>0);
-   armar(1,['botiquin']);let t=0;while(!transition&&t<900){tick(1/60);t++}o.push(t>100&&t<140&&!drops.length);
+   armar(1,['granadas']);o.push(botin>5.9,transition);aim.x=drops[0].box.x+drops[0].box.w/2;aim.y=drops[0].box.y+drops[0].box.h/2;const antes=bombs;keys.add('fire');for(let i=0;i<40&&drops.length;i++)tick(1/60);keys.clear();tick(1/60);o.push(bombs-antes,drops.length,transition>0);
+   armar(1,['botiquin']);let t=0;while(!transition&&t<900){tick(1/60);t++}o.push(t>340&&t<380&&!drops.length);
    armar(1,[]);o.push(transition>0);
    armar(3,['granadas']);collect(drops[0]);nextWave();o.push(bombs);nextWave();o.push(bombs);inicio();return o})()`);
   igual(r,[true,0,2,0,true,true,true,5,3]);
@@ -1253,6 +1297,94 @@ inicio();return o})()`);
    o.push(VR.estado().enMano,nades.filter(n=>!n.foe&&n.st==='fly').length);
    VR.simular({baja:0,fijo:false});VR.apuntarA();VR.salir();o.push(state,VR.estado().activo,!document.querySelector('#vrPrueba'),fpv);return o})()`);
   igual(r,['play',true,true,true,true,false,true,true,true,true,true,false,false,1,0,1,'ready',false,true,false]);
+ },
+ 'cada nivel tiene su jefe: entrada con nombre, barra propia y remate':async b=>{
+  const r=await b.ev(`(()=>{
+   const o=[],limpiar=()=>{for(const f of foes)if(!f.dead&&!f.ficha&&!esJefe(f.kind))damage(f,999,true)};
+   for(const [n,clave] of [[1,'dinamitero'],[2,'vigia'],[3,'blindado'],[4,'organo'],[5,'sombra'],[6,'helicoptero'],[7,'jefe']]){
+    jugarNivel(n,3);intro=0;vistos.clear();
+    for(let i=0;i<4200&&!cine;i++){hp=maxHp;tick(1/30);if(cine)break;limpiar();if(n===4)for(const b of Misiones.blancos())b.blanco(b.centro.x,b.centro.y)}
+    if(!cine)throw Error('No se presentó el jefe del nivel '+n);
+    const vio=cine.clave||cine.f.kind;for(let i=0;i<30;i++){tick(1/30);draw()}
+    terminarCine();tick(1/30);hud();
+    const barra=$('#boss'),nombre=$('#bossName').textContent,visible=!barra.hidden&&parseFloat($('#boss i').style.width)===100;
+    for(let i=0;i<1500&&!Jefes.festeja;i++){
+     hp=maxHp;const f=foes.find(f=>!f.dead&&(f.ficha===clave||f.kind===clave));
+     if(f){f.escudo=0;damage(f,60,false)}
+     else if(clave==='helicoptero')Helicoptero.danar(9);
+     else for(const b of Misiones.blancos())for(let k=0;k<4;k++)b.blanco(b.centro.x,b.centro.y);
+     tick(1/30);
+    }
+    draw();hud();
+    o.push([vio===clave,nombre,visible,Jefes.festeja,Jefes.actual()?.clave!==clave]);
+   }
+   inicio();return o})()`);
+  igual(r,['EL DINAMITERO','EL VIGÍA','EL YUNQUE','EL ÓRGANO','LA SOMBRA','EL CARANCHO','COMANDANTE'].map(n=>[true,n,true,true,true]));
+ },
+ 'El Dinamitero: la mecha lo aturde y, si el tren se le escapa, va por Cabral':async b=>{
+  const r=await b.ev(`(()=>{
+   const o=[],limpiar=()=>{for(const f of foes)if(!f.dead&&!f.ficha)damage(f,999,true)};
+   jugarNivel(1,3);intro=0;
+   const jefe=()=>foes.find(f=>f.ficha==='dinamitero'),avanzar=(n,fin)=>{for(let i=0;i<n&&!fin?.();i++){if(cine)terminarCine();hp=maxHp;tick(1/30);limpiar();if(i%10===0)draw()}};
+   avanzar(3000,jefe);const f=jefe();avanzar(900,()=>f.tarea?.fase==='arma'&&f.tarea.t>.6);draw();
+   const c0=f.tarea.bomba,vida=f.hp;Misiones.blancos()[0].blanco(c0.x+c0.w/2,c0.y+c0.h/2);
+   o.push(vida-f.hp>=13,f.tarea.aturdido>2,Misiones.jefe().abierto);
+   avanzar(4000,()=>Ferrocarril.progreso()>=1&&!f.tarea);
+   o.push(!!f.dead,f.tarea,Misiones.objetivo(1),Misiones.jefe()?.clave);
+   damage(f,999,true);avanzar(500,()=>state!=='play'||Misiones.enCine());o.push(Misiones.enCine()||state!=='play');
+   inicio();return o})()`);
+  igual(r,[true,true,true,false,null,'VENCÉ AL DINAMITERO','dinamitero',true]);
+ },
+ 'El Vigía cambia de táctica en cada fase y pide gente':async b=>{
+  const r=await b.ev(`(()=>{
+   jugarNivel(2,3);intro=0;const senuelos=[0,0,0,0],esperar=()=>{for(let i=0;i<300;i++){if(cine)terminarCine();hp=maxHp;tick(1/30);for(const f of foes)if(!f.dead)damage(f,999,true)}};
+   const fases=[];
+   for(let k=0;k<3;k++){
+    let max=0;for(let i=0;i<260;i++){if(cine)terminarCine();hp=maxHp;tick(1/30);max=Math.max(max,KilometroCero.puestos.filter(p=>p.estado==='senuelo').length);for(const f of foes)if(!f.dead)damage(f,999,true)}
+    fases.push(max);
+    const antes=Misiones.jefe()?.vida;
+    for(let i=0;i<900&&Misiones.jefe()&&Misiones.jefe().vida>[.65,.32,0][k];i++){hp=maxHp;tick(1/30);for(const b of Misiones.blancos())b.blanco(b.centro.x,b.centro.y)}
+   }
+   const f=[fases,KilometroCero.bajas,Jefes.festeja||Misiones.enCine()];inicio();return f})()`);
+  assert.ok(r[0][0]<r[0][1]&&r[0][1]<=r[0][2],'señuelos por fase: '+r[0]);igual(r.slice(1),[1,true]);
+ },
+ 'El Órgano: castigar los tubos traba la salva; si no, le pega al Congreso, y sin él no hay brecha':async b=>{
+  const r=await b.ev(`(()=>{
+   const o=[],limpiar=()=>{for(const f of foes)if(!f.dead)damage(f,999,true);for(const b of Misiones.blancos())if(!b.organo)b.blanco(b.centro.x,b.centro.y)};
+   const avanzar=(n,fin)=>{for(let i=0;i<n&&!fin?.();i++){if(cine)terminarCine();hp=maxHp;tick(1/30);limpiar()}};
+   jugarNivel(4,3);intro=0;avanzar(4000,()=>Organo.vivo);avanzar(400,()=>Organo.estado.st==='apunta');
+   const tubo=()=>{const p=Organo.punto([600,112]);Organo.blancos()[0].blanco(p.x,p.y)};
+   const sano=BajoCupula.integridad;for(let i=0;i<40&&Organo.estado.st==='apunta';i++)tubo();
+   o.push(Organo.estado.st,Misiones.jefe().abierto,BajoCupula.integridad===sano);
+   avanzar(900,()=>BajoCupula.integridad<=sano-16);o.push(BajoCupula.integridad===sano-16,Misiones.cumplida());
+   for(let i=0;i<400&&Organo.vivo;i++)tubo();draw();
+   o.push(!!Organo.restos,Jefes.festeja);avanzar(1500,()=>Misiones.cumplida());draw();o.push(Misiones.cumplida());
+   inicio();return o})()`);
+  igual(r,['trabado',true,true,true,false,true,true,true]);
+ },
+ 'La Sombra: corta la línea, casi no se ve, un acierto la expone y al caer vuelve la reparación':async b=>{
+  const r=await b.ev(`(()=>{
+   const o=[],limpiar=()=>{for(const f of foes)if(!f.dead&&!f.ficha)damage(f,999,true)};
+   const avanzar=(n,fin)=>{for(let i=0;i<n&&!fin?.();i++){if(cine)terminarCine();hp=maxHp;tick(1/30);limpiar();if(i%10===0)draw()}};
+   jugarNivel(5,3);intro=0;avanzar(4000,()=>PasosPerdidos.sombra);const f=PasosPerdidos.sombra;
+   avanzar(400,()=>f.tarea.fase==='acecha'&&f.vis<.2);o.push(f.vis<.2,PasosPerdidos.circuitos);
+   avanzar(400,()=>f.tarea.fase==='apunta');damage(f,8,false,{X:f.X,Z:f.Z});avanzar(1);
+   o.push(f.tarea.fase,Misiones.jefe().abierto);avanzar(12);o.push(f.vis>.9);
+   avanzar(60);o.push(PasosPerdidos.circuitos);
+   damage(f,999,true);avanzar(900,()=>PasosPerdidos.circuitos===3);o.push(PasosPerdidos.circuitos,Misiones.jefe());
+   inicio();return o})()`);
+  igual(r,[true,2,'expuesta',true,true,2,3,null]);
+ },
+ 'el cartel de la oleada y los sellos de objetivo no frenan el combate':async b=>{
+  const r=await b.ev(`(()=>{
+   const o=[];jugarNivel(4,2);intro=0;tick(1/30);o.push(capituloT>3);
+   const tiros=stat.shots;aim.x=800;aim.y=500;shoot();o.push(stat.shots>tiros);
+   for(let i=0;i<120;i++){hp=maxHp;tick(1/30)}o.push(capituloT);
+   const h=$('#hito');o.push(h.hidden);
+   for(let i=0;i<9;i++)for(const b of Misiones.blancos())if(!b.asaltante&&Misiones.guardar().abatidos<1)b.blanco(b.centro.x,b.centro.y);
+   o.push(h.hidden,h.textContent);for(let i=0;i<100;i++){hp=maxHp;tick(1/30);hud()}o.push(h.hidden);
+   inicio();return o})()`);
+  igual(r,[true,true,0,true,false,'✔OBSERVADORES 1 DE 4',true]);
  },
 };
 

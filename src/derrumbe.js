@@ -118,19 +118,19 @@ function drawAlarm(){
  if(!alarm?.span||state!=='play'||muerte>0)return;
  const a=alarm,u=1-a.t/a.max,px=nearPx(a.at),w=a.span*2,x0=px-a.span,dentro=Math.abs(a.at-x)<a.span,late=window.reducedMotion?.5:a.pulso||0,fuerte=dentro?1:.45;
  c.save();
- c.globalAlpha=(.2+.16*late+.1*u)*fuerte;c.drawImage(COLUMNA,x0,0,w,777); // toda la columna que se viene abajo
+ c.globalAlpha=(.11+.09*late+.07*u)*fuerte;c.drawImage(COLUMNA,x0,0,w,777); // toda la columna que se viene abajo
  franja(x0,118,w,22,(.75+.25*late)*fuerte);franja(x0,762,w,24,(.85+.15*late)*fuerte);
  c.globalAlpha=1;line(x0,754,x0+w,754,'#14110a',9);line(x0,754,x0+w*(1-u),754,dentro?'#ffd21f':'#8bf4cc',5); // lo que falta
  for(let i=0;i<3;i++){ // triángulos que bajan
-  const q=(time*(1.1+u)+i/3)%1,y=170+q*330,t=34+16*late;c.globalAlpha=Math.sin(Math.PI*q)*fuerte;
-  c.beginPath();c.moveTo(px-t,y);c.lineTo(px+t,y);c.lineTo(px,y+t*1.05);c.closePath();c.lineJoin='round';c.lineWidth=9;c.strokeStyle='#14110a';c.stroke();c.fillStyle='#ffd21f';c.fill();
+  const q=(time*(1.1+u)+i/3)%1,y=150+q*170,t=22+8*late;c.globalAlpha=.8*Math.sin(Math.PI*q)*fuerte;
+  c.beginPath();c.moveTo(px-t,y);c.lineTo(px+t,y);c.lineTo(px,y+t*1.05);c.closePath();c.lineJoin='round';c.lineWidth=7;c.strokeStyle='#14110a';c.stroke();c.fillStyle='#ffd21f';c.fill();
  }
- if(dentro){ // flechas grandes hacia la salida que tiene lugar, a los dos lados de la mira
-  tint(470,'255,196,20',.16+.22*late);
+ if(dentro){ // flechas hacia la salida que tiene lugar, a los dos lados de la mira
+  tint(560,'255,196,20',.12+.16*late);
   const d=a.at<800?1:-1;
   for(let i=0;i<4;i++){
-   const q=(time*1.9-i*.16)%1,X=800+d*(305+i*62),t=38;c.globalAlpha=.35+.65*Math.max(0,Math.sin(Math.PI*q));
-   c.beginPath();c.moveTo(X,560-t);c.lineTo(X+d*t,560);c.lineTo(X,560+t);c.lineWidth=21;c.lineCap=c.lineJoin='round';c.strokeStyle='#14110a';c.stroke();c.lineWidth=12;c.strokeStyle='#ffd21f';c.stroke();
+   const q=(time*1.9-i*.16)%1,X=800+d*(330+i*48),t=27;c.globalAlpha=.35+.65*Math.max(0,Math.sin(Math.PI*q));
+   c.beginPath();c.moveTo(X,640-t);c.lineTo(X+d*t,640);c.lineTo(X,640+t);c.lineWidth=16;c.lineCap=c.lineJoin='round';c.strokeStyle='#14110a';c.stroke();c.lineWidth=9;c.strokeStyle='#ffd21f';c.stroke();
   }
  }
  c.restore();

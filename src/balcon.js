@@ -47,9 +47,22 @@ function crearBalcon({entonar,azul,rosa,trazo,metal,placa,luces,tiempo,roturas,c
   trazo(g,'M-18 1V17Q-17 28 2 26H17V8','#0b1117',9);
   trazo(g,'M-18 1V17Q-17 28 2 26H17V8','#786f56',3);
  }),{luz:.85,color:.7,frio:.4,calido:.3,suave:.8,grano:30});
+ // El mismo paño, carbonizado y con agujeros.
+ const quemado=mk(430,260,g=>{
+  g.drawImage(pano,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='#1a0f0bd8';g.fillRect(0,0,430,260);
+  g.fillStyle='#ff7a2a55';for(let i=0;i<40;i++){g.fillRect((i*97)%430,(i*61)%260,3,1.5)}
+  g.globalCompositeOperation='destination-out';
+  for(let i=0;i<22;i++){g.beginPath();g.ellipse((i*137)%430,(i*83)%260,8+i%5*5,5+i%3*4,i,0,TAU);g.fill()}
+ });
  const posicion=f=>proj(f.X,f.Y,f.Z);
  function golpear(f){
   if(f.danos===2)return false;
+  // Vidrio blindado (misión del Cabildo): se astilla antes de romperse.
+  if(!f.danos&&f.blindaje>0){
+   f.blindaje--;f.astilla=stageTime;SFX.impact('metal',panOf(f.X));
+   if(!window.reducedMotion)hitFx('metal',f.X,f.Y,f.Z);
+   return true;
+  }
   f.danos++;f.desde=stageTime;
   if(f.danos===1)roturas.romper(f.X,f.Y,f.Z,true,true);
   else{
@@ -61,7 +74,11 @@ function crearBalcon({entonar,azul,rosa,trazo,metal,placa,luces,tiempo,roturas,c
  function barrido(f,t){
   // Los haces convergen en la última oleada y se cruzan durante el duelo.
   const z=9.95+1.65*Math.cos(t*.53+f.lado),amplitud=round===3||boss?5.2:3.4;
-  return proj(f.lado*(3.9+amplitud*Math.sin(t*.47+f.lado)),0,z);
+  const p=proj(f.lado*(3.9+amplitud*Math.sin(t*.47+f.lado)),0,z);
+  // Cacería: la misión sube el haz desde la plaza hasta el balcón.
+  if(!f.caza)return p;
+  const u=smooth(f.caza),b={x:nearPx(f.mira),y:690+viewY,s:p.s*2.6};
+  return {x:lerp(p.x,b.x,u),y:lerp(p.y,b.y,u),s:lerp(p.s,b.s,u)};
  }
  function dibujarFoco(f,t){
   const a=posicion(f),p=barrido(f,t),edad=stageTime-f.desde;
@@ -76,7 +93,10 @@ function crearBalcon({entonar,azul,rosa,trazo,metal,placa,luces,tiempo,roturas,c
   c.translate(20,0);
   if(!f.danos){
    c.fillStyle='#ceeaff';c.beginPath();c.ellipse(0,0,13,22,0,0,TAU);c.fill();
-   add(()=>{spr(GLOW.azul,0,0,64,86,.86);spr(azul,0,0,156,144,.42)});
+   const fija=f.caza||0,tiembla=f.astilla&&stageTime-f.astilla<.25&&!window.reducedMotion?.4+.6*Math.random():1;
+   add(()=>{spr(GLOW.azul,0,0,64+60*fija,86+60*fija,.86*tiembla);spr(azul,0,0,156+120*fija,144+110*fija,(.42+.4*fija)*tiembla)});
+   // El vidrio blindado se astilla con cada impacto.
+   if(f.blindaje!==undefined&&f.grietas>f.blindaje){c.save();c.beginPath();c.ellipse(0,0,13,22,0,0,TAU);c.clip();c.globalAlpha=.55*(f.grietas-f.blindaje)/f.grietas;spr(roturas.grieta,0,0,43,63);c.restore()}
   }else{
    c.beginPath();c.ellipse(0,0,13,22,0,0,TAU);c.clip();spr(roturas.grieta,0,0,43,63);
   }
@@ -84,12 +104,13 @@ function crearBalcon({entonar,azul,rosa,trazo,metal,placa,luces,tiempo,roturas,c
   if(f.danos&&!window.reducedMotion&&edad<2)spr(PUFF.smoke[1],a.x+edad*17,a.y-edad*43,67,80,.64*(1-edad/2),edad);
  }
  const alto={
+  focos,
   objetos:focos.map(f=>[f.Z,()=>dibujarFoco(f,tiempo()),f]),
   guardar:()=>focos.map(f=>f.danos),
   restaurar(danos){
    if(Array.isArray(danos))focos.forEach((f,i)=>{f.danos=[1,2].includes(danos[i])?danos[i]:0;f.desde=stageTime-3});
   },
-  iniciar(n){if(n===1)for(const f of focos)f.danos=0},
+  iniciar(n){if(n===1){alto.incendio=0;for(const f of focos){f.danos=0;f.caza=0;delete f.blindaje}}},
   impacto(px,py){
    for(const f of focos){
     const p=posicion(f);
@@ -116,10 +137,24 @@ function crearBalcon({entonar,azul,rosa,trazo,metal,placa,luces,tiempo,roturas,c
     }
    });
   },
+  incendio:0,
   frente(t,ox){
+   const fuego=alto.incendio,quema=smooth((fuego-.35)/.65),quieto=window.reducedMotion;
    for(const lado of [-1,1]){
     c.save();c.translate(800+lado*882+ox,-49+viewY*1.7);c.scale(-lado,1+.024*Math.sin(1.7*t+lado));
-    c.drawImage(pano,0,0);c.restore();
+    if(quema<1){c.globalAlpha=1-quema;c.drawImage(pano,0,0)}
+    if(quema>0){c.globalAlpha=Math.min(1,quema*2)*(1-.45*quema);c.drawImage(quemado,0,0)}
+    c.globalAlpha=1;
+    // Las llamas corren por el borde bajo de cada paño.
+    if(fuego>0)add(()=>{
+     for(const [y,k] of [[90,0],[45,1],[0,2]])for(let i=0;i<7;i++){
+      const u=(i+.5)/7,alcance=clamp(fuego*3-k*.5-u*.9,0,1);if(alcance<=0)continue;
+      const px=2*(1-u)*u*225+u*u*425,py=y-65+(1-u)*(1-u)*25+2*(1-u)*u*224+u*u*-145,late=quieto?1:.8+.3*Math.sin(t*12+i*2+k);
+      const h=(34+26*alcance)*late*(1-quema*.55);
+      spr(GLOW.calor,px,py,90,70,.45*alcance);spr(PUFF.fire[(i+k)%4],px,py-h*.35,h*.8,h,.8*alcance);
+     }
+    });
+    c.restore();
    }
   }
  };

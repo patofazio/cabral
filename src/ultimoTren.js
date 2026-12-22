@@ -17,6 +17,7 @@ const UltimoTren=(()=>{
  // cada 3 s y ninguna después del último pasajero. El total queda atado a la duración del embarque.
  const MAX_ESCUADRAS=16,MAX_ASALTO=4,PAUSA=3;
  let o2=null;
+ let accesoLibre=false;
  const duracion=()=>DURACION[opciones.dificultad]||45;
  // Punto frente al arco, en la última franja de piso antes de la fachada.
  function puntoAcceso(i,desvio=0){return puntoVisible(ACCESOS[i].arco,desvio)}
@@ -106,9 +107,9 @@ const UltimoTren=(()=>{
   if(o2.completa)return;
   const avance=Evacuacion.embarcar(dt,duracion());
   Ferrocarril.ocupacion=Math.max(Ferrocarril.ocupacion,.3+.64*avance);
-  if(!o2.mitad&&avance>=.5){o2.mitad=true;Misiones.hablar('La mitad de la gente ya está arriba. Aguanten.')}
+  if(!o2.mitad&&avance>=.5){o2.mitad=true;Misiones.hito('MITAD DE LA GENTE A BORDO');Misiones.hablar('La mitad de la gente ya está arriba. Aguanten.')}
   if(avance>=1){
-   o2.completa=true;o2.pendientes=[];Evacuacion.configurar(0);Ferrocarril.abrir(false);
+   o2.completa=true;o2.pendientes=[];Misiones.hito('EVACUACIÓN COMPLETA');Evacuacion.configurar(0);Ferrocarril.abrir(false);
    Misiones.hablar(quedan2()?'Subió el último pasajero. Limpien la plaza.':'Subió el último pasajero.','CENTRAL',true,true);
   }
  }
@@ -205,7 +206,7 @@ const UltimoTren=(()=>{
   Misiones.cine({T:6.2,filas,mostradas:0,
    paso(t){const n=Math.min(filas.length,Math.floor((t-1.1)/.3)+1);if(n>this.mostradas&&t>1.1){this.mostradas=n;n===filas.length?SFX.reward():SFX.pickup()}},
    dibujar(t){dibujarVineta(t,filas)},
-   fin(){o3.cineHecho=true}});
+   fin(){o3.cineHecho=true;pasarDeOleada()}});
  }
  let trama=null;
  const tramaComic=()=>trama??=mk(8,8,g=>{g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.arc(4,4,1.3,0,TAU);g.fill()});
@@ -223,8 +224,9 @@ const UltimoTren=(()=>{
   const pw=placa.width*s*z,ph=placa.height*s*z,foco=[.55,.52],px=X0+(SW-placa.width*s)/2+foco[0]*placa.width*s-foco[0]*pw,py=Y0+foco[1]*H-foco[1]*ph;
   const en=(u,v)=>[px+u*pw,py+v*ph];
   c.drawImage(placa,px,py,pw,ph);
-  // Humo que sigue saliendo de la locomotora y faroles de cola que laten.
-  for(let j=0;j<6;j++){const u=quieto?j/6:((t*.18+j/6)%1),[hx,hy]=en(.82-u*.08,.42-u*.32),r=pw*(.05+u*.12);spr(IMG.humo_tren,hx,hy,r,r,.42*Math.sin(u*Math.PI)*a,u*2)}
+  // Humo que sigue saliendo de la chimenea de la locomotora, sobre la columna que ya está pintada
+  // (sale en .853,.53 y se abre hacia arriba a la izquierda), sin pasar del techo del andén.
+  for(let j=0;j<5;j++){const u=quieto?j/5:((t*.22+j/5)%1),[hx,hy]=en(.853-u*.085,.53-u*.2),r=pw*(.018+u*.05);spr(IMG.humo_tren,hx,hy,r,r,.3*Math.sin(u*Math.PI)*a,u*2)}
   const pulso=quieto?1:.75+.25*Math.sin(t*5);
   add(()=>{for(const u of[.502,.603]){const [lx,ly]=en(u,.57);spr(GLOW.rojo,lx,ly,pw*.06,pw*.06,.9*pulso*a)}const [vx,vy]=en(.55,.5);spr(GLOW.oro,vx,vy,pw*.08,pw*.06,.35*a)});
   // Onomatopeya de la bocina.
@@ -261,10 +263,11 @@ const UltimoTren=(()=>{
  const SABOTAJE={recluta:{T:6.2,dano:.2,a_la_vez:1},soldado:{T:5,dano:.25,a_la_vez:2},heroico:{T:4.2,dano:.34,a_la_vez:2}};
  const sab=()=>SABOTAJE[opciones.dificultad]||SABOTAJE.soldado;
  let o3=null;
+ const dinamitero=()=>{const f=o3?.jefe;return f&&!f.dead&&foes.includes(f)?f:null};
  const saboteadores=()=>foes.filter(f=>!f.dead&&f.tarea?.sabotaje);
  const arcosConTren=()=>[0,1,2].filter(i=>Ferrocarril.cubre(i)>.35);
  function preparar3(){
-  o3={t:0,olas:0,desde:0,limpio:0,pendientes:[],ultimo:false,mitad:false,fin:false,perdido:0,lanzadas:[],apagadas:0};
+  o3={t:0,olas:0,desde:0,limpio:0,pendientes:[],ultimo:false,mitad:false,fin:false,perdido:0,lanzadas:[],apagadas:0,jefe:null,jefeListo:false};
   // Todos arriba: puertas cerradas, coches llenos y el guarda hace la seña con el farol.
   Evacuacion.restaurar({subidos:Evacuacion.subidos,avance:1});Ferrocarril.ocupacion=Math.max(Ferrocarril.ocupacion,.94);
   Ferrocarril.abrir(false);Evacuacion.despedir();
@@ -323,7 +326,7 @@ const UltimoTren=(()=>{
  }
  function paso3(dt){
   // Zapador abatido antes de tirarla: la bomba se apaga en el piso.
-  for(const f of foes){const t=f.tarea;if(f.dead&&t?.sabotaje&&!t.solto&&!t.apagada){
+  for(const f of foes){const t=f.tarea;if(f.dead&&t?.sabotaje&&!t.jefe&&!t.solto&&!t.apagada){
    t.apagada=true;SFX.apaga(panOf(f.X));puff('smoke',f.X+.2,.3,f.Z-.2,{vy:.6,r:.2,gr:.8,life:1.2,a:.6});
    if(!o3.apagadas++)Misiones.hablar('Zapador abajo. La bomba no va a explotar.','CENTRAL',true);
   }}
@@ -345,21 +348,72 @@ const UltimoTren=(()=>{
    if(!o3.fin){
     o3.fin=true;queue=[];o3.pendientes=[];
     for(const f of foes)if(!f.dead&&!f.k.big)retirar(f);
+    Misiones.hito('EL TREN SALIÓ');
+    const d=dinamitero();if(d)cazar(d);
     Misiones.hablar('¡Salió! ¡El tren salió!','CENTRAL',true,true);
    }
-   // Cuando la plaza queda vacía (o a los 3 s) llega la viñeta de cierre.
-   o3.finT=(o3.finT||0)+dt;
-   if(!o3.cine&&(o3.finT>3||o3.finT>1.2&&!foes.some(f=>!f.dead)&&!shots.length&&!nades.some(n=>n.foe)))iniciarCierre();
+   // La viñeta de cierre llega por Misiones.cierre, cuando la plaza quedó vacía y se juntó el botín.
    return;
   }
-  if(!o3.mitad&&p>=.5){o3.mitad=true;Misiones.hablar('La formación ya va por la mitad del andén.')}
-  if(!o3.ultimo&&p>=.72){o3.ultimo=true;llamarSabotaje(true)}
+  if(!o3.jefeListo&&p>=.52&&!o3.pendientes.length&&saboteadores().length<2){traerDinamitero();return}
+  if(!o3.mitad&&p>=.5){o3.mitad=true;Misiones.hito('MEDIO TREN AFUERA');Misiones.hablar('La formación ya va por la mitad del andén.')}
+  if(dinamitero()){/* mientras él trabaja no manda a nadie más */}
+  else if(!o3.ultimo&&p>=.76){o3.ultimo=true;llamarSabotaje(true)}
   else if(o3.t>4.5){
    const activos=saboteadores().length+o3.pendientes.filter(q=>q.tipo==='saboteador').length;
    if(o3.olas===0||activos===0&&o3.limpio>1.5&&o3.desde>4||o3.desde>11&&activos<sab().a_la_vez)llamarSabotaje(false);
   }
   relevar3();
   if(o3.t>4)refuerzos(dt);
+ }
+ // ───────── El Dinamitero ─────────
+ // Entra con el tren a medio salir y va de arco en arco con cargas más rápidas que las de su gente.
+ // Pegarle a la bomba le explota encima y lo deja aturdido. Si el tren se le escapa, va por Cabral.
+ function traerDinamitero(){
+  o3.jefeListo=true;
+  if(!enlist('demoledor'))return;
+  const f=o3.jefe=foes.at(-1),lado=f.X<0?-1:1;
+  f.hp=f.max=Math.round(62*(1+.12*(dif().dano>1?1:0)));f.k={...f.k,score:1300};
+  f.X=lado*6.4;f.Z=16;f.way=[];f.accion=null;f.ojos=GLOW.naranja;
+  for(const [i,o] of f.feet.entries()){o.X=f.X+(i?.2:-.2);o.Z=f.Z;o.Y=0;o.on=true}
+  f.tarea={sabotaje:true,jefe:true,arco:1,X:0,Z:0,t:0,fase:'elige',nombre:0,rapidez:.86,aturdido:0,dibujo:dibujarZapador};
+  Misiones.hablar('…si quieren algo bien hecho, voy yo. A ver ese tren…','LEGIÓN · INTERCEPTADA',true);
+  presentarSoldado('dinamitero',f,{X:lado*3.2,Z:15,paso(dt,t,en){f.gun=.95;if(en(.05))SFX.wave();if(en(1.5))SFX.bomba(.8)}});
+ }
+ function cazar(f){ // sin tren, pelea como el demoledor que es
+  f.tarea=null;f.accion=null;f.tm=2.2;f.way=[[f.X>0?2.6:-2.6,13]];f.thr=-1;
+  Jefes.fase('…se me fue el tren. Me conformo con Cabral…');
+ }
+ function pensarDinamitero(f,dt){
+  const t=f.tarea;let H=.86,L=0,gun=.95;
+  if(!t.herido&&f.hp<f.max*.5){t.herido=true;t.rapidez=.68;Jefes.fase('…¡más mecha! ¡Esta no la apagan!…');queue.push('soldado','granadero');baseOleada.total+=2}
+  if(t.aturdido>0){t.aturdido-=dt;go(f,f.X,f.Z,0,dt);f.st='run';if(t.aturdido<=0)t.fase='elige';return{H:.6,L:Math.sin(t.aturdido*15)*.1,gun:1.1}}
+  if(t.fase==='elige'){
+   const libres=arcosConTren().filter(i=>i!==t.arco),arco=pick(libres.length?libres:arcosConTren());
+   if(arco===undefined){go(f,f.X,f.Z,0,dt);return{H,L,gun}}
+   const [X,Z]=puntoVisible(arco,rand(-.3,.3),-1.2);
+   Object.assign(t,{arco,X,Z,t:0,fase:'corre',solto:false});f.way=[[X,Z]];
+  }
+  if(t.fase==='corre'){
+   const d=go(f,t.X,t.Z,2.9,dt);L=clamp(f.vx*.04,-.16,.16);f.st='run';
+   if(d<.3){t.fase='arma';SFX.cover()}
+   return{H:.82,L,gun};
+  }
+  go(f,f.X,f.Z,0,dt);
+  if(t.fase==='arma'){
+   f.st='sabotaje';
+   if(!waiting()){
+    const antes=t.t,T=sab().T*t.rapidez;t.t+=dt;const u=t.t/T,ritmo=u>.7?5:u>.4?3:2;t.u=u;
+    if(Math.floor(antes*ritmo)!==Math.floor(t.t*ritmo))SFX.bomba(u);
+    if(t.bomba&&Math.random()<dt*16)spark(worldX(t.bomba.x+t.bomba.w*.85,f.Z),worldY(t.bomba.y+t.bomba.h*.5,f.Z),f.Z-.3,2.5,'#ffd27a',.25);
+    if(u>=1){t.fase='lanza';f.thr=0}
+   }
+   return{H:.62,L,gun:1.05};
+  }
+  f.st='throw';f.thr+=dt/.85;
+  if(f.thr>.58&&!t.solto){t.solto=true;SFX.toss();o3.lanzadas.push({X0:f.X,Z0:f.Z,arco:t.arco,t:0})}
+  if(f.thr>=1){f.thr=-1;t.fase='elige'}
+  return{H:.86,L,gun:.6};
  }
  // Zapador: no se parece a nadie. Lleva una bomba con luz roja en las manos, tiene los ojos naranja
  // y un ícono de bomba arriba. Corre en zigzag, se arrodilla frente al arco a cebarla (reloj alrededor
@@ -413,7 +467,7 @@ const UltimoTren=(()=>{
  }
  function dibujarZapador(f,alfa){
   const t=f.tarea,p=f.pose;if(!p)return;
-  const conBomba=!t.solto,u=t.fase==='arma'?clamp(t.t/sab().T,0,1):0;
+  const conBomba=!t.solto,u=t.fase==='arma'?clamp(t.t/(sab().T*(t.rapidez||1)),0,1):0;
   if(conBomba){
    const b=t.bomba=cajaBomba(f);
    c.save();c.globalAlpha=alfa;c.drawImage(bomba(),b.x,b.y,b.w,b.h);c.restore();
@@ -426,6 +480,7 @@ const UltimoTren=(()=>{
     c.strokeStyle=u>.7?'#ff5546':'#ffbf57';c.beginPath();c.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+TAU*u);c.stroke();c.restore();
    }
   }
+  if(cine)return;
   // Ícono de bomba sobre la cabeza, que se lee de lejos y en las dos cámaras.
   const ix=p.hx,iy=p.hy-p.hr*3.6-(window.reducedMotion?0:Math.sin(time*6)*3),r=Math.max(7,p.s*.13);
   c.save();c.globalAlpha=alfa;c.fillStyle='#ff5546';c.beginPath();c.arc(ix,iy,r+2.5,0,TAU);c.fill();
@@ -450,6 +505,11 @@ const UltimoTren=(()=>{
  // Pegarle a la bomba en las manos: estalla ahí, sin tocar el tren.
  function reventar(f){
   const t=f.tarea;if(t.solto)return;t.solto=true;
+  if(t.jefe){
+   t.aturdido=2.6;f.thr=-1;points+=300;boomFx(f.X,1.1,f.Z-.3,1.1);SFX.boom(panOf(f.X),1);shake=Math.max(shake,.5);
+   Rachas.especial('MECHA CORTA',3);Misiones.hablar('¡Le explotó encima! Está aturdido, tirale.','CENTRAL',true);
+   damage(f,13,false,{X:f.X,Z:f.Z});return;
+  }
   explode(f.X,.7,f.Z-.25,1.15);points+=200;
   Misiones.hablar('¡Le reventaste la bomba en las manos!','CENTRAL',true);
  }
@@ -457,8 +517,8 @@ const UltimoTren=(()=>{
  function marcas3(){
   const quieto=window.reducedMotion,pulso=quieto?1:.55+.45*Math.sin(time*9);
   for(const f of saboteadores()){
-   const t=f.tarea;if(t.solto)continue;
-   const [cx]=ARCOS_ANDEN[t.arco],y=410,arma=t.fase==='arma',u=arma?clamp(t.t/sab().T,0,1):0;
+   const t=f.tarea;if(t.solto||t.jefe&&t.fase!=='arma')continue;
+   const [cx]=ARCOS_ANDEN[t.arco],y=410,arma=t.fase==='arma',u=arma?clamp(t.t/(sab().T*(t.rapidez||1)),0,1):0;
    const color=arma?'#ff5546':'#ffbf57';
    if(arma)add(()=>spr(GLOW.rojo,cx,535,140,110,.28*pulso));
    c.save();c.globalAlpha=.95;c.fillStyle='#050b13d8';c.fillRect(cx-40,y-12,80,18);
@@ -474,14 +534,18 @@ const UltimoTren=(()=>{
   oleada(n){
    Evacuacion.configurar(n);Ferrocarril.abrir(n<3);o2=o3=null;
    sonido={altavoz:1.5,tambor:0,compas:0,murmullo:-1,guarda:n===1?8:-1};
+   accesoLibre=false;
    if(n===1)Misiones.hablar('Cabral, el último tren sigue en el andén. Nos toca mantener abierta la estación.');
    else if(n===2){preparar2();Misiones.hablar('¡Están entrando por el acceso oeste! ¡Cubran la evacuación!');Misiones.hablar('…cierren los accesos. Que no salga nadie de la estación…','LEGIÓN · INTERCEPTADA')}
    else{preparar3();Misiones.hablar('¡Todos a bordo! ¡Protejan la formación hasta que salga!')}
   },
-  paso(dt){Ferrocarril.paso(dt);Evacuacion.paso(dt);if(round===2&&o2)paso2(dt);if(round===3&&o3)paso3(dt);ambiente(dt)},
-  pensar(f,dt){return f.tarea.retira?pensarRetirada(f,dt):f.tarea.sabotaje?pensarZapador(f,dt):pensar(f,dt)},
+  paso(dt){
+   if(round===1&&!accesoLibre&&baseOleada.total&&!queue.length&&!foes.some(f=>!f.dead)){accesoLibre=true;Misiones.hito('ACCESOS LIBRES')}
+   Ferrocarril.paso(dt);Evacuacion.paso(dt);if(round===2&&o2)paso2(dt);if(round===3&&o3)paso3(dt);ambiente(dt)},
+  pensar(f,dt){return f.tarea.jefe?pensarDinamitero(f,dt):f.tarea.retira?pensarRetirada(f,dt):f.tarea.sabotaje?pensarZapador(f,dt):pensar(f,dt)},
   // La bomba en manos de un zapador es un blanco: un tiro la revienta.
   blancos:()=>round===3&&o3?saboteadores().filter(f=>!f.tarea.solto&&f.tarea.bomba).map(f=>({Z:f.Z-.3,blanco:(px,py)=>{const b=f.tarea.bomba;if(px<b.x-4||px>b.x+b.w+4||py<b.y-4||py>b.y+b.h+4)return false;stat.hits++;reventar(f);return true}})):[],
+  jefe(){const f=dinamitero();return f?{clave:'dinamitero',vida:f.hp/f.max,cortes:[.5],abierto:f.tarea?.aturdido>0}:null},
   objetivo(quedan){
    if(boss)return null;
    if(round===1){
@@ -497,21 +561,22 @@ const UltimoTren=(()=>{
    }
    if(round===3&&o3){
     if(Ferrocarril.integridad<=0)return 'TREN DESTRUIDO';
+    if(o3.fin&&dinamitero())return 'VENCÉ AL DINAMITERO';
     return o3.fin?'EL TREN SALIÓ':'PROTEGÉ EL TREN · '+Math.floor(Ferrocarril.progreso()*100)+' %';
    }
    return null;
   },
   progreso(){
    if(round===2&&o2)return Evacuacion.avance;
-   if(round===3&&o3)return Ferrocarril.progreso();
+   if(round===3&&o3)return o3.fin?null:Ferrocarril.progreso();
    if(round!==1||!baseOleada.total)return null;
    return 1-(queue.length+foes.filter(f=>!f.dead).length)/baseOleada.total;
   },
   // La segunda oleada termina con la gente arriba y sin asaltantes por llegar.
-  cumplida:()=>round===2&&o2?o2.completa&&!o2.pendientes.length:round===3&&o3?!!o3.cineHecho:true,
+  cumplida:()=>round===2&&o2?o2.completa&&!o2.pendientes.length:round===3&&o3?!!o3.fin:true,
   resistencia:()=>round===3&&o3?Ferrocarril.integridad:null,
   perdida:()=>round===3&&o3&&o3.perdido>1.8?'EL TREN NO SALIÓ':null,
-  cierre(n){if(n===1)Misiones.hablar('Accesos despejados. Que siga subiendo la gente.');if(n===3&&o3?.cineHecho)transition=.5},
+  cierre(n){if(n===1)Misiones.hablar('Accesos despejados. Que siga subiendo la gente.');if(n===3)iniciarCierre()},
   fondo(){
    // Mismo desplazamiento que la fachada: el tren y la gente quedan detrás de las rejas.
    c.save();c.translate(viewX-camX*(sc.base-sc.hor)/sc.camH,viewY);

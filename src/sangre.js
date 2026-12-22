@@ -40,7 +40,7 @@ function manchar(v,X,Y){
 }
 function salpicarLente(n){
  if(!opciones.sangre)return;
- for(let i=0;i<n&&lente.length<9;i++){const a=rand(0,TAU);lente.push({x:800+Math.cos(a)*rand(480,760),y:450+Math.sin(a)*rand(260,420),r:rand(90,260),rot:rand(0,TAU),im:Math.random()*5|0,t:rand(1.8,3),v:rand(4,16)})}
+ for(let i=0;i<n&&lente.length<7;i++){const a=rand(0,TAU);lente.push({x:800+Math.cos(a)*rand(640,820),y:450+Math.sin(a)*rand(350,460),r:rand(80,190),rot:rand(0,TAU),im:Math.random()*5|0,t:rand(1.3,2.2),v:rand(4,16)})}
 }
 function tickSangre(dt){
  for(const q of charcos){q.t-=dt;q.r=damp(q.r,q.max,q.crece*1.6,dt)}charcos=charcos.filter(q=>q.t>0);

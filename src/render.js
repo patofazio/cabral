@@ -4,14 +4,16 @@ const SRC={nubes:'assets/nubes.webp',constitucion:'assets/constitucion.webp',con
  // Kilómetro cero y Luces en la avenida (herramientas/empaquetar-nano.mjs)
  enlace:'assets/enlace.webp',
  // Hojas por cuadros (herramientas/empaquetar_hojas.py)
- giro:'assets/giro.webp',escotilla:'assets/escotilla.webp',congreso_roto:'assets/congreso_roto.webp',atacante:'assets/atacante.webp',asaltante:'assets/asaltante.webp',cuadrilla:'assets/cuadrilla.webp',taller:'assets/taller.webp',heli:'assets/heli.webp',heli_restos:'assets/heli_restos.webp',baliza:'assets/baliza.webp',refuerzos:'assets/refuerzos.webp',
+ giro:'assets/giro.webp',escotilla:'assets/escotilla.webp',congreso_roto:'assets/congreso_roto.webp',atacante:'assets/atacante.webp',abanderado_corre:'assets/abanderado_corre.webp',asaltante:'assets/asaltante.webp',cuadrilla:'assets/cuadrilla.webp',taller:'assets/taller.webp',heli:'assets/heli.webp',heli_restos:'assets/heli_restos.webp',baliza:'assets/baliza.webp',refuerzos:'assets/refuerzos.webp',abanderado:'assets/abanderado.webp',mastiles:'assets/mastiles.webp',alto_frente_roto:'assets/alto_frente_roto.webp',amanecer:'assets/amanecer.webp',
  puestos:'assets/puestos.webp',defensa:'assets/defensa.webp',brecha:'assets/brecha.webp',
  chatarra:'assets/restos.webp',columna:'assets/columna.webp',cupula:'assets/cupula.webp',
  tirador:'assets/tirador.webp',vigia:'assets/vigia.webp',
  // Último tren (Nano Banana, procesados con herramientas/procesar_nano.py)
  tren_coche:'assets/tren_coche.webp',tren_locomotora:'assets/tren_locomotora.webp',pasajeros_ventanilla:'assets/pasajeros_ventanilla.webp',guarda_farol:'assets/guarda_farol.webp',
  pasajero_valija:'assets/pasajero_valija.webp',pasajero_madre:'assets/pasajero_madre.webp',pasajero_mochila:'assets/pasajero_mochila.webp',pasajero_anciano:'assets/pasajero_anciano.webp',pasajero_bulto:'assets/pasajero_bulto.webp',
- humo_tren:'assets/humo_tren.webp',chispas_rieles:'assets/chispas_rieles.webp',paves_legion:'assets/paves_legion.webp',vineta_ultimo_tren:'assets/vineta_ultimo_tren.webp',bomba_zapador:'assets/bomba_zapador.webp'};
+ humo_tren:'assets/humo_tren.webp',chispas_rieles:'assets/chispas_rieles.webp',paves_legion:'assets/paves_legion.webp',vineta_ultimo_tren:'assets/vineta_ultimo_tren.webp',bomba_zapador:'assets/bomba_zapador.webp',
+ // Jefes
+ organo:'assets/organo.webp',retratos:'assets/retratos.webp'};
 const IMG={};for(const k in SRC){IMG[k]=new Image();IMG[k].src=SRC[k]}
 const TAU=Math.PI*2;
 const mk=(w,h,fn)=>{const e=document.createElement('canvas');e.width=w;e.height=h;fn(e.getContext('2d'),w,h);return e};
@@ -100,7 +102,9 @@ function body(f,legs){
  else{piece('head',p.hm,w);piece('upL',p.um,w);piece('foreL',p.fm,w);piece('gun',p.gm,w)}
 }
 function drawFoe(f){
- const p=f.pose;if(!p)return;const alpha=f.vis*(f.dead>4.2?clamp((5-f.dead)/.8,0,1):1),low=!f.dead&&f.cv&&f.h<.3,s=p.s;
+ const p=f.pose;if(!p)return;const solo=cine?.m?.solo;
+ // En la presentación de un jefe a pie, los que lo rodean se corren del plano.
+ const alpha=f.vis*(solo&&solo!==f?clamp(1-cine.t*4,0,1):1)*(f.dead>4.2?clamp((5-f.dead)/.8,0,1):1),low=!f.dead&&f.cv&&f.h<.3,s=p.s;
  if(!low){
   for(const o of f.feet){const g=proj(o.X,0,o.Z),n=1-clamp(o.Y*2.2,0,.75);spr(GLOW.negro,g.x,g.y,s*.52*f.size,s*.14*f.size,alpha*.95*n)}
   spr(GLOW.negro,p.px,p.gy,s*1.5*f.size,s*.34*f.size,alpha*.8);
@@ -110,10 +114,11 @@ function drawFoe(f){
  c.globalAlpha=alpha;body(f,!low);alRojo(f,!low);c.globalAlpha=alpha;if(f.kind==='jefe'){brillosComandante(f);drawEscudo(f)}if(f.kind==='demoledor'&&!f.dead)blindajeDemoledor(f);c.globalAlpha=1;
  if(f.flash>0)add(()=>{c.globalAlpha=alpha*(window.reducedMotion?.16:.32);body(f,!low);c.globalAlpha=1});
  if(f.paves)dibujarPaves(f,alpha);
- if(f.dead)return;
+ if(f.dead||alpha<=0)return;
  f.tarea?.dibujo?.(f,alpha); // carga de un saboteador, temporizadores de misión
  const aiming=(f.st==='peek'&&f.burst>0&&f.up>.05)||(f.st==='avance'&&!f.way.length&&f.tok)||(f.st==='plant'&&!f.mode)||f.lock>0;
  add(()=>{
+  if(alpha<.02)return;
   const e=f.phase===4?GLOW.rojo:f.ojos||EYE[f.kind],r=f.phase?s*.29*f.size:Math.min(11,s*.14*f.size);
   const ojos=alpha*(f.phase?.8:.46)*(f.encendido??1);
   spr(e,p.e1.x,p.e1.y,r,r,ojos);spr(e,p.e2.x,p.e2.y,r,r,ojos);
@@ -439,15 +444,17 @@ function draw(enVisor=false){
   if(slow>0)tint(420,'10,20,60',.55*smooth(slow/.24));
   if(agache>.05&&fpv&&sacos[tramo(x)])tint(460,'0,0,0',.35*agache*(1-.45*asomo));
   if(muerte>0){tint(fpv?200:420,'120,0,0',.6*caida);c.fillStyle='rgba(3,0,2,'+smooth((muerte-.65)/1.25)+')';c.fillRect(0,0,1600,900)}
-  else if(hp<30)tint(330,'190,0,0',(.28+.16*Math.sin(time*7))*(1-hp/45));
+  else if(hp<30)tint(480,'190,0,0',(.28+.16*Math.sin(time*7))*(1-hp/45));
  }
  if(hurt>0&&state!=='ready'){
-  tint(260,'255,20,0',hurt*1.25);const s=clamp(hurtDir/200,-1,1);
-  if(Math.abs(s)>.15&&live){c.save();c.translate(800,450);c.globalAlpha=clamp(hurt*2,0,.9);c.strokeStyle='#ff3a22';c.lineWidth=16;c.beginPath();c.arc(0,0,240,-Math.PI/2+s*1.25-.3,-Math.PI/2+s*1.25+.3);c.stroke();c.restore()}
+  // El golpe se lee en los bordes: el centro, donde está la mira, queda limpio.
+  tint(500,'210,14,0',hurt*1.15);const s=clamp(hurtDir/200,-1,1);
+  if(Math.abs(s)>.15&&live){c.save();c.translate(800,450);c.globalAlpha=clamp(hurt*2,0,.9);c.strokeStyle='#ff3a22';c.lineWidth=13;c.beginPath();c.arc(0,0,250,-Math.PI/2+s*1.25-.3,-Math.PI/2+s*1.25+.3);c.stroke();c.restore()}
  }
  if(live&&cine)drawCine();
  else if(live&&Instruccion.activa())Instruccion.dibujar();
- if(live&&intro>1.2&&!cine&&!transition&&!muerte)chapter();
+ if(live&&capituloT>0&&!cine&&!transition&&!muerte&&!Misiones.enCine())chapter();
+ if(live&&!cine&&!Misiones.enCine()&&!muerte)Jefes.dibujar();
  if(!live&&state!=='ready'){if(state==='lost'&&muerte>0){c.fillStyle='#030002';c.fillRect(0,0,1600,900);c.save();c.globalAlpha=.34;c.drawImage(IMG[sc.img],BX,BY,BW,BH);c.restore();c.fillStyle='rgba(3,0,2,'+(1-smooth((performance.now()-finEn)/900))+')';c.fillRect(0,0,1600,900)}c.fillStyle=state==='perk'?'#030912b8':state==='win'?'#03091288':state==='parte'?'#0309125c':'#030912a8';c.fillRect(0,0,1600,900)}
  if(live&&transition>0&&!Misiones.enCine())cartelCierre();
  if(live&&Misiones.enCine())Misiones.dibujarCine();
@@ -457,11 +464,14 @@ function draw(enVisor=false){
  }
  avisoCentral(live);
 }
-let last=0;
+let last=0,quieto=0;
+// En pausa la escena no se mueve: se repinta cuatro veces por segundo y no a la
+// frecuencia del monitor, que dejaba la CPU y la placa trabajando para nada.
 function frame(now){const dt=last?Math.min(.1,(now-last)/1000):0;last=now;leerMando(dt);
  const steps=Math.max(1,Math.ceil(dt/.0334));
  for(let i=0;i<steps;i++)tick(dt/steps);
- draw();requestAnimationFrame(frame)}
+ if(state!=='pause'||now-quieto>=250){quieto=state==='pause'?now:0;draw()}
+ requestAnimationFrame(frame)}
 // Lo que aparece una sola vez por partida también pasa por el ensayo: si no, la placa de video lo compila en pleno combate y se traba.
 function ensayar(i){
  shake=i%2?.5:0;lightning=i%3?0:.5; // la sacudida dibuja todo girado: es otro camino de la placa

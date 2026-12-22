@@ -70,6 +70,8 @@ const LaPlaza=(()=>{
   if(q.hp>0){SFX.hit();return true}
   caidos++;enAltura++;tiradores=tiradores.filter(o=>o!==q);p.estado='vacio';
   kill({kind:'tirador',k:KIND.tirador,altura:true,X:worldX(v.x,FONDO),Z:FONDO,pose:{hx:v.x,hy:v.y,hr:v.r}},cabeza);
+  if(caidos===total/2)Misiones.hito('TIRADORES 3 DE 6');
+  if(caidos===total)Misiones.hito('VENTANAS LIMPIAS');
   if(caidos===total)Misiones.hablar('Ventanas limpias. Quedan los de la plaza.','ACOSTA',true);
   return true;
  }
@@ -97,7 +99,7 @@ const LaPlaza=(()=>{
   const X=worldX(d.x,b.Z),Y=worldY(d.y,b.Z);
   for(let i=0;i<12;i++)spark(X,Y,b.Z-.1,3,'#c5f2ff',.5);
   if(!b.vista&&!balizas.some(o=>o.vista))Misiones.hablar('¡Veo una luz! Necesito las tres para ubicarme.','SOSA',true);
-  b.vista=true;return true;
+  b.vista=true;Misiones.hito('BALIZA '+prendidas()+' DE 3');return true;
  }
  function volar(b){
   b.estado='rota';b.u=4.5;boomFx(b.X,.8,b.Z,.9);SFX.boom(panOf(b.X),.7);shake=Math.max(shake,.25);
@@ -148,7 +150,7 @@ const LaPlaza=(()=>{
   senal=Math.min(1,senal+prendidas()*dt/62);
   for(const [k,m] of [[.34,'Ya veo la cúpula del Cabildo. ¡Mantenelas prendidas!'],[.7,'Falta poco. Estoy a seis cuadras.']])
    if(senal>=k&&avisado<k){avisado=k;Misiones.hablar(m,'SOSA',true)}
-  if(senal>=1){if(avisado<1){avisado=1;Misiones.hablar('¡Te tengo! Voy con todo. Aguantá en la plaza.','SOSA',true,true)}return}
+  if(senal>=1){if(avisado<1){avisado=1;Misiones.hito('SOSA TE ENCONTRÓ');Misiones.hablar('¡Te tengo! Voy con todo. Aguantá en la plaza.','SOSA',true,true)}return}
   if((proximo-=dt)<=0)proximo=mandarZapador()?rand(6,8):1;
   // Mientras falte señal, la plaza no se queda vacía.
   if(!queue.length&&foes.filter(f=>!f.dead).length<2){queue.push('soldado','granadero');baseOleada.total+=2}
@@ -168,7 +170,7 @@ const LaPlaza=(()=>{
   if(!queue.length&&cuenta>6&&foes.filter(f=>!f.dead).length<3){queue.push('soldado','granadero');baseOleada.total+=2}
   if(cuenta>0)return;
   // La aviación limpia la plaza de un costado al otro. Los blindados quedan para la viñeta.
-  llegada=2;queue=[];SFX.cruceLibre();
+  llegada=2;queue=[];Misiones.hito('LLEGARON LOS REFUERZOS');SFX.cruceLibre();
   const d=pick([-1,1]);launch('rasante',1,false,d);
   for(let i=0;i<7;i++)late.push({t:1+i*.13,fn(){
    const X=d*(i-3)*2.4;boomFx(X,.3,12+i%2*2.5,1.4);SFX.boom(panOf(X),.8);shake=.8;
@@ -196,7 +198,13 @@ const LaPlaza=(()=>{
    senales(dt);
    for(const z of [...zapadores])pasoZapador(z,dt);
    zapadores=zapadores.filter(z=>!z.fin&&(z.st!=='cae'||z.t<6));
-  }else{Helicoptero.paso(dt);humear(dt);aguantar(dt)}
+  }else{
+   if(Helicoptero.vivo&&!vistos.has('helicoptero')){
+    presentarMision('helicoptero',{vale:()=>Helicoptero.vivo,punto(){const p=Helicoptero.pose();return {x:p.x,y:p.y,z:2.1}},
+     paso(dt){if(Helicoptero.estado.st==='entra')Helicoptero.paso(dt);else{Helicoptero.estado.espera=1;Helicoptero.paso(dt)}}});
+    return;
+   }
+   Helicoptero.paso(dt);humear(dt);aguantar(dt)}
  }
  function onda(X,Y,Z,r){
   for(const z of zapadores)if(z.st!=='cae'){
@@ -234,7 +242,7 @@ const LaPlaza=(()=>{
    return clamp(1-(queue.length+foes.filter(f=>!f.dead).length+total-caidos+faltan)/(baseOleada.total+total+faltan),0,1);
   }
   if(round===2)return senal;
-  if(Helicoptero.vivo)return 1-Helicoptero.vida;
+  if(Helicoptero.vivo)return null;
   return llegada===1?1-cuenta/PLAZO:llegada===2?1:null;
  }
  // ───────── dibujo ─────────
@@ -322,9 +330,10 @@ const LaPlaza=(()=>{
   Misiones.cine({T:6.5,dibujar:t=>Misiones.placa(t,filas,'LA PLAZA DE TODOS','CAPÍTULO VI  /  PLAZA DE MAYO','LLEGARON',
    ['«Te dije que llegaba, Cabral. El Comandante se','atrincheró en el Cabildo. Queda ese balcón.»  — Sosa'],(t,quieto)=>{
     const w=830+(quieto?0:t*6);c.drawImage(IMG.refuerzos,370-w/2,-30,w,w*.75);
-   }),fin(){transition=.4}});
+   }),fin(){pasarDeOleada()}});
  }
- Misiones.registrar('mayo',{nivel,oleada,paso,objetivo,progreso,blancos,onda,objetos,frente,aviso:()=>Helicoptero.aviso(),guardar,restaurar,cierre,
+ Misiones.registrar('mayo',{nivel,oleada,paso,objetivo,progreso,blancos,onda,objetos,frente,aviso:()=>Helicoptero.aviso(),
+  jefe:()=>round===3&&Helicoptero.vivo?{clave:'helicoptero',vida:Helicoptero.vida,cortes:[.66,.33],abierto:Helicoptero.recalentado}:null,guardar,restaurar,cierre,
   fondo:()=>Ventanas.dibujar(puestos),
   // Los controles anteriores a la Beta 5 empiezan con el Capitán: sin restos no hay cuenta final.
   cumplida:()=>round===1?caidos===total&&grupos===3:round===2?senal>=1&&!zapadores.some(z=>z.st==='corre'||z.st==='planta'):

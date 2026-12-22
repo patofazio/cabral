@@ -40,3 +40,16 @@ Row 2, center: same sapper running straight away, full back view, right leg lift
 Row 2, right: same sapper BACK VIEW crouching down on both knees, placing the satchel bomb with the red light on the ground in front of him to the right side so the bomb is visible.
 Style: realistic hand-painted military graphic novel, deep ink shadows, cold blue moonlight, warm amber rim light.
 ```
+
+## El Órgano, camión lanzacohetes · organo.png
+
+Jefe de la última oleada. Tres estados del mismo camión, apilados y con las ruedas a la misma altura.
+
+```text
+The attached picture shows armored vehicles of the enemy army "La Legion"; keep exactly that same faction look: dark gunmetal armor, rivets, blood-red diagonal stripes, same painting style. Now paint a NEW vehicle as a game sprite sheet: exactly 3 rows by 1 column, three equal wide cells, on a perfectly uniform flat pure magenta #FF00FF background. No grid lines, no people, no ground, no shadow on the background, no text, no smoke, no flames, no white outline.
+SUBJECT: the same heavy armored six-wheel rocket artillery truck in all three cells, pure side view at human eye level, facing LEFT: armored cab with narrow slit windows on the left, and on the rear bed a big boxy multiple rocket launcher rack raised about 35 degrees, pointing up toward the LEFT over the cab. The rack looks like a pipe organ: a cluster of thick steel tubes with red rocket tips showing at the upper left end, and open round exhaust ends at the lower right end, held by hydraulic arms. Spare rockets strapped along the side. Same size, same position and wheels on the same horizontal line in every cell; the vehicle fills about 90% of the cell width and is never cropped.
+Top cell: intact, rack fully loaded, dark tubes.
+Middle cell: heavily damaged but working: dented and scorched plates, two burst tubes peeled open, one flat tyre, broken headlights, exposed hot orange metal inside the rack.
+Bottom cell: destroyed wreck: burnt black, cab crushed, rack collapsed and twisted over the bed, tubes split open like metal flowers, wheels bent, glowing embers in the cracks. Flat bottom resting on the ground.
+Style: realistic hand-painted military graphic novel, crisp dark ink contour lines, deep ink shadows, cold blue moonlight from above right, warm amber rim light from below left.
+```

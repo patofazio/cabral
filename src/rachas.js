@@ -80,6 +80,7 @@ const Rachas=(()=>{
   const h=HITOS_RACHA[mult()-1],color=h.color;
   const golpe=window.reducedMotion?0:Math.sin(Math.PI*pulso/.22);
   const borde=Misiones.id==='obelisco'?1100:1548;
+  if(borde<1500&&Jefes.festeja)return; // el sello del jefe ocupa ese lugar
   c.save();c.translate(borde,160);c.rotate(-.035);
   if(aim.x>borde-303&&aim.x<borde+42&&aim.y>108&&aim.y<348)c.globalAlpha=.16;
   c.textAlign='right';c.lineJoin='round';

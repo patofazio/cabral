@@ -48,23 +48,40 @@ function unlock(){
 window.addEventListener('pointerdown',e=>{if(!e.target.closest('#record'))unlock()},{once:true});
 window.addEventListener('keydown',unlock,{once:true});
 
-// Cartela de historieta al empezar cada oleada: chica, para dejar libre la plaza.
+// Cartela de historieta al empezar cada oleada: nombre, objetivo en una línea y nada más.
+// Tiene reloj propio y no frena el combate; arriba, para dejar libre la plaza.
+const OBJETIVOS_MISION={
+ constitucion:['Bajá a todos los que cortan los accesos al andén','Mantené libres los dos accesos hasta que suba la gente','Que ninguna bomba llegue al tren'],
+ obelisco:['Despejá la esquina y bajá a los dos tiradores','Buscá el reflejo en las ventanas: son ocho','El que tiene láser es el verdadero'],
+ avenida:['Frená los dos transportes antes de que descarguen','Motor, rueda o torreta: detené cuatro blindados','Rompé el blindado de mando y vencé al Capitán'],
+ plaza:['Bajá primero a los que le tiran al Congreso','Eliminá a los observadores que marcan el mortero','Aguantá los tres asaltos y silenciá los cohetes'],
+ interior:['Limpiá el vestíbulo y buscá la caja de luz','Resistí a oscuras hasta que lleguen los nuestros','Cubrí a la técnica mientras repara la línea'],
+ mayo:['Aguantá el cerco por los dos costados','Prendé las tres balizas para guiar a Sosa','Derribá el helicóptero y vencé al Capitán'],
+ alto:['Apagá los dos reflectores','Protegé la bandera hasta que llegue al mástil','Terminá con el Comandante']
+};
+let capituloT=0;
+const CAPITULO=3.4;
+function anunciarOleada(){capituloT=CAPITULO}
 function chapter(){
- const a=clamp((intro-1.2)*3,0,1),entry=window.reducedMotion?1:smooth((2.2-intro)*4.8);
- const name=sc.name;
- const tag=practica?'ENTRENAMIENTO  /  OLEADA '+round:campaign?'CAP. 0'+wave+'    /    OLEADA '+round+' DE '+roundsPerStage:'BALCÓN   /   OLEADA '+wave;
- c.save();c.globalAlpha=a*entry;c.translate(800-(1-entry)*190,236);
- c.rotate(-.045);c.scale(.8,.8);
+ const mision=!practicaBasica()&&Misiones.activa(),nombre=mision?OLEADAS_MISION[sc.id]?.[round-1]:null,meta=mision?OBJETIVOS_MISION[sc.id]?.[round-1]:null;
+ const quieto=window.reducedMotion,t=CAPITULO-capituloT,a=smooth(capituloT/.35),entry=quieto?1:smooth(t*4.2);
+ const tag=(practica?'ENTRENAMIENTO  /  ':'')+(campaign?(nombre?sc.name+'  /  ':'CAP. 0'+wave+'  /  ')+'OLEADA '+round+' DE '+roundsPerStage:'BALCÓN  /  OLEADA '+wave);
+ c.save();c.globalAlpha=a*entry;c.translate(800-(1-entry)*190,232);
+ c.rotate(-.032);c.scale(.8,.8);
  const strip=(w,y,h,color)=>{
   c.fillStyle=color;c.beginPath();c.moveTo(-w/2-11,y);c.lineTo(w/2+14,y-3);
   c.lineTo(w/2-7,y+h);c.lineTo(-w/2-24,y+h+3);c.fill()
  };
- c.font='italic 59px Impact, sans-serif';c.textAlign='center';
- const width=Math.max(490,Math.ceil(c.measureText(name).width)+78);
+ c.font='italic 62px Impact, sans-serif';c.textAlign='center';
+ const titulo=(nombre||sc.name).toUpperCase(),width=Math.max(490,Math.ceil(c.measureText(titulo).width)+78);
  strip(width+18,-50,98,'#050d18');strip(width+7,-47,89,'#b42f18');strip(width,-48,81,'#ffdf9f');
- c.fillStyle='#101b2a';c.fillText(name,0,15);
- strip(384,-88,40,'#09121c');c.fillStyle='#96daf4';c.font='bold 23px Consolas,monospace';c.fillText(tag,0,-60);
- const caption=weatherEvent;
- if(caption){strip(c.measureText(caption).width+55,45,38,'#09121c');c.fillStyle='#ffedce';c.fillText(caption,0,72)}
+ c.fillStyle='#101b2a';c.fillText(titulo,0,16);
+ c.font='bold 22px Consolas,monospace';strip(c.measureText(tag).width+52,-88,40,'#09121c');c.fillStyle='#96daf4';c.fillText(tag,0,-61);
+ const pie=meta||weatherEvent,u=quieto?1:smooth((t-.45)*4);
+ if(pie&&u>0){
+  c.globalAlpha=a*u;c.font=meta?'600 27px system-ui,sans-serif':'bold 23px Consolas,monospace';
+  strip(c.measureText(pie).width+66,47,46,'#09121cee');c.fillStyle='#ffedce';c.fillText(pie,-4,79);
+ }
  c.restore()
 }
+const practicaBasica=()=>Instruccion.activa();

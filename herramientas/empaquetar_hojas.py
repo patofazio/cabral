@@ -18,13 +18,16 @@ HOJAS = {
     'cuadrilla': (3, 2, .95, [((140, 278), None), ((430, 278), None), ((735, 272), (880, 103)),
                              ((160, 580), (200, 345)), ((455, 575), None), ((755, 590), (825, 360))]),
     'baliza': (3, 1, .9, [((148.5, 556.5), (175.5, 208.5)), ((448.5, 556.5), (478.5, 208.5)), ((750.0, 511.5), None)]),
+    'abanderado': (3, 1, .5, [((160, 578), (184, 40)), ((440, 550), (477, 135)), ((790, 548), None)]),
+    # Carrera hacia la derecha: ancla en el torso y el pie más bajo; punto en el visor.
+    'abanderado_corre': (4, 1, .5, [((121.1, 464.7), (178.4, 103.5)), ((338.2, 461.8), (392.1, 86.8)), ((564.9, 462.4), (621.8, 101.5)), ((779.7, 462.1), (828.7, 90.9))]),
     'escotilla': (3, 1, .7, [((148, 365), None), ((442, 365), None), ((750, 365), None)]),
     'taller': (4, 2, 1.15, [((169, 220.5), None), ((396.6, 219.4), (374, 95.6)), ((620.4, 218.3), (590.6, 104)), ((842.6, 218.3), None),
                             ((174.4, 466.9), (152, 382.5)), ((399.4, 466.9), (365.6, 393.8)), ((621.6, 466.9), None), ((829.7, 471.4), None)]),
 }
 
 # Límites de columna propios cuando una figura se pasa de su celda.
-CORTES = {'escotilla': [0, 291, 625, 900]}
+CORTES = {'escotilla': [0, 291, 625, 900], 'abanderado_corre': [0, 235.3, 449.8, 674.8, 900]}  # celdas desparejas, con líneas
 
 
 def giro(nombre='giro', guia_png='guia_torreta.png', cols=4, filas=4, celda=(413, 230), ppm=158, ancla=(180, 288), cuadros=16, frio=.4):
@@ -135,10 +138,52 @@ def placa(nombre):
     im.save(RAIZ / 'assets' / (nombre + '.webp'), 'WEBP', quality=86, method=6)
 
 
+def retratos():
+    """Seis caras en 3 × 2, sin las canaletas. El Capitán, La Sombra y el piloto salen de la hoja corregida."""
+    base, mascara = (Image.open(RAIZ / 'arte/nano-banana' / n).convert('RGB') for n in ('retratos.jpg', 'retratos_mascara.jpg'))
+    lado, hoja = 460, Image.new('RGB', (1380, 920))
+    for i, (img, celda) in enumerate([(base, 0), (base, 1), (mascara, 0), (mascara, 4), (base, 4), (mascara, 5)]):
+        w, h = img.width / 3, img.height / 2
+        x, y, m = celda % 3 * w, celda // 3 * h, w * .018
+        hoja.paste(img.crop((round(x + m), round(y + m), round(x + w - m), round(y + h - m))).resize((lado, lado), Image.LANCZOS), (i % 3 * lado, i // 3 * lado))
+    hoja.save(RAIZ / 'assets/retratos.webp', 'WEBP', quality=86, method=6)
+
+
+def organo(ancho=860):
+    """Camión lanzacohetes: sano, dañado y destruido, apilados y alineados por el paragolpes y las ruedas."""
+    img = Image.open(RAIZ / 'arte/nano-banana/organo.jpg')
+    p, a = recortar(img)
+    alto = img.height // 3
+    filas = []
+    for i in range(3):
+        rgb, alfa = p[i * alto:(i + 1) * alto], limpiar(a[i * alto:(i + 1) * alto])
+        ys, xs = np.where(alfa > .1)
+        filas.append((255 * (rgb / 255) ** .84, alfa, xs.min(), xs.max() + 1, ys.min(), ys.max() + 1))
+    x0, x1 = min(f[2] for f in filas), max(f[3] for f in filas)
+    e = ancho / (x1 - x0)
+    cuadros, y = [], 0
+    partes = []
+    for rgb, alfa, _, _, y0, y1 in filas:
+        aa, h = alfa[y0:y1, x0:x1], round((y1 - y0) * e)
+        capa = np.dstack([rgb[y0:y1, x0:x1] * aa[..., None], aa * 255]).astype(np.float32)
+        c = np.dstack([np.asarray(Image.fromarray(capa[..., j], 'F').resize((ancho, h), Image.LANCZOS)) for j in range(4)])
+        al = np.clip(c[..., 3:], 0, 255)
+        partes.append(Image.fromarray(np.dstack([np.clip(c[..., :3] * 255 / np.maximum(al, 1), 0, 255), al]).astype(np.uint8), 'RGBA'))
+        cuadros.append([0, y, ancho, h, ancho / 2, h - 3])
+        y += h + 4
+    atlas = Image.new('RGBA', (ancho, y))
+    for im, q in zip(partes, cuadros):
+        atlas.paste(im, (0, q[1]))
+    atlas.save(RAIZ / 'assets/organo.webp', 'WEBP', quality=88, method=6)
+    print('organo', atlas.size)
+    return {'k': 1, 'c': cuadros}
+
+
 def main():
     congreso()
+    retratos()
     placa('refuerzos')
-    tabla = {'giro': giro(), 'heli': giro('heli', 'guia_helicoptero.png', 3, 3, (504, 281), 212, (585, 276), 9, .8), 'heli_restos': restos_heli()}
+    tabla = {'giro': giro(), 'heli': giro('heli', 'guia_helicoptero.png', 3, 3, (504, 281), 212, (585, 276), 9, .8), 'heli_restos': restos_heli(), 'organo': organo()}
     for nombre, (cols, filas, k, puntos) in HOJAS.items():
         img = Image.open(RAIZ / 'arte/nano-banana' / (nombre + '.jpg'))
         W, H = img.size

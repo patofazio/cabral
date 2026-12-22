@@ -15,6 +15,7 @@
     protege            nombre de esa barra (por defecto, TREN)
     fondo() piso()     capas gráficas, en la vista 2.5D y en la clásica
     objetos()          [[Z,dibujar,dato]] que se ordenan por distancia con coberturas y enemigos
+    jefe()             jefe de misión en pie: {clave de FICHAS, vida 0..1, cortes, abierto}, o null
     guardar() restaurar(datos)   estado para los puntos de control */
 const Misiones=(()=>{
  const definiciones={};
@@ -26,14 +27,15 @@ const Misiones=(()=>{
  const llamar=(fn,...a)=>activa()?actual[fn]?.(...a):undefined;
  function nivel(){
   actual=campaign&&!challenge?definiciones[sc.id]||null:null;motivoDerrota=null;if(escena&&!cine)delete document.body.dataset.cine;escena=null;
-  callar();
+  callar();hitoT=0;$('#hito').hidden=true;
   if(actual)actual.nivel?.();
  }
  // Lo que no llegó a salir al aire pertenece a la oleada anterior y se descarta.
- const oleada=n=>{radio=[];motivoDerrota=null;llamar('oleada',n)};
+ const oleada=n=>{radio=[];hitoT=0;$('#hito').hidden=true;motivoDerrota=null;llamar('oleada',n)};
  function paso(dt,real=dt){
   if(!activa())return;
   actual.paso?.(dt);
+  if(hitoT>0&&(hitoT-=real)<=0)$('#hito').hidden=true;
   if(enAire&&(enAire.t-=real)<=0)enAire=null;
   if(!enAire&&radio.length&&!cine){enAire=radio.shift();SFX.radio()}
  }
@@ -96,6 +98,14 @@ const Misiones=(()=>{
  const blancos=()=>llamar('blancos')||[];
  // Enemigos con una tarea de la misión: la definición decide cómo se mueven y disparan.
  const pensar=(f,dt)=>actual?.pensar?.(f,dt)??{H:.86,L:0,gun:.35};
+ const jefe=()=>llamar('jefe')||null;
+ // Hito cumplido: un sello verde bajo el objetivo, sin frenar nada.
+ function hito(texto){
+  if(!activa()||muerte)return;
+  const el=$('#hito');el.querySelector('span').textContent=texto;el.hidden=false;hitoT=2.6;
+  el.classList.remove('entra');void el.offsetWidth;el.classList.add('entra');SFX.hito();
+ }
+ let hitoT=0;
  const cierre=n=>llamar('cierre',n);
  const fondo=()=>llamar('fondo');
  const piso=()=>llamar('piso');
@@ -129,6 +139,6 @@ const Misiones=(()=>{
   }
   el.classList.toggle('sale',enAire.t<.35);
  }
- return {registrar,placa,activa,nivel,oleada,paso,onda,iluminacion,frente,aviso,hablar,callar,objetivo,progreso,cumplida,pensar,cierre,perdida,motivo,resistencia,protege,blancos,cine:iniciarCine,enCine,pasoCine,saltarCine,dibujarCine,fondo,piso,objetos,guardar,restaurar,hud,
+ return {registrar,placa,activa,nivel,oleada,paso,onda,iluminacion,frente,aviso,hablar,callar,objetivo,progreso,cumplida,pensar,cierre,perdida,motivo,resistencia,protege,jefe,hito,blancos,cine:iniciarCine,enCine,pasoCine,saltarCine,dibujarCine,fondo,piso,objetos,guardar,restaurar,hud,
   get radio(){return enAire?.texto||''},get id(){return activa()?sc.id:null}};
 })();

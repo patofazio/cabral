@@ -9,7 +9,7 @@ const Helicoptero=(()=>{
  function entrar(fn){
   alCaer=fn;cohes=[];
   h={X:-25,Y:7.5,Z:18.5,vx:0,meta:-3,ang:1.2,giro:0,rotor:0,motor:130,max:130,faro:14,
-   st:'entra',t:0,espera:1.2,foco:-300,fijo:0,larga:0,rafaga:0,ciclo:0,flash:0,golpe:0,ruido:0,abierto:0};
+   st:'entra',t:0,espera:1.2,foco:-300,fijo:0,larga:0,rafaga:0,ciclo:0,flash:0,golpe:0,ruido:0,abierto:0,fase:1,doble:false};
  }
  function pose(){
   const p=proj(h.X,h.Y,h.Z),a=clamp(Math.abs(h.ang),0,Math.PI/2),paso=a/PASO,i=Math.min(8,Math.floor(paso));
@@ -86,6 +86,9 @@ const Helicoptero=(()=>{
  }
  // Después de atacar, los motores recalentados quedan al rojo: es cuando más daño reciben.
  function descansar(){
+  // En la última fase encadena dos ataques antes de quedar expuesto.
+  if(h.fase===3&&!h.doble){h.doble=true;h.st='cohetes';h.rafaga=3;h.espera=.7;SFX.alertaDerrumbe();return}
+  h.doble=false;
   h.st='ronda';h.abierto=2.6;h.espera=2.3*dif().reaccion;
   h.meta=clamp(h.X+pick([-1,1])*rand(3,6),-7.5,7.5);if(Math.abs(h.meta-h.X)<2)h.meta=-h.X;
  }
@@ -93,6 +96,8 @@ const Helicoptero=(()=>{
   const b=punto(pick([-1,1])*.56,-.24,.35);
   cohes.push({gx,x0:b.x,y0:b.y,x:b.x,y:b.y,t:0,T,humo:0});SFX.cohete(panOf(h.X));h.flash=.05;
  }
+ // Cohete suelto contra el parapeto, para otros lanzadores.
+ function cohete(x0,y0,gx,T,pan){cohes.push({gx,x0,y0,x:x0,y:y0,t:0,T,humo:0});SFX.cohete(pan)}
  function pasoCohetes(dt){
   for(const k of cohes){
    k.t+=dt/k.T;const u=Math.min(1,k.t),px=nearPx(k.gx);
@@ -109,11 +114,16 @@ const Helicoptero=(()=>{
  function danar(n){
   if(!atacable())return;
   h.motor=Math.max(0,h.motor-n);h.golpe=.14;
-  if(h.motor>0)return;
+  if(h.motor>0){
+   const f=h.motor>h.max*.66?1:h.motor>h.max*.33?2:3;
+   if(f>h.fase){h.fase=f;Jefes.fase(f===2?'…me dieron en un motor. Voy a hacer una pasada…':'…pierdo aceite. ¡Descarguen todo lo que queda!…')}
+   return;
+  }
   const p=motores()[0];boomFx(worldX(p.x,h.Z),worldY(p.y,h.Z),h.Z-.4,1.6);
   h.st='cae';h.t=0;h.vy=1.2;h.vx=clamp(h.vx,-3,3)||pick([-1.5,1.5]);if(h.X*h.vx>12)h.vx*=-1;
   cohes=[];SFX.boom(panOf(h.X),1.1);shake=Math.max(shake,.55);
   points+=Math.round(1200*dif().puntos);charge(25);
+  stat.kills++;Jefes.remate('helicoptero',{X:h.X,Y:h.Y,Z:h.Z});
   Misiones.hablar('¡Le diste! ¡Se cae! El Capitán saltó antes.','ACOSTA',true,true);
  }
  function caer(dt){
@@ -184,10 +194,6 @@ const Helicoptero=(()=>{
    if(h.flash>0){const b=h.st==='rafaga'?canon():punto(.56,-.24,.35);spr(pick(FLASH),b.x,b.y,q*.75,q*.75,1,rand(0,TAU));spr(GLOW.calor,b.x,b.y,q*1.8,q*1.4,.6)}
    if(h.t%1.1<.5){const r=punto(0,-.1,-2.6);spr(GLOW.rojo,r.x,r.y,20,20,.95)}
   });
-  if(h.motor<h.max&&h.st!=='cae'){
-   const w=120,y=p.y-q*1.15;c.fillStyle='#0b0d12d0';c.fillRect(p.x-w/2-2,y,w+4,9);
-   c.fillStyle=h.abierto>0?'#ffb13a':'#ffd260';c.fillRect(p.x-w/2,y+2,w*h.motor/h.max,5);
-  }
  }
  // Haz del faro hasta el parapeto. Se cierra y se pone rojo al fijar el blanco.
  function haz(){
@@ -220,6 +226,6 @@ const Helicoptero=(()=>{
   if(cohes.some(k=>Math.abs(k.gx-x)<125))return 'COHETES · '+boton('rodar')+' · RODÁ';
   if(h?.st==='foco'&&h.fijo>.35)return 'EL FARO TE SIGUE · '+boton('rodar')+' · RODÁ';
  }
- return {entrar,quitar,paso,onda,blancos,frente,aviso,danar,objetos:()=>h?[[h.Z,dibujar]]:[],punto,
+ return {cohete,entrar,quitar,paso,pose,onda,blancos,frente,aviso,danar,objetos:()=>h?[[h.Z,dibujar]]:[],punto,
   get estado(){return h},get vivo(){return atacable()},get activo(){return !!h||cohes.length>0},get vida(){return h?h.motor/h.max:0},get recalentado(){return !!h&&h.abierto>0}};
 })();

@@ -74,7 +74,7 @@ let rolls=[0,0,0],rollNo=0;
 let agache=0,agacheV=0;
 let asoma=0,asomo=0,asomoV=0,sosten=0,temblor=0,boca=[800,627]; // tirar agachado (asomo.js) y dónde quedó la boca del arma
 let muerte=0,ladoMuerte=1,finEn=0; // segundos desde que cayó Cabral y hacia dónde
-const BOTIN=2; // segundos para agarrar premios con la oleada ya ganada
+const BOTIN=6; // tiempo máximo para agarrar premios con la oleada ya ganada; termina antes si no queda ninguno
 let botin=-1,reserva=0; // cuenta regresiva (-1: todavía no empezó) · granadas ganadas para el nivel que viene
 let gatillado=false,gatillo=0; // último gatillazo en seco
 let vistaPrevia=null,corte=0,corteMax=1,corteFuria=false; // cámara anterior a la furia y transición entre vistas
@@ -122,7 +122,7 @@ function nextWave(control){
  dir=1;cover=roll=rest=reload=fire=hit=hurt=shake=transition=walking=slow=freeze=bloom=kick=kickV=flashT=tokens=yaw=0;
  Rachas.comenzar(true,control?.mejorRacha);if(furyT>0)fury=Math.min(100,fury+100*furyT/furyDuration());furyT=0;soltarVista();x=800;agache=agacheV=asoma=asomo=asomoV=sosten=temblor=0;rolls=[0,0,0];rollNo=0;calm=9;recent=[];boss=null;gunX=800;gunY=640;reloadStep=3;
  foes=[];shots=[];nades=[];fx=[];drops=[];decals=[];tracers=[];casings=[];late=[];flights=[];camion=null;charcos=[];lente=[];muerte=gatillo=0;strike=null;bombas=[];nextJet=rand(9,22);
- build();Misiones.nivel();if(automatica())c.drawImage(brasa(),0,0);ammo=capacity();bombs=3+2*pk.granadas+reserva;reserva=0;
+ Jefes.limpiar();build();Misiones.nivel();if(automatica())c.drawImage(brasa(),0,0);ammo=capacity();bombs=3+2*pk.granadas+reserva;reserva=0;
  if(control){
   Profundidad.iniciar();restaurarEncuentro(control);cabeceraOleada();
  }else beginRound();
@@ -142,7 +142,7 @@ function cambiarVista(v,furia){
 function soltarVista(){if(vistaPrevia===null)return;const v=vistaPrevia;vistaPrevia=null;cambiarVista(v,true)}
 function beginRound(){
  Profundidad.iniciar();
- iniciarImpacto();
+ iniciarImpacto();Jefes.limpiar();
  golpes=0;const n=campaign?[6,8,10,12,14,15,16][wave-1]+(round-1)*(1+Math.ceil(wave/2)):Math.min(10+Math.round(wave*3.1),48);
  queue=[];
  for(let i=0;i<n;i++){
@@ -167,7 +167,7 @@ function arrancarOleada(){
 }
 function cabeceraOleada(){
  $('#place').innerHTML='<i class="flag"></i>'+(practica?'ENTRENAMIENTO · ':campaign?'NIVEL '+wave+'/'+total()+' · ':'')+sc.name;
- $('#wave').textContent=String(campaign?round:wave).padStart(2,'0');$('#total').textContent=campaign?' / 03':'  ∞';
+ $('#wave').textContent=String(campaign?round:wave).padStart(2,'0');anunciarOleada();$('#total').textContent=campaign?' / 03':'  ∞';
  const bars=campaign?roundsPerStage:5;$('#bars').innerHTML='<i></i>'.repeat(bars);
  [...$('#bars').children].forEach((b,i)=>b.style.background=i<=((campaign?round:wave)-1)%bars?'#ffce4c':'');
  $('#gun').textContent=weapon().name;$('#air').hidden=inside();hud();
@@ -195,7 +195,7 @@ function enlist(kind,placed){
  if(kind==='demoledor'){f.tm=2.6;f.way=[[pick([-3,3]),13]]}
  if(cv)cv.foe=f;
  for(const i of[0,1])f.feet.push({X:f.X+(i?.17:-.17),Y:0,Z:f.Z,sx:0,sz:0,sw:0,on:true});
- if(kind==='jefe'||kind==='capitan'){boss=f;f.golpesInicio=golpes;$('#boss').classList.toggle('commander',kind==='jefe');if(kind==='jefe')iniciarDuelo(f);$('#bossName').textContent=kind==='jefe'?'COMANDANTE':'CAPITÁN';if(kind==='jefe'){announce=null;SFX.entrada()}else{SFX.wave()}}
+ if(kind==='jefe'||kind==='capitan'){boss=f;f.golpesInicio=golpes;if(kind==='jefe')iniciarDuelo(f);if(kind==='jefe'){announce=null;SFX.entrada()}else{SFX.wave()}}
  foes.push(f);presentar(f);return true;
 }
 function route(f,cv){
@@ -231,7 +231,7 @@ function think(f,dt){
  const big=f.k.big;let H=.86,L=0,gun=.35;
  if(f.kind==='jefe')({H,L,gun}=thinkCommander(f,dt));
  else if(f.kind==='capitan')({H,L,gun}=pensarCapitan(f,dt));
- else if(f.kind==='demoledor')({H,L,gun}=pensarDemoledor(f,dt));
+ else if(f.kind==='demoledor'&&!f.tarea)({H,L,gun}=pensarDemoledor(f,dt));
  else if(f.tarea)({H,L,gun}=Misiones.pensar(f,dt));
  else{
  if(f.cv&&f.cv.hp<=0){release(f);leave(f);f.thr=-1;f.lock=0;if(!relocate(f)){f.st='open';f.tm=.5}}
@@ -384,6 +384,7 @@ function kill(f,head,from){
  if(r>=2)points+=r*100;
  if(!f.altura&&Math.random()<(f.k.big?1:.13)&&drops.length<2)
   drops.push({X:clamp(f.X,-5,5),Z:Math.max(6.6,f.Z-1.1),y:2.4,v:0,t:9.5,type:hp<45?'botiquin':pick(['botiquin','municion','granadas']),box:null});
+ const clave=f.ficha||esJefe(f.kind)&&f.kind;if(clave)Jefes.remate(clave,{X:f.X,Y:(f.h??1)+.4,Z:f.Z});
  if(f.kind==='jefe'){shake=1;for(let i=0;i<3;i++)late.push({t:.12+i*.2,fn:()=>explode(f.X+rand(-.6,.6),rand(.5,1.5),f.Z,1)})}
 }
 let late=[];
@@ -533,11 +534,11 @@ function collect(o){
 function wound(n,from){
  if(muerte>0)return;
  const furioso=furyT>0;if(cine||Instruccion.activa())return;
- golpes++;n=Math.max(1,Math.round(n*(furioso?FURIA_DANO:1)*dif().dano*Math.pow(.8,pk.chaleco)));hp=Math.max(0,hp-n);hurt=furioso?.16:Math.min(.75,.28+n*.02);hurtDir=from||0;calm=0;shake=Math.max(shake,.35+n*.012);
+ golpes++;n=Math.max(1,Math.round(n*(furioso?FURIA_DANO:1)*dif().dano*Math.pow(.8,pk.chaleco)));hp=Math.max(0,hp-n);hurt=furioso?.16:Math.min(.7,.26+n*.018);hurtDir=from||0;calm=0;shake=Math.max(shake,.35+n*.012);
  if(furioso){latido=1;SFX.armor();return} // el golpe rebota en el fuego
  SFX.hurt();
  if(n>15)Rachas.golpeFuerte();
- salpicarLente(n>15?3:1);if(!fpv&&opciones.sangre){const X=worldX(x,NEARZ),Y=worldY(690,NEARZ);puff('blood',X,Y,NEARZ,{r:.04,gr:.4,life:.4,a:.8,vy:.1});gotas(X,Y,NEARZ,8,.8)}
+ salpicarLente(n>15?3:Math.random()<.6?1:0);if(!fpv&&opciones.sangre){const X=worldX(x,NEARZ),Y=worldY(690,NEARZ);puff('blood',X,Y,NEARZ,{r:.04,gr:.4,life:.4,a:.8,vy:.1});gotas(X,Y,NEARZ,8,.8)}
 }
 
 // ───────── interfaz ─────────
@@ -553,11 +554,7 @@ function hud(){
  document.body.classList.toggle('furia',furyT>0);$('#air i').style.width=air+'%';$('#air').className=air>=100?'full':'';
  const quedan=queue.length+foes.filter(f=>!f.dead).length;
  q('#left',objetivoOleada(quedan));Misiones.hud();
- $('#boss').hidden=!boss;if(boss){
-  $('#boss').classList.toggle('ira',boss.phase===4);
-  const vida=boss.accion==='retorno'?cargaNucleo(boss):boss.hp/boss.max;
-  $('#boss i').style.width=vida*100+'%';$('#boss').classList.toggle('abierto',!!boss.exhausted);
- }
+ Jefes.hud();
 }
 $('#ammo').innerHTML='<i></i>'.repeat(15);
 const MENUS=['ready','prize','perk','parte','win','lost']; // pantallas con música
@@ -705,7 +702,7 @@ function tick(rdt){
  if(state!=='play')return;
  if(cine){pasoCine(rdt);return}
  if(Misiones.enCine()){Misiones.pasoCine(rdt);return}
- pasoImpacto(rdt);
+ pasoImpacto(rdt);Jefes.paso(rdt);
  freeze-=rdt;slow-=rdt;const dt=rdt*(freeze>0?.04:slow>0||muerte>0?.32:1);time+=dt;
  Instruccion.paso(dt);advanceStage(dt);Misiones.paso(dt,rdt);camera(rdt);pasoFuria(rdt);pasoRadio(rdt);intro=Math.max(0,intro-dt);if(announce&&(announce.life-=rdt)<=0)announce=null;
  // jugador
@@ -788,17 +785,22 @@ function tick(rdt){
   if((muerte+=rdt)>2.15){finEn=performance.now();show('lost')}
  }
  else if(Misiones.perdida()){finEn=performance.now();show('lost')} // la misión se perdió aunque Cabral siga en pie
- else if(!transition&&!queue.length&&!foes.some(f=>!f.dead)&&!shots.length&&!nades.some(n=>n.foe)&&!late.length&&!strike&&!cornisas.length&&Misiones.cumplida()){
+ else if(!transition&&!queue.length&&!foes.some(f=>!f.dead)&&!shots.length&&!nades.some(n=>n.foe)&&!late.length&&!strike&&!cornisas.length&&!Jefes.festeja&&Misiones.cumplida()){
   const won=wave>=total()&&!hasNextRound();
-  if(botin<0)botin=drops.length&&!won&&!practica?BOTIN:0;
+  if(botin<0)botin=drops.length&&!won?BOTIN:0;
   if(botin>0&&drops.length){botin=Math.max(0,botin-rdt);for(const d of drops)d.t=botin<.7?botin+.1:3;return} // titilan justo antes de irse
   botin=0;drops=[];transition=2.3;announce=null;points+=wave*250;SFX.win();medallasDeOleada(won);Misiones.cierre(round);if(won){flights=[];launch(heavy()?'alto':'cruce',3,true);nextJet=3.5}
- }else if(transition>0&&(transition-=rdt)<=0){transition=0;
-  if(practica)show('win');
-  else if(hasNextRound())reinforce();
-  else if(wave>=total()){borrarPartida();show('win')}
-  else if(wave<arsenal.length)presentPrize();
-  else offer()}
+ }else if(transition>0&&(transition-=rdt)<=0)pasarDeOleada();
+}
+// Lo que viene después de cerrar una oleada. Las placas de misión lo llaman al terminar,
+// así la placa final y el arma desbloqueada van una atrás de la otra, sin volver al juego.
+function pasarDeOleada(){
+ transition=0;
+ if(practica)show('win');
+ else if(hasNextRound())reinforce();
+ else if(wave>=total()){borrarPartida();show('win')}
+ else if(wave<arsenal.length)presentPrize();
+ else offer();
 }
 function caer(){
  muerte=.0001;musica();ladoMuerte=hurtDir?-Math.sign(hurtDir):pick([-1,1]);keys.clear();reload=roll=furyT=corte=0;vistaPrevia=null;announce=null;alarm=null;

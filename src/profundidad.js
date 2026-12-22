@@ -124,5 +124,5 @@ const Profundidad=(()=>{
   }
   c.restore();
  }
- return {activa,iniciar,guardar,restaurar,paso,impacto,onda,fondo,piso,frente,objetos,iluminarCobertura};
+ return {escena:id=>lugares[id],activa,iniciar,guardar,restaurar,paso,impacto,onda,fondo,piso,frente,objetos,iluminarCobertura};
 })();

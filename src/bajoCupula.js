@@ -25,16 +25,18 @@ const BajoCupula=(()=>{
  const VIDA={fusil:3,cohete:4,bomba:5},DANO={cohete:7,fusil:.32,bomba:15};
  const refuerzos=[['soldado','pesado','soldado'],['granadero','tirador','soldado'],['demoledor','pesado','soldado']];
  let integridad,heridas,lienzo,base,observadores,atacantes,misiles,trazos,lista,mortero,tiempo,oleadas,turno,proximo,proyectil;
+ let jefeFinal=0; // 0 falta · 1 en la plaza · 2 destruido
  let escombros,abatidos,salvados,brecha,cuenta,creditos,avisado;
  const vivos=()=>atacantes.filter(a=>a.st!=='cae').length;
  const porEntrar=()=>lista.length+vivos();
  function nivel(){
-  integridad=100;heridas=[];avisado=100;lienzo=null;escombros=[];abatidos=salvados=0;
+  Organo.quitar();Helicoptero.quitar();jefeFinal=0;integridad=100;heridas=[];avisado=100;lienzo=null;escombros=[];abatidos=salvados=0;
   base={kills:stat.kills,shots:stat.shots,hits:stat.hits};
   Ventanas.reiniciar();
   observadores=[];atacantes=[];misiles=[];trazos=[];lista=[];mortero=null;brecha=0;
  }
  function oleada(n){
+  jefeFinal=0;Organo.quitar();Helicoptero.quitar();
   mortero=null;atacantes=[];misiles=[];trazos=[];lista=[...ORDEN[n]];tiempo=oleadas=turno=brecha=0;
   proximo=1.2;proyectil=3.4;cuenta=0;creditos=0;
   observadores=n===2?balcones.map((_,i)=>({i,hp:7,impacto:0})): [];
@@ -160,9 +162,9 @@ const BajoCupula=(()=>{
   atacantes=atacantes.filter(a=>a.st!=='cae'||a.t<6);
   for(const k of misiles){
    k.t+=dt/k.T;
-   const u=Math.min(1,k.t);k.X=lerp(k.X0,k.X1,u);k.Y=lerp(k.Y0,k.Y1,u)+.35*4*u*(1-u);k.Z=lerp(k.Z0,k.Z1,u);
+   const u=Math.min(1,k.t);k.X=lerp(k.X0,k.X1,u);k.Y=lerp(k.Y0,k.Y1,u)+(k.arco||.35)*4*u*(1-u);k.Z=lerp(k.Z0,k.Z1,u);
    if((k.humo-=dt)<=0){k.humo=.016;puff('smoke',k.X,k.Y,k.Z,{r:.13,gr:.85,life:.95,a:.6,vy:.15})}
-   if(k.t>=1){k.fin=true;boquete(k.i,1.15);lastimar(DANO.cohete)}
+   if(k.t>=1){k.fin=true;boquete(k.i,1.15);lastimar(k.dano??DANO.cohete)}
   }
   misiles=misiles.filter(k=>!k.fin);
   for(const k of trazos)k.t+=dt/.13;
@@ -192,6 +194,7 @@ const BajoCupula=(()=>{
   tiempo+=dt;
   asaltar(dt);humear(dt);
   if(round>1)bombardear(dt);
+  Columna.pasoTrozos(dt);Organo.paso(dt);Helicoptero.paso(dt);
   if(round!==3)return;
   if(oleadas<3){
    if(tiempo<6+oleadas*7&&(queue.length||foes.some(f=>!f.dead)))return;
@@ -199,7 +202,9 @@ const BajoCupula=(()=>{
    if(oleadas===3)Misiones.hablar('¡Último grupo! Aguantá, que ya se quiebran.','RÍOS',true);
    return;
   }
-  if(!brecha&&!queue.length&&!foes.some(f=>!f.dead)&&!mortero&&!porEntrar()&&!misiles.length){
+  if(!brecha&&!jefeFinal&&!queue.length&&foes.filter(f=>!f.dead).length<2&&!mortero&&!porEntrar()&&!misiles.length){jefeFinal=1;traerOrgano();return}
+  if(jefeFinal===1&&!Organo.vivo)jefeFinal=2;
+  if(!brecha&&jefeFinal===2&&!Jefes.festeja&&!queue.length&&!foes.some(f=>!f.dead)&&!mortero&&!porEntrar()&&!misiles.length){
    brecha=1;SFX.crujido(0);
    for(let i=-2;i<=2;i++)desprender(Math.abs(i)*.18,{X:i*1.6,Z:16});
   }
@@ -207,6 +212,19 @@ const BajoCupula=(()=>{
    brecha=2;boquete(PUERTA,1.9);shake=.65;
    Misiones.hablar('¡Volaron la puerta desde adentro! Se metieron al Salón.','RÍOS',true,true);
   }
+ }
+ // La salva entra por la fachada de a un cohete. Cada uno abre una zona distinta.
+ function traerOrgano(){
+  Organo.entrar(m=>{
+   const i=elegirZona({meta:m.X,lugar:-1});
+   const p=enMundo(enPantalla(zonas[i].c));
+   misiles.push({i,X0:m.X,Y0:m.Y,Z0:m.Z,X1:p.X,Y1:p.Y,Z1:FONDO-.4,t:0,T:1,humo:0,dano:4,arco:1.6});
+  });
+  Misiones.hablar('…traigan el Órgano. Quiero ese edificio en el piso…','LEGIÓN · INTERCEPTADA',true);
+  presentarMision('organo',{vale:()=>Organo.vivo,
+   punto(){const p=Organo.punto([430,200]);return {...p,z:2.1}},
+   paso(dt,t,en){Organo.paso(dt);if(en(.1))SFX.motor(1,4);if(en(1.9)){SFX.crujido(.2);shake=Math.max(shake,.3)}}
+  });
  }
  function impacto(o,x,y){
   if(o.hp<=0)return false;
@@ -219,6 +237,7 @@ const BajoCupula=(()=>{
   Ventanas.estallar('c'+o.i);
   abatidos++;SFX.vidrio(clamp((p.x-800)/700,-1,1),.8);
   kill({kind:'tirador',k:KIND.tirador,altura:true},cabeza);
+  Misiones.hito('OBSERVADORES '+abatidos+' DE 4');
   if(abatidos===4)Misiones.hablar('Ventanas despejadas. Se quedaron sin ojos.','ACOSTA',true);
   return true;
  }
@@ -262,6 +281,7 @@ const BajoCupula=(()=>{
   return true;
  }
  function onda(X,Y,Z,r){
+  Organo.onda(X,Y,Z,r);
   for(const a of atacantes)if(a.st!=='cae'){
    const d=Math.hypot(a.X-X,(a.Z-Z)*.75);
    if(d<r)herir(a,14*(1.35-d/r),false);
@@ -273,7 +293,7 @@ const BajoCupula=(()=>{
    return {asaltante:true,centro:{x:p.x,y:p.y-130*p.q},Z:a.Z,blanco:(x,y)=>impactoAtacante(a,x,y),
     contiene:(x,y)=>Math.abs(x-p.x)<52*p.q&&y>p.y-275*p.q&&y<p.y};
   });
-  return [...tropa,...observadores.filter(o=>o.hp>0).map(o=>({centro:balcon(o),Z:FONDO,blanco:(x,y)=>impacto(o,x,y)}))];
+  return [...tropa,...Organo.blancos(),...observadores.filter(o=>o.hp>0).map(o=>({centro:balcon(o),Z:FONDO,blanco:(x,y)=>impacto(o,x,y)}))];
  }
  function dibujarAtacante(a){
   const p=sitio(a),f=cuadro(a),n=hoja(a),d=espejo(a),quieto=window.reducedMotion;
@@ -310,11 +330,11 @@ const BajoCupula=(()=>{
  }
  function dibujarCohete(k){
   if(k.X===undefined)return;
-  const p=proj(k.X,k.Y,k.Z),u=Math.max(0,k.t-.07),q=proj(lerp(k.X0,k.X1,u),lerp(k.Y0,k.Y1,u)+1.4*u*(1-u),lerp(k.Z0,k.Z1,u));
+  const p=proj(k.X,k.Y,k.Z),u=Math.max(0,k.t-.07),q=proj(lerp(k.X0,k.X1,u),lerp(k.Y0,k.Y1,u)+(k.arco||.35)*4*u*(1-u),lerp(k.Z0,k.Z1,u));
   line(q.x,q.y,p.x,p.y,'#2b2624',Math.max(2.5,p.s*.13));
   add(()=>{spr(GLOW.oro,q.x,q.y,p.s*1.1,p.s*1.1,1);spr(GLOW.calor,q.x,q.y,p.s*2.6,p.s*2.6,.8)});
  }
- const objetos=()=>[...atacantes.map(a=>[a.Z,dibujarAtacante,a]),...misiles.map(k=>[k.Z??LINEA,dibujarCohete,k])];
+ const objetos=()=>[...atacantes.map(a=>[a.Z,dibujarAtacante,a]),...misiles.map(k=>[k.Z??LINEA,dibujarCohete,k]),...Organo.objetos()];
  function fondo(){
   c.save();
   if(lienzo)c.drawImage(lienzo,BX+desplazar(),BY+viewY,BW,BW*lienzo.height/lienzo.width);
@@ -346,6 +366,7 @@ const BajoCupula=(()=>{
   c.drawImage(IMG.defensa,u*2,v*2,w*2,h*2,x-ancho/2,y-alto,ancho,alto);
  }
  function frente(){
+  Helicoptero.frente();
   c.save();
   for(const k of trazos){
    const a=Math.max(0,k.t-.4);
@@ -367,6 +388,7 @@ const BajoCupula=(()=>{
   c.restore();
  }
  function aviso(){
+  const cohetes=Helicoptero.aviso();if(cohetes)return cohetes;
   if(!mortero||Math.abs(x-mortero.gx)>=165)return;
   if(escombros.includes(tramo(x)))return protegido()&&!asomado()?'MORTERO · A RESGUARDO':'MORTERO · CUBRITE';
   return 'MORTERO · '+boton('rodar')+' · RODÁ';
@@ -374,11 +396,13 @@ const BajoCupula=(()=>{
  function objetivo(quedan){
   if(brecha)return brecha===1?'CEDE LA FACHADA':'ENTRADA ABIERTA';
   if(atacantes.some(a=>a.st==='sube'||a.st==='planta'))return 'BOMBA HACIA LA PUERTA';
+  if(Organo.vivo)return Organo.estado.st==='apunta'?'CARGA LA SALVA · A LOS TUBOS':Organo.estado.abierto>0?'¡SE TRABÓ! DALE CON TODO':'DESTRUÍ EL ÓRGANO';
   if(round===2&&abatidos<4)return 'OBSERVADORES · '+abatidos+'/4';
-  if(round===3&&oleadas<3)return 'RESISTÍ · ASALTO '+(oleadas+1)+'/4';
+  if(round===3&&oleadas<3)return 'RESISTÍ · ASALTO '+(oleadas+1)+'/3';
   return 'DEFENDÉ EL CONGRESO · '+(quedan+porEntrar());
  }
  function progreso(){
+  if(Organo.vivo)return null;
   if(round===2&&abatidos<4)return abatidos/4;
   const pendientes=queue.length+foes.filter(f=>!f.dead).length+porEntrar();
   const faltan=round===3?(3-oleadas)*3:0;
@@ -406,12 +430,13 @@ const BajoCupula=(()=>{
    ['«El Congreso aguantó, pero un grupo se metió','por la brecha. Seguilos hasta el salón.»  — Ríos'],(t,quieto)=>{
     const w=800+(quieto?0:Math.min(6,t)*6);
     c.drawImage(IMG.brecha,385-w/2,-8,w,w*.75);
-   }),fin(){transition=.4}});
+   }),fin(){pasarDeOleada()}});
  }
  Misiones.registrar('plaza',{nivel,oleada,paso,objetivo,progreso,blancos,guardar,restaurar,cierre,fondo,objetos,onda,frente,aviso,
   protege:'CONGRESO',resistencia:()=>integridad/100,
+  jefe:()=>Organo.vivo?{clave:'organo',vida:Organo.vida,cortes:[.66,.33],abierto:Organo.estado.abierto>0}:null,
   perdida:()=>integridad<=0?'El Congreso no resistió el ataque.':null,
-  cumplida:()=>integridad>0&&!mortero&&!misiles.length&&!porEntrar()&&(round===1||round===2&&abatidos===4||round===3&&brecha===2)
+  cumplida:()=>integridad>0&&!Helicoptero.activo&&!mortero&&!misiles.length&&!porEntrar()&&(round===1||round===2&&abatidos===4||round===3&&brecha===2)
  });
  return {get atacantes(){return atacantes},get misiles(){return misiles},get integridad(){return integridad},get heridas(){return heridas}};
 })();
