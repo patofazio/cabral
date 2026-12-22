@@ -1278,6 +1278,23 @@ inicio();return o})()`);
    pulso(9);o.push(state);pulso(1);o.push(state);navigator.getGamepads=()=>[];entrada='teclado';inicio();return o})()`);
   igual(r,['parte','play',true,true,true,false,0,'pause','play']);
  },
+ 'la portada nombra los tres modos y explica cada uno sin tapar nada':async b=>{
+  const r=await b.ev(`(()=>{
+   const o=[],previos=['campana','balcon','desafio32'].map(k=>['cabral-record-'+k,store.get('cabral-record-'+k)]),partidaPrevia=store.get(PARTIDA);
+   for(const conRecord of [false,true]){
+    for(const [k] of previos)store.set(k,conRecord?{p:123450,w:21}:null);
+    store.set(PARTIDA,null);campaign=true;challenge=false;label();
+    if(conRecord){inicio();reset();wave=3;nextWave();guardarPartida()}
+    inicio();
+    for(let i=0;i<3;i++){
+     const txt=$('#modoTexto'),abajo=Math.max(...[...document.querySelectorAll('section>*')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect().bottom));
+     o.push([$('#mode').textContent.replace(/[‹›]/g,'').trim(),!txt.hidden&&txt.textContent.length>40&&txt.getBoundingClientRect().top>=$('#mode').getBoundingClientRect().bottom-1,$('#best').hidden,abajo<=$('#record').getBoundingClientRect().top+1]);
+     $('#mode').click();
+    }
+   }
+   for(const [k,v] of previos)store.set(k,v);store.set(PARTIDA,partidaPrevia);inicio();return o})()`);
+  igual(r,[true,false].flatMap(sin=>['CAMPAÑA','MODO INFINITO','DESAFÍO'].map(n=>[n,true,sin,true])));
+ },
  'desafío 32: arranca armado, se pierde y se reinicia':async b=>{
   await b.ev(`show('ready')`);await b.clic('#mode');await b.ev(`$('#mode').click()`);
   if(!await b.ev('challenge'))await b.ev(`while(!challenge)$('#mode').click()`);

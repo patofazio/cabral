@@ -6,6 +6,7 @@
 - **El Dinamitero** (Constitución, nuevo) entra con el tren a medio salir y va de arco en arco con cargas más rápidas. Si le pegás a la bomba, le explota encima y queda aturdido. Si el tren se le escapa, va por Cabral.
 - **El Vigía** (9 de Julio) tiene más del doble de vida y tres tácticas: un señuelo y un tiro, dos señuelos y dos tiros seguidos, y cambio rápido de ventana. Al caer, se desploma desde la ventana.
 - **El Yunque** (Avenida de Mayo) es el blindado de mando, ahora con presentación y barra. Después llega el Capitán.
+- Los modos de juego pasan a llamarse Campaña, Modo infinito y Desafío. Debajo del nombre, la portada explica de qué se trata cada uno, también cuando ya hay un récord.
 - Al vencer al Comandante, Cabral festeja: baja el arma, saca un asta de la mochila y alza la bandera argentina frente a la Rosada mientras amanece, con la marcha, aviones, papelitos y fuegos. La pantalla final queda sobre la ilustración del amanecer.
 - La placa de cada nivel ya no corta el juego. Después del último tiro hay un respiro, y el tiempo para levantar el botín pasó de 6 a 9 segundos, no corre mientras le estás tirando y se ve en el objetivo. Enter lo saltea. En el último nivel también se puede levantar.
 - Un clic al venir disparando ya no se lleva puesta la placa.

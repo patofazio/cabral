@@ -118,7 +118,7 @@ const MEDALLAS=[
  ['desaque','Sin mirar atrás','Completá la campaña sin reintentar.'],
  ['heroico','Soldado heroico','Completá la campaña en dificultad Heroico.'],
  ['balcon','Dueño del balcón','Superá la oleada 10 en modo infinito.'],
- ['desafio','Contra todo','Superá una oleada del Desafío 32.']
+ ['desafio','Contra todo','Superá una oleada del modo Desafío.']
 ];
 const ganadas=new Set(store.get('cabral-medallas')||[]);
 const avisos=[];

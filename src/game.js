@@ -579,7 +579,7 @@ function show(s){
  $('#epilogo').hidden=s!=='win'||practica;
  if(practica&&fin)$('#message').textContent=s==='win'?'OLEADA SUPERADA':'INTENTALO DE NUEVO';
  if(s==='lost'&&Misiones.motivo())$('#message').textContent=Misiones.motivo();
- $('#best').hidden=s!=='ready';$('#best').textContent=old?'RÉCORD  '+old.p+' PTS  ·  OLEADA '+old.w:challenge?'MG  ·  31 MEJORAS  ·  RÉCORD INDEPENDIENTE':campaign?total()*roundsPerStage+' OLEADAS  ·  EL PROGRESO SE GUARDA SOLO':'DE PISTOLA A MG  ·  SOBREVIVÍ A LAS OLEADAS';
+ $('#modoTexto').hidden=s!=='ready';$('#best').hidden=s!=='ready'||!old;$('#best').textContent=old?'RÉCORD  '+old.p+' PTS  ·  OLEADA '+old.w:'';
  if(fin){
   const rec=!practica&&points>(old?.p||0);if(rec)store.set(recordKey(),{p:points,w:waveNumber()});
   const ac=stat.shots?Math.round(Math.min(1,stat.hits/stat.shots)*100):0,u=(v,l)=>'<u>'+v+'<small>'+l+'</small></u>';
@@ -594,7 +594,7 @@ function show(s){
  if(guardada?.control&&(s==='ready'||s==='lost')){
   const nombre=!esJefe(guardada.control.pendientes[0])?[null,'PARTIDA DEL TREN','EL VIGÍA','BLINDADO DEL CAPITÁN','ÚLTIMA DEFENSA','RESTABLECER LA LUZ','HELICÓPTERO DE LA LEGIÓN'][guardada.wave]:guardada.control.pendientes[0]==='jefe'?'COMANDANTE':'CAPITÁN';
   $('#action').textContent='▶  '+(s==='lost'?'REINTENTAR':'CONTINUAR')+' · '+nombre;
-  if(s==='ready')$('#best').textContent='PUNTO DE CONTROL · NIVEL '+guardada.wave+' · OLEADA '+guardada.control.round;
+  if(s==='ready')$('#best').hidden=false,$('#best').textContent='PUNTO DE CONTROL · NIVEL '+guardada.wave+' · OLEADA '+guardada.control.round;
  }
  $('#nueva').hidden=s!=='ready'||!guardada;$('#inicio').hidden=!fin;$('#extras').hidden=s!=='ready';
  $('#niveles').hidden=s!=='ready'&&!(practica&&fin);
@@ -667,7 +667,12 @@ function press(k){
  if(k==='KeyQ'&&!transition&&fury>=100&&furyT<=0){furyT=furyDuration();vistaPrevia=fpv;cambiarVista(true,true);fury=0;reload=0;ammo=capacity();slow=.35;encenderFuria();SFX.fury();announce=null}
 }
 $('#action').onclick=start;$('#pause').onclick=pause;
-const label=()=>{$('#mode').textContent=challenge?'‹  DESAFÍO 32 · BALCÓN  ›':campaign?'‹  CAMPAÑA · '+total()+' NIVELES  ›':'‹  BALCÓN · INFINITO  ›'};
+const MODOS={
+ campana:['CAMPAÑA','Siete niveles con historia y un jefe en cada uno. El progreso se guarda solo.'],
+ infinito:['MODO INFINITO','Sobreviví a las oleadas, cada vez más difíciles. No terminan nunca.'],
+ desafio:['DESAFÍO','Directo a la oleada 32, con la mejor arma y casi todas las mejoras. ¿Cuánto aguantás?']
+};
+const label=()=>{const [nombre,texto]=MODOS[challenge?'desafio':campaign?'campana':'infinito'];$('#mode').textContent='‹  '+nombre+'  ›';$('#modoTexto').textContent=texto};
 $('#mode').onclick=e=>{const index=campaign?0:challenge?2:1;
  const next=(index+(e.detail&&e.offsetX<e.currentTarget.clientWidth*.28?2:1))%3;campaign=next===0;challenge=next===2;label();inicio()};
 const pintarSonido=()=>$('#audioIcon').setAttribute('d',opciones.mudo?'M16 9l6 6m0-6-6 6':'M15 8q4 4 0 8M18 5q7 7 0 14');

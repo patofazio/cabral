@@ -142,7 +142,7 @@ Fijate cómo pasan los faroles de Constitución, el semáforo de la 9 de Julio y
 | Cambiar cámara | V | B o R3 | Vista |
 | Pausa | Esc | Start | Botón de pausa |
 
-**Modos:** Campaña (7 niveles, 21 oleadas y 3 puntos de control antes de los jefes), Balcón infinito y Desafío 32.
+**Modos:** Campaña (7 niveles, 21 oleadas y 3 puntos de control antes de los jefes), Modo infinito (oleadas sin fin, cada vez más difíciles) y Desafío (desde la oleada 32, con la mejor arma y casi todas las mejoras).
 **Dificultades:** Recluta, Soldado y Heroico. Cada una tiene su propio récord.
 
 **Entrenamiento.** Elegí cualquiera de las 21 oleadas desde la portada. Empezás con el arma del nivel sin mejoras y al final podés repetir o elegir otra. No afecta la campaña, los récords ni las medallas.
