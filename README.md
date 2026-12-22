@@ -59,7 +59,7 @@ Entrá a **Entrenamiento → Plaza del Congreso** para elegir una oleada. En cam
 En **Entrenamiento → Avenida de Mayo** podés elegir las tres oleadas. En campaña llegás después de Kilómetro cero.
 
 1. **Cortar el paso.** Concentrá el fuego en una rueda para ganar tiempo. Si bajás al conductor, el camión se frena y deja de tirar. Apuntá a la rejilla naranja del motor para inutilizar cada transporte. Si cruza el centro, desembarcan dos soldados.
-2. **Columna blindada.** Frená cuatro blindados con franjas rojas. Rompé el motor o combiná rueda y torreta. Entre ráfagas se asoma el jefe: bajalo para que tiren más lento, o meté una granada por la escotilla y la torreta sale volando. La lente roja de la torreta late antes de cada ráfaga. Los vehículos destruidos quedan en la calzada. Después del segundo blindado cruza Sosa.
+2. **Columna blindada.** Frená cuatro blindados con franjas rojas. Rompé el motor o combiná rueda y torreta. Entre ráfagas se asoma el jefe: si lo herís se mete y vuelve a salir, así que hay que darle en más de una asomada. Sin él tiran más lento. También podés meter una granada por la escotilla y la torreta sale volando. La lente roja de la torreta late antes de cada ráfaga. Los vehículos destruidos quedan en la calzada. Después del segundo blindado cruza Sosa.
 3. **El Capitán.** Destruí tanto el motor como la torreta del blindado de mando. Esquivá el último disparo de cada ráfaga, que rompe los sacos. Despejá la escolta y enfrentá al Capitán a pie. Hay puntos de control al empezar la oleada y antes del duelo.
 
 ### 2.0 Beta 1 · Kilómetro cero (cerrada)

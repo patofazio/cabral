@@ -1,10 +1,10 @@
 'use strict';
 OLEADAS_MISION.avenida=['Cortar el paso','Columna blindada','El Capitán'];
 const LucesAvenida=(()=>{
- let chatarra=[],tapas=[],pista;
+ let chatarra=[],tapas=[],pista,herido;
  let v,total,fuera,espera,base,frenados,silenciadas,limpios;
  function nivel(){
-  chatarra=[];tapas=[];pista=false;v=null;total=fuera=frenados=silenciadas=limpios=0;
+  chatarra=[];tapas=[];pista=herido=false;v=null;total=fuera=frenados=silenciadas=limpios=0;
   base={kills:stat.kills,hits:stat.hits,shots:stat.shots};
  }
  function oleada(n){
@@ -165,11 +165,15 @@ const LucesAvenida=(()=>{
   const X=worldX(px,v.Z),Y=worldY(py,v.Z);
   const poder=weapon().power*(1+.2*pk.perfora)*(furyT>0?2:1);
   if(z.parte==='jefe'){
-   const j=v.jefe;stat.hits++;bloodFx(X,Y,v.Z-.6,z.cabeza,false);j.hp-=poder*(z.cabeza?3:1);hit=.13;marca=z.cabeza?'cabeza':'impacto';
+   const j=v.jefe;stat.hits++;bloodFx(X,Y,v.Z-.6,z.cabeza,false);hit=.13;
+   const piso=Math.max(0,(Math.ceil(j.hp/j.tramo-1e-6)-1)*j.tramo);j.hp=Math.max(piso,j.hp-poder*(z.cabeza?2:1));marca=z.cabeza?'cabeza':'impacto';
    if(j.hp<=0){
     j.st='muerto';points+=Math.round(150*dif().puntos);
     kill({kind:'pesado',k:{...KIND.soldado,score:250},altura:true,X,Z:v.Z,pose:{hx:px,hy:py,hr:10}},z.cabeza);
     Misiones.hablar('Sin jefe tiran más lento. Ahora el motor.','ACOSTA',true);
+   }else if(j.hp<=piso+1e-6){ // herido: baja la escotilla y vuelve a salir después de la próxima ráfaga
+    j.st='dentro';SFX.impact('metal',panOf(X));SFX.hit();
+    if(!herido){herido=true;Misiones.hablar('Se metió herido. Va a volver a asomar: esperalo.','ACOSTA',true)}
    }else SFX.hit();
    return true;
   }

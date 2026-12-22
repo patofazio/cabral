@@ -363,14 +363,18 @@ const pruebas={
  'el jefe del blindado se asoma, se lo puede bajar y una granada por la escotilla arranca la torreta':async b=>{
   const r=await b.ev(`(()=>{
    const o=[],esperar=()=>{jugarNivel(3,2);intro=0;for(let i=0;i<600;i++){hp=maxHp;tick(1/30);const v=LucesAvenida.vehiculo;if(v?.jefe.st==='fuera'&&v.jefe.sale===1)return v}};
-   let v=esperar();const e=Columna.escotilla(v),motor=v.motor;
-   for(let i=0;i<9&&v.jefe.st==='fuera';i++)Misiones.blancos()[0].blanco(e.x,e.y-e.s*.6);
-   o.push(v.jefe.st,v.torre===v.vidaTorre,v.motor===motor);
+   let v=esperar();const motor=v.motor;
+   // Se mete herido al perder cada tramo: ni una ráfaga perfecta a la cabeza lo baja en la primera asomada.
+   const tirarle=()=>{const e=Columna.escotilla(v);for(let i=0;i<40&&v.jefe.st==='fuera';i++)Misiones.blancos()[0].blanco(e.x,e.y-e.s*.6)};
+   tirarle();o.push(v.jefe.st,v.jefe.hp===v.jefe.max/2);
+   for(let i=0;i<400&&!(v.jefe.st==='fuera'&&v.jefe.sale===1);i++){hp=maxHp;tick(1/30)}draw();
+   tirarle();o.push(v.jefe.st,v.torre===v.vidaTorre,v.motor===motor);
+   o.push(Columna.crear(2,1).jefe.max/Columna.crear(2,1).jefe.tramo);
    v=esperar();explode(worldX(Columna.escotilla(v).x,v.Z),.5,v.Z-.5,1);
    o.push(v.torre,v.motor<v.vidaMotor);
    for(let i=0;i<60;i++){hp=maxHp;tick(1/30)}draw();
    inicio();return o})()`);
-  igual(r,['muerto',true,true,0,true]);
+  igual(r,['dentro',true,'muerto',true,true,3,0,true]);
  },
  'los tiradores y observadores usan solo las ventanas pintadas':async b=>{
   const r=await b.ev(`(()=>{

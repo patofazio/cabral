@@ -7,13 +7,15 @@ const Columna=(()=>{
   {y:463,piso:739,ruedas:[104,314,423],eje:690,motor:[126,612],faro:[33,647],torre:[310,516],boca:[82,519],escala:51}
  ];
  let mascara;
+ // Jefe de carro: aguanta un tramo de vida por asomada. Al perderlo se mete herido, así que no cae de una sola vez.
+ const mando=tipo=>{const hp=[0,16,27][tipo];return {st:'dentro',sale:0,t:0,hp,max:hp,tramo:hp/(tipo+1),flash:0}};
  function crear(tipo,d){
   const k=tipos[tipo],motor=[25,44,68][tipo],torre=[0,23,39][tipo];
   return {tipo,d,k,X:-d*18,Z:16.25,giro:0,angulo:d*1.4,motor,torre,vidaMotor:motor,vidaTorre:torre,
    pinchada:-1,neumaticos:k.ruedas.map(()=>tipo===2?8:5),cabina:tipo===0?5:0,
    descargo:false,rafaga:0,recarga:1.5*dif().reaccion,flash:0,fin:0,objetivo:x,
    cab:0,cabV:0,alt:0,altV:0,golpe:0,marcas:[],velocidad:0,destino:null,
-   jefe:tipo?{st:'dentro',sale:0,t:0,hp:tipo===2?6:4}:null};
+   jefe:tipo?mando(tipo):null};
  }
  function posicion(v){
   const p=proj(v.X,0,v.Z);
@@ -82,6 +84,11 @@ const Columna=(()=>{
   if(j.st==='fuera'&&j.sale>.7){
    const y=e.y-e.s*.95;
    c.fillStyle='#ffca38';c.strokeStyle='#140d0b';c.lineWidth=2;c.beginPath();c.moveTo(e.x-8,y-8);c.lineTo(e.x+8,y-8);c.lineTo(e.x,y);c.closePath();c.fill();c.stroke();
+   if(j.hp<j.max){ // un segmento por cada vez que todavía se va a meter
+    const w=52,n=Math.round(j.max/j.tramo);
+    c.fillStyle='#000c';c.fillRect(e.x-w/2-1,y-20,w+2,7);c.fillStyle='#ff5447';c.fillRect(e.x-w/2,y-19,w*j.hp/j.max,5);
+    c.fillStyle='#000';for(let i=1;i<n;i++)c.fillRect(e.x-w/2+w*i/n-1,y-20,2,7);
+   }
   }
  }
  function zona(v,x,y){
