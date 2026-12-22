@@ -2,7 +2,7 @@
 // Efectos grabados, síntesis y partitura con muestras locales.
 const SFX=(()=>{
  let murmullo=null;
- let ac,master,rev,musicBus,sfxBus,noise,muted=false,vol=[.8,1,1],mt=null,nextNote=0,step=380,tema="ready",fase=0,foley,banco,tocar,clima;
+ let ac,master,rev,musicBus,cede,sfxBus,noise,muted=false,vol=[.8,1,1],mt=null,nextNote=0,step=380,tema="ready",fase=0,foley,banco,tocar,clima;
  const R=(a,b)=>a+Math.random()*(b-a);
  function init(){
   if(ac||!window.AudioContext)return;
@@ -21,7 +21,7 @@ const SFX=(()=>{
    }
   }
   rev=ac.createConvolver();rev.buffer=ir;const rg=ac.createGain();rg.gain.value=.55;rev.connect(rg).connect(sfxBus);
-  musicBus=ac.createGain();musicBus.gain.value=0;musicBus.connect(master);
+  musicBus=ac.createGain();musicBus.gain.value=0;cede=ac.createGain();musicBus.connect(cede).connect(master);
   banco=grabaciones(ac,out);
   foley=Foley.bind({ac,out,nz,tn});tocar=orquesta(ac,musicBus,ir);clima=climaSonoro(ac,noise,sfxBus);
  }
@@ -39,6 +39,34 @@ const SFX=(()=>{
  function tn(o,{f=200,f2=f,type='sine',v=.3,d=.2,at=0,a=.001}){
   const t=ac.currentTime+at,s=ac.createOscillator(),g=ac.createGain();s.type=type;s.frequency.setValueAtTime(f,t);s.frequency.exponentialRampToValueAtTime(Math.max(18,f2),t+d);
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);s.connect(g).connect(o);s.start(t);s.stop(t+a+d+.02);
+ }
+ // Canal de radio: banda angosta y saturada, con estática, clic del botón y voces que no se llegan a entender.
+ function canalRadio(pan,vol){
+  const salida=out(pan,.05),hp=ac.createBiquadFilter(),lp=ac.createBiquadFilter(),ws=ac.createWaveShaper(),g=ac.createGain();
+  hp.type='highpass';hp.frequency.value=430;lp.type='lowpass';lp.frequency.value=2900;g.gain.value=vol;
+  ws.curve=Float32Array.from({length:257},(_,i)=>Math.tanh((i/128-1)*3.2));hp.connect(lp).connect(ws).connect(g).connect(salida);
+  const t0=ac.currentTime;
+  const estatica=(at,d,v)=>{ // ruido que sube y baja a los saltos, como una señal que se pierde
+   const n=ac.createBufferSource(),b=ac.createBiquadFilter(),a=ac.createGain();n.buffer=noise;n.loop=true;b.type='bandpass';b.frequency.value=1900;b.Q.value=.5;
+   a.gain.setValueAtTime(0,t0+at);for(let t=0;t<d;t+=.022)a.gain.linearRampToValueAtTime(v*(Math.random()<.14?R(1.2,1.9):R(.35,1)),t0+at+t+.011);a.gain.linearRampToValueAtTime(0,t0+at+d);
+   b.frequency.setValueAtTime(1500,t0+at);for(let t=.1;t<d;t+=.13)b.frequency.linearRampToValueAtTime(R(1100,2600),t0+at+t);
+   n.connect(b).connect(a).connect(hp);n.start(t0+at,Math.random());n.stop(t0+at+d+.02);
+   for(let i=0;i<d*16;i++)nz(hp,{f:R(1500,4200),type:'bandpass',q:3,v:R(.2,.6)*v*2,d:.012,at:at+Math.random()*d});
+  };
+  const clic=(at,f)=>{nz(hp,{f:2600,type:'bandpass',q:1.5,v:.5,d:.03,at});tn(hp,{f,v:.14,d:.06,at:at+.03})};
+  const VOCAL=[[740,1250],[480,1900],[310,2200],[490,920],[350,800]];
+  const habla=(at,n,f0,v)=>{ // sílabas: cuerda vocal en sierra por dos formantes
+   const s=ac.createOscillator(),e=ac.createGain(),paso=.118;s.type='sawtooth';e.gain.setValueAtTime(0,t0+at);
+   const fs=[0,1].map(()=>{const b=ac.createBiquadFilter();b.type='bandpass';b.Q.value=7;s.connect(b).connect(e);return b});
+   for(let i=0;i<n;i++){
+    const t=t0+at+i*paso,vo=VOCAL[Math.random()*5|0],pausa=i>1&&i<n-1&&Math.random()<.16;
+    s.frequency.setValueAtTime(f0*R(.9,1.14)*(1-.12*i/n),t);fs.forEach((b,k)=>b.frequency.linearRampToValueAtTime(vo[k],t+.03));
+    e.gain.linearRampToValueAtTime(pausa?0:v,t+.028);e.gain.linearRampToValueAtTime(pausa?0:v*.75,t+paso*.6);e.gain.linearRampToValueAtTime(v*.08,t+paso*.96);
+    if(!pausa&&Math.random()<.55)nz(hp,{f:R(2200,3600),type:'bandpass',q:1.2,v:.16,d:.035,at:at+i*paso-.012});
+   }
+   e.gain.linearRampToValueAtTime(0,t0+at+n*paso+.03);e.connect(hp);s.start(t0+at);s.stop(t0+at+n*paso+.05);
+  };
+  return {hp,estatica,clic,habla};
  }
  const on=fn=>(...a)=>{if(ready())fn(...a)};
  // Marcha de San Lorenzo, C. A. Silva. Trío y respuesta en sol mayor.
@@ -255,32 +283,20 @@ const SFX=(()=>{
    for(let i=0;i<4;i++)nz(o,{f:R(2600,6000),type:'bandpass',q:6,v:R(.02,.05),d:.02,at:Math.random()*.45})}),
   furiaFin:on(()=>{const o=out(0,.3);nz(o,{f:5200,f2:380,type:'bandpass',q:.9,v:.34,d:.95,a:.04});tn(o,{f:210,f2:48,type:'triangle',v:.2,d:.75})}),
   incendio:on(p=>{const o=out(p,.2);nz(o,{f:420,f2:1500,type:'bandpass',q:.8,v:.6,d:.5,a:.05})}),
-  // ── radio: banda angosta, saturada, con voces que no se llegan a entender ──
+  // ── radio ──
+  // Entra un mensaje: chasquido, golpe de estática y una voz lejana. Suena a la izquierda, donde está la tarjeta.
+  // La Legión se cuela en la frecuencia: más grave y con un silbido que barre el dial.
+  radioVoz:on((tono=130,legion=false)=>{
+   const {hp,estatica,clic,habla}=canalRadio(-.5,.38),t=ac.currentTime;
+   cede.gain.cancelScheduledValues(t);cede.gain.setTargetAtTime(.45,t,.04);cede.gain.setTargetAtTime(1,t+1.25,.3); // la música le hace lugar
+   clic(0,legion?520:1250);estatica(.03,.4,.6);
+   if(legion){tn(hp,{f:2300,f2:380,v:.09,d:.42,at:.04,a:.03});estatica(.43,1.15,.24)}else estatica(.43,1,.12);
+   habla(.46,legion?6:5+(Math.random()*3|0),tono,legion?.85:.95);
+  }),
+  // Suelta el botón: cola corta de estática.
+  radioFin:on(()=>{const {estatica,clic}=canalRadio(-.5,.24);estatica(0,.15,.5);clic(.16,820)}),
   radioApoyo:on(sin=>{
-   const salida=out(-.18,.05),hp=ac.createBiquadFilter(),lp=ac.createBiquadFilter(),ws=ac.createWaveShaper(),g=ac.createGain();
-   hp.type='highpass';hp.frequency.value=430;lp.type='lowpass';lp.frequency.value=2900;g.gain.value=.37;
-   ws.curve=Float32Array.from({length:257},(_,i)=>Math.tanh((i/128-1)*3.2));hp.connect(lp).connect(ws).connect(g).connect(salida);
-   const t0=ac.currentTime;
-   const estatica=(at,d,v)=>{ // ruido que sube y baja a los saltos, como una señal que se pierde
-    const n=ac.createBufferSource(),b=ac.createBiquadFilter(),a=ac.createGain();n.buffer=noise;n.loop=true;b.type='bandpass';b.frequency.value=1900;b.Q.value=.5;
-    a.gain.setValueAtTime(0,t0+at);for(let t=0;t<d;t+=.022)a.gain.linearRampToValueAtTime(v*(Math.random()<.14?R(1.2,1.9):R(.35,1)),t0+at+t+.011);a.gain.linearRampToValueAtTime(0,t0+at+d);
-    b.frequency.setValueAtTime(1500,t0+at);for(let t=.1;t<d;t+=.13)b.frequency.linearRampToValueAtTime(R(1100,2600),t0+at+t);
-    n.connect(b).connect(a).connect(hp);n.start(t0+at,Math.random());n.stop(t0+at+d+.02);
-    for(let i=0;i<d*16;i++)nz(hp,{f:R(1500,4200),type:'bandpass',q:3,v:R(.2,.6)*v*2,d:.012,at:at+Math.random()*d});
-   };
-   const clic=(at,f)=>{nz(hp,{f:2600,type:'bandpass',q:1.5,v:.5,d:.03,at});tn(hp,{f,v:.14,d:.06,at:at+.03})};
-   const VOCAL=[[740,1250],[480,1900],[310,2200],[490,920],[350,800]];
-   const habla=(at,n,f0,v)=>{ // sílabas: cuerda vocal en sierra por dos formantes
-    const s=ac.createOscillator(),e=ac.createGain(),paso=.118;s.type='sawtooth';e.gain.setValueAtTime(0,t0+at);
-    const fs=[0,1].map(()=>{const b=ac.createBiquadFilter();b.type='bandpass';b.Q.value=7;s.connect(b).connect(e);return b});
-    for(let i=0;i<n;i++){
-     const t=t0+at+i*paso,vo=VOCAL[Math.random()*5|0],pausa=i>1&&i<n-1&&Math.random()<.16;
-     s.frequency.setValueAtTime(f0*R(.9,1.14)*(1-.12*i/n),t);fs.forEach((b,k)=>b.frequency.linearRampToValueAtTime(vo[k],t+.03));
-     e.gain.linearRampToValueAtTime(pausa?0:v,t+.028);e.gain.linearRampToValueAtTime(pausa?0:v*.75,t+paso*.6);e.gain.linearRampToValueAtTime(v*.08,t+paso*.96);
-     if(!pausa&&Math.random()<.55)nz(hp,{f:R(2200,3600),type:'bandpass',q:1.2,v:.16,d:.035,at:at+i*paso-.012});
-    }
-    e.gain.linearRampToValueAtTime(0,t0+at+n*paso+.03);e.connect(hp);s.start(t0+at);s.stop(t0+at+n*paso+.05);
-   };
+   const {hp,estatica,clic,habla}=canalRadio(-.18,.37);
    clic(0,1250);
    if(sin){estatica(.04,1.5,.5);tn(hp,{f:700,f2:1900,v:.05,d:.5,at:.3,a:.1});tn(hp,{f:2100,f2:600,v:.04,d:.5,at:.85,a:.1});clic(1.56,620);return}
    estatica(.04,.3,.42);estatica(.34,.72,.09);habla(.34,6,112,1.5);clic(1.07,1650);estatica(1.12,.18,.45);estatica(1.28,.72,.17);habla(1.3,5,139,1.25);clic(1.97,1100);nz(hp,{f:2400,f2:900,type:'bandpass',q:.7,v:.5,d:.14,at:2});

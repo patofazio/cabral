@@ -42,7 +42,7 @@ const BajoCupula=(()=>{
   observadores=n===2?balcones.map((_,i)=>({i,hp:7,impacto:0})): [];
   queue=queue.slice(0,[0,12,10,8][n]);baseOleada.total=queue.length;
   if(n===1)Misiones.hablar('¡Le tiran al Congreso! Bajá a los que nos dan la espalda, esos apuntan al edificio.','RÍOS');
-  if(n===2)Misiones.hablar('Se metieron cuatro observadores. Están en las ventanas y marcan los morteros.','ACOSTA');
+  if(n===2)Misiones.hablar('Hay cuatro observadores en las ventanas del Congreso. Te los marco: sin ellos no hay más mortero.','ACOSTA');
   if(n===3){
    guardarEncuentro();
    Misiones.hablar('Traen bombas para volar la puerta. No dejes que lleguen a la escalinata.','RÍOS');
@@ -397,7 +397,7 @@ const BajoCupula=(()=>{
   if(brecha)return brecha===1?'CEDE LA FACHADA':'ENTRADA ABIERTA';
   if(atacantes.some(a=>a.st==='sube'||a.st==='planta'))return 'BOMBA HACIA LA PUERTA';
   if(Organo.vivo)return Organo.estado.st==='apunta'?'CARGA LA SALVA · A LOS TUBOS':Organo.estado.abierto>0?'¡SE TRABÓ! DALE CON TODO':'DESTRUÍ EL ÓRGANO';
-  if(round===2&&abatidos<4)return 'OBSERVADORES · '+abatidos+'/4';
+  if(round===2&&abatidos<4)return Misiones.solos?(abatidos===3?'FALTA UN OBSERVADOR · TIRALE A LA VENTANA':'FALTAN '+(4-abatidos)+' OBSERVADORES · TIRALES A LAS VENTANAS'):'OBSERVADORES EN LAS VENTANAS · '+abatidos+'/4';
   if(round===3&&oleadas<3)return 'RESISTÍ · ASALTO '+(oleadas+1)+'/3';
   return 'DEFENDÉ EL CONGRESO · '+(quedan+porEntrar());
  }
@@ -432,7 +432,11 @@ const BajoCupula=(()=>{
     c.drawImage(IMG.brecha,385-w/2,-8,w,w*.75);
    }),fin(){pasarDeOleada()}});
  }
- Misiones.registrar('plaza',{nivel,oleada,paso,objetivo,progreso,blancos,guardar,restaurar,cierre,fondo,objetos,onda,frente,aviso,
+ Misiones.registrar('plaza',{
+  marcas:()=>round===2&&abatidos<4?{nombre:'OBSERVADOR',siempre:true,otros:porEntrar(),
+   frase:'La plaza está limpia, pero faltan los observadores. Tirales a las ventanas que te marco.',
+   lista:observadores.filter(o=>o.hp>0).map(o=>({...balcon(o),vida:o.hp/7}))}:null,
+  nivel,oleada,paso,objetivo,progreso,blancos,guardar,restaurar,cierre,fondo,objetos,onda,frente,aviso,
   protege:'CONGRESO',resistencia:()=>integridad/100,
   jefe:()=>Organo.vivo?{clave:'organo',vida:Organo.vida,cortes:[.66,.33],abierto:Organo.estado.abierto>0}:null,
   perdida:()=>integridad<=0?'El Congreso no resistió el ataque.':null,

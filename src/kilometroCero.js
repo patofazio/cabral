@@ -150,7 +150,7 @@ const KilometroCero=(()=>{
  function objetivo(quedan){
   if(bajas===total)return quedan?'DESPEJÁ LA AVENIDA · '+quedan:'AVENIDA LIBRE';
   if(round===1)return 'CRUZÁ LA AVENIDA · '+(baseOleada.total-quedan+bajas)+'/'+(baseOleada.total+total);
-  if(round===2)return 'TIRADORES ABATIDOS · '+bajas+'/'+total;
+  if(round===2)return (Misiones.solos?'BUSCÁ EN LAS VENTANAS · TIRADORES ':'TIRADORES ABATIDOS · ')+bajas+'/'+total;
   return equipo[0]?.p?.estado==='expuesto'?'¡AHORA! ESTÁ EXPUESTO':'BUSCÁ EL LÁSER DEL VIGÍA';
  }
  function progreso(){
@@ -199,7 +199,10 @@ const KilometroCero=(()=>{
   limpias=Number.isInteger(d.limpias)?clamp(d.limpias,0,10):0;
   for(const k in base)if(Number.isSafeInteger(d.base?.[k]))base[k]=clamp(d.base[k],0,stat[k]);
  }
- Misiones.registrar('obelisco',{nivel,oleada,paso,objetivo,progreso,cierre,guardar,restaurar,
+ Misiones.registrar('obelisco',{
+  marcas:()=>!elite&&bajas<total?{nombre:'TIRADOR',frase:'En la calle no queda nadie. Faltan los tiradores: buscalos en las ventanas.',
+   lista:equipo.filter(t=>t.p&&visible(t.p)).map(t=>({...Ventanas.pos(t.p.i),vida:t.hp/t.max}))}:null,
+  nivel,oleada,paso,objetivo,progreso,cierre,guardar,restaurar,
   cumplida:()=>bajas===total,
   jefe:()=>elite&&bajas===0&&equipo[0]&&equipo[0].max===VIDA?{clave:'vigia',vida:equipo[0].hp/VIDA,cortes:[.66,.33],abierto:equipo[0].p?.estado==='expuesto'}:null,
   fondo(){Ventanas.dibujar(puestos);dibujarCaida()},

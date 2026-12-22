@@ -17,8 +17,8 @@ function pedirCamion(){ // al empezar cada oleada
  if(round===2)pedido={tipo:'hidrante',en:rand(3,6)};
  else if(round===3||wave>=4)pedido={tipo:'blindado',en:rand(5,9)};
 }
-function entrarCamion(tipo){
- const d=pick([-1,1]),k=CAMION[tipo];
+function entrarCamion(tipo,d=pick([-1,1])){
+ const k=CAMION[tipo];
  camion={tipo,k,d,X:-d*21,v:k.vel,fase:'entra',t:0,giro:0,blanco:null,ax:d*3,az:10,cambio:0,golpe:0,mojados:new Set()};
  SFX.radio();SFX.motor(-d,tipo==='hidrante'?9:5);
 }

@@ -13,7 +13,7 @@ const SRC={nubes:'assets/nubes.webp',constitucion:'assets/constitucion.webp',con
  pasajero_valija:'assets/pasajero_valija.webp',pasajero_madre:'assets/pasajero_madre.webp',pasajero_mochila:'assets/pasajero_mochila.webp',pasajero_anciano:'assets/pasajero_anciano.webp',pasajero_bulto:'assets/pasajero_bulto.webp',
  humo_tren:'assets/humo_tren.webp',chispas_rieles:'assets/chispas_rieles.webp',paves_legion:'assets/paves_legion.webp',vineta_ultimo_tren:'assets/vineta_ultimo_tren.webp',bomba_zapador:'assets/bomba_zapador.webp',
  // Jefes
- organo:'assets/organo.webp',retratos:'assets/retratos.webp'};
+ organo:'assets/organo.webp',retratos:'assets/retratos.webp',equipo:'assets/equipo.webp',festejo:'assets/festejo.webp'};
 const IMG={};for(const k in SRC){IMG[k]=new Image();IMG[k].src=SRC[k]}
 const TAU=Math.PI*2;
 const mk=(w,h,fn)=>{const e=document.createElement('canvas');e.width=w;e.height=h;fn(e.getContext('2d'),w,h);return e};
@@ -407,13 +407,18 @@ function draw(enVisor=false){
  if(state==='ready'&&document.body.dataset.state==='ready'){canvas.style.cursor='default';avisoCentral(false);return} // la portada no muestra avisos de combate
  const live=state==='play';canvas.style.cursor=live?'none':'default';
  c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';
+ if(fondoPlaca){ // después de la placa: el premio o el final, sin volver a la partida
+  const ultimo=state==='win'&&campaign&&!practica&&wave>=total(),im=ultimo?IMG.amanecer:fondoPlaca,z=ultimo&&!window.reducedMotion?1.04+.03*Math.sin(performance.now()/9000):1.04,w=1600*z,h=w*im.height/im.width;
+  c.drawImage(im,800-w/2,ultimo?450-h*.42:450-h/2,w,h);c.fillStyle=ultimo?'#0309127a':'#030912b0';c.fillRect(0,0,1600,900);
+  avisoCentral(false);return;
+ }
  c.save();
  if(shake>.02&&live){const motion=window.reducedMotion?.25:1,q=(shake*shake*22+shake*3)*motion;c.translate(800+rand(-q,q),450+rand(-q,q));c.rotate(rand(-1,1)*shake*shake*.012*motion);c.scale(1+shake*.012*motion,1+shake*.012*motion);c.translate(-800,-450)}
  // El cambio manual solo mueve al jugador. La proyección del mundo sigue coincidiendo con la mira.
  if(live&&corte>0&&corteFuria&&!window.reducedMotion){const u=corte/corteMax,z=1+.3*u*u,px=fpv?800:x;c.translate(px,560);c.scale(z,z);c.translate(-px,-560)}
  if(live&&fpv&&!window.reducedMotion){const q=clamp((agacheV-asomoV*agache*.7)*1.5,-14,14);c.translate(800,450+q);c.rotate(q*.0011);c.translate(-800,-450)} // el cuerpo baja: cabeceo
  const caida=muerte>0?smooth(muerte/1.15):0,tumba=fpv&&caida&&!window.reducedMotion;
- camaraCine();
+ camaraCine();Festejo.camara();
  if(tumba){const a=1.2*caida+.07*Math.sin(clamp((muerte-1)/.35,0,1)*Math.PI),z=Math.cos(a)+Math.sin(a)*1.82;c.translate(800,450);c.rotate(ladoMuerte*a);c.scale(z,z);c.translate(-800,-450-caida*40)}
  const spin=tumble();backdrop();Ambiente.fondo();Ambiente.piso();drawDamage();if(!inside())drawJets();mundoFurioso();drawOndas();
  if(Profundidad.activa())Profundidad.piso();
@@ -434,8 +439,8 @@ function draw(enVisor=false){
  if(spin>.02){ // estela de giro
   c.save();c.translate(800,450);for(let i=0;i<2;i++){c.rotate(dir*.022*spin);c.globalAlpha=.33*spin;c.drawImage(canvas,-800,-450)}c.restore();c.globalAlpha=1;tint(420,'0,0,0',.7*spin);
  }
- c.save();if(cine)c.translate(0,620*aceCine());player();c.restore();drawLente();
- drawRadio();
+ c.save();if(cine)c.translate(0,620*aceCine());if(Festejo.activo)Festejo.jugador();else player();c.restore();drawLente();
+ drawRadio();Misiones.dibujarMarcas();
  if(!cine){drawAlarm();drawPeligros();if(live&&!muerte&&!transition)avisoSacos()}
  // estados en pantalla
  if(live){

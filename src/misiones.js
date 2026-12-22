@@ -31,13 +31,13 @@ const Misiones=(()=>{
   if(actual)actual.nivel?.();
  }
  // Lo que no llegó a salir al aire pertenece a la oleada anterior y se descarta.
- const oleada=n=>{radio=[];hitoT=0;$('#hito').hidden=true;motivoDerrota=null;llamar('oleada',n)};
+ const oleada=n=>{enfasis=soloT=0;solos=avisado=false;presenta=7;radio=[];hitoT=0;$('#hito').hidden=true;motivoDerrota=null;llamar('oleada',n)};
  function paso(dt,real=dt){
   if(!activa())return;
-  actual.paso?.(dt);
+  actual.paso?.(dt);pasoMarcas(dt);
   if(hitoT>0&&(hitoT-=real)<=0)$('#hito').hidden=true;
-  if(enAire&&(enAire.t-=real)<=0)enAire=null;
-  if(!enAire&&radio.length&&!cine){enAire=radio.shift();SFX.radio()}
+  if(enAire&&(enAire.t-=real)<=0){enAire=null;if(!radio.length)SFX.radioFin()}
+  if(!enAire&&radio.length&&!cine){enAire=radio.shift();const p=Personajes.quien(enAire.quien);SFX.radioVoz(p?.tono,p?.legion)}
  }
  // Comunicaciones breves. Nunca detienen el combate ni tapan la mira.
  // urgente: descarta lo que todavía no salió, para que la radio no llegue tarde a lo que pasa.
@@ -64,7 +64,12 @@ const Misiones=(()=>{
  const enCine=()=>!!escena;
  function iniciarCine(e){escena={t:0,...e};callar();document.body.dataset.cine='1'}
  function pasoCine(dt){if(!escena)return;escena.t+=dt;escena.paso?.(escena.t,dt);if(escena.t>=escena.T)saltarCine(true)}
- function saltarCine(fin){if(!escena||!fin&&escena.t<.4)return;const e=escena;escena=null;if(!cine)delete document.body.dataset.cine;e.fin?.()}
+ function saltarCine(fin,minimo=.4){
+  if(!escena||!fin&&escena.t<Math.max(minimo,escena.minimo||0))return;
+  const e=escena;escena=null;if(!cine)delete document.body.dataset.cine;
+  if(!e.festejo)fondoPlaca=mk(120,68,g=>{g.imageSmoothingQuality='high';g.drawImage(canvas,0,0,120,68)}); // chica: al ampliarla queda desenfocada
+  e.fin?.();
+ }
  const dibujarCine=()=>escena?.dibujar(escena.t);
  // Marco compartido de las viñetas de campaña. La ilustración se recorta a 770 × 600.
  function placa(t,filas,titulo,capitulo,resultado,dialogo,ilustrar){
@@ -96,6 +101,52 @@ const Misiones=(()=>{
 
  // Blancos propios de la misión para el disparo: [{Z,blanco(px,py)→true si lo alcanzó}].
  const blancos=()=>llamar('blancos')||[];
+ /* Rivales que se confunden con el decorado, como los de las ventanas. marcas() → {nombre, frase, otros, siempre, lista:[{x,y,vida}]}.
+    Con siempre, llevan una flecha chica mientras hay pelea. Cuando son lo único que falta, una mira grande y el nombre. */
+ let enfasis=0,soloT=0,solos=false,avisado=false,presenta=0;
+ function pasoMarcas(dt){
+  const m=llamar('marcas');
+  if(!m){solos=false;enfasis=0;return}
+  if(intro<=0)presenta-=dt;
+  const quedan=m.otros||queue.length&&!esJefe(queue[0])||foes.some(f=>!f.dead);
+  soloT=quedan?0:soloT+dt;solos=soloT>.6;
+  enfasis=damp(enfasis,solos||m.siempre&&presenta>0?1:0,5,dt);
+  if(solos&&!avisado){avisado=true;hablar(m.frase,'ACOSTA',true)}
+ }
+ function dibujarMarcas(){
+  const m=state==='play'&&!muerte&&!cine&&!escena&&!transition&&llamar('marcas');if(!m)return;
+  const quieto=window.reducedMotion,u=enfasis,late=quieto?.5:.5+.5*Math.sin(time*5);
+  c.save();c.lineCap='round';c.lineJoin='round';
+  for(const o of m.lista){
+   if(o.x<24||o.x>1576){ // en primera persona puede quedar fuera de cuadro
+    if(u<.5)continue;
+    const d=o.x<800?-1:1,x=d<0?34:1566;c.globalAlpha=.6+.4*late;c.fillStyle='#ffca38';c.strokeStyle='#140d0b';c.lineWidth=3;
+    c.beginPath();c.moveTo(x+d*16,o.y);c.lineTo(x-d*8,o.y-17);c.lineTo(x-d*8,o.y+17);c.closePath();c.fill();c.stroke();c.globalAlpha=1;continue;
+   }
+   if(!m.siempre&&u<.05)continue;
+   // Dos ventanas pegadas: las miras se achican y comparten el cartel.
+   const cerca=m.lista.filter(q=>q!==o&&Math.abs(q.y-o.y)<44&&Math.abs(q.x-o.x)<100);
+   const r=Math.min(19+17*u+4*late*u,...cerca.map(q=>Math.max(17,Math.abs(q.x-o.x)/2-3)));
+   if(u>.05){
+    c.globalAlpha=u;
+    for(const [ancho,color] of [[7,'#140d0bd0'],[3.4,'#ffca38']]){
+     c.lineWidth=ancho;c.strokeStyle=color;c.beginPath();
+     for(const sx of [-1,1])for(const sy of [-1,1]){c.moveTo(o.x+sx*r,o.y+sy*(r-13));c.lineTo(o.x+sx*r,o.y+sy*r);c.lineTo(o.x+sx*(r-13),o.y+sy*r)}
+     c.stroke();
+    }
+   }
+   const g=8+6*u,y=o.y-r-8-(quieto?0:late*8*u);
+   c.globalAlpha=m.siempre?.85+.15*u:u;c.fillStyle='#ffca38';c.strokeStyle='#140d0b';c.lineWidth=2.5;
+   c.beginPath();c.moveTo(o.x-g,y-g);c.lineTo(o.x+g,y-g);c.lineTo(o.x,y+2);c.closePath();c.fill();c.stroke();
+   if(u>.05&&!cerca.some(q=>m.lista.indexOf(q)<m.lista.indexOf(o))){
+    c.globalAlpha=u;c.font='bold 17px Consolas,monospace';c.textAlign='center';c.lineWidth=5;c.strokeStyle='#0b0f17e6';
+    c.strokeText(m.nombre,o.x,o.y+r+22);c.fillStyle='#ffe08a';c.fillText(m.nombre,o.x,o.y+r+22);
+   }
+   c.globalAlpha=1;
+   if(o.vida<1){c.fillStyle='#000c';c.fillRect(o.x-21,o.y+r+(u>.5?29:6),42,7);c.fillStyle='#ff5447';c.fillRect(o.x-20,o.y+r+(u>.5?30:7),40*Math.max(0,o.vida),5)}
+  }
+  c.restore();
+ }
  // Enemigos con una tarea de la misión: la definición decide cómo se mueven y disparan.
  const pensar=(f,dt)=>actual?.pensar?.(f,dt)??{H:.86,L:0,gun:.35};
  const jefe=()=>llamar('jefe')||null;
@@ -139,6 +190,6 @@ const Misiones=(()=>{
   }
   el.classList.toggle('sale',enAire.t<.35);
  }
- return {registrar,placa,activa,nivel,oleada,paso,onda,iluminacion,frente,aviso,hablar,callar,objetivo,progreso,cumplida,pensar,cierre,perdida,motivo,resistencia,protege,jefe,hito,blancos,cine:iniciarCine,enCine,pasoCine,saltarCine,dibujarCine,fondo,piso,objetos,guardar,restaurar,hud,
+ return {get solos(){return solos},dibujarMarcas,registrar,placa,activa,nivel,oleada,paso,onda,iluminacion,frente,aviso,hablar,callar,objetivo,progreso,cumplida,pensar,cierre,perdida,motivo,resistencia,protege,jefe,hito,blancos,cine:iniciarCine,enCine,pasoCine,saltarCine,dibujarCine,fondo,piso,objetos,guardar,restaurar,hud,
   get radio(){return enAire?.texto||''},get id(){return activa()?sc.id:null}};
 })();

@@ -238,7 +238,7 @@ Copia portátil de referencia en `dist/CABRAL-2.0.0-beta.1.html`.
 Copia portátil de referencia en `dist/CABRAL-2.0.0-beta.2.html`.
 
 - [x] **Cortar el paso.** Frenar dos transportes antes de que desembarquen tropas. Una rueda perforada detiene el avance. La rejilla naranja del motor permite inutilizar el vehículo.
-- [x] **Columna blindada.** Interceptar cuatro blindados con franjas rojas. Romper el motor o combinar rueda y torreta. Sosa anuncia el cruce aliado entre el segundo y el tercero.
+- [x] **Columna blindada.** Interceptar cuatro blindados con franjas rojas. Romper el motor o combinar rueda y torreta. Cada uno se comporta distinto: patrulla, trae tropa, persigue a Sosa y tira humo.
 - [x] **El Capitán.** Destruir el motor y la torreta del vehículo de mando, despejar la escolta y enfrentar al Capitán a pie. Guardar al entrar en la oleada y antes del duelo. Mantener los controles anteriores al blindado.
 - [x] **Paso libre.** Viñeta salteable con la cúpula del Congreso, parte de Ríos y bonificación por desembarcos evitados y torretas anuladas.
 - [x] Generar los tres vehículos y el cierre con Nano Banana Pro. Empaquetar el arte en WebP para jugar sin conexión. Los prompts están en `arte/nano-banana/LUCES-EN-LA-AVENIDA.md`.
@@ -252,7 +252,7 @@ Copia portátil de referencia en `dist/CABRAL-2.0.0-beta.2.html`.
 Copia portátil de referencia en `dist/CABRAL-2.0.0-beta.3.html`. La defensa rehecha está en la Beta 4.
 
 - [x] **Fuego sobre el Congreso.** Defender el edificio de fusileros, lanzacohetes y portadores de bombas que atacan de espaldas al jugador. Reemplaza a los puestos aliados, que se mezclaban con los enemigos.
-- [x] **Fuego de mortero.** Abatir a los cuatro observadores de las ventanas. El primer impacto deja bloques de piedra que permiten protegerse de los siguientes al agacharse sin disparar.
+- [x] **Fuego de mortero.** Abatir a los cuatro observadores de las ventanas. Llevan una flecha, y una mira con su nombre cuando son lo único que falta. El primer impacto deja bloques de piedra que permiten protegerse de los siguientes al agacharse sin disparar.
 - [x] **Última defensa.** Resistir el asalto y tres grupos de refuerzos, y frenar las bombas que van a la puerta. La misión se pierde si el Congreso llega a cero. Conservar la integridad y los boquetes al reintentar desde el punto de control.
 - [x] **Brecha abierta.** Derrumbe sobre el acceso y viñeta salteable con los resultados de la defensa. Entrada al Salón del Congreso.
 - [x] Generar aliados, observadores, escombros, entrada destruida y viñeta de cierre con Nano Banana Pro. Prompts en `arte/nano-banana/BAJO-LA-CUPULA.md`.
@@ -297,6 +297,7 @@ Con la Beta 6, los siete niveles de la campaña tienen misión propia.
 
 - [x] **Un jefe por nivel.** Sistema común de entrada, barra, fases y remate en `src/jefes.js`. Tres jefes nuevos (El Dinamitero, El Órgano y La Sombra) y cuatro rehechos sobre lo que había (El Vigía, El Yunque, El Carancho y El Comandante).
 - [x] **Objetivos a la vista.** Cartel con nombre y objetivo al empezar cada oleada, indicador más grande y sello en cada hito. Nada de eso detiene el combate.
+- [x] **Cierre de nivel.** Respiro antes de la placa, tiempo para el botín y paso directo al arma ganada. Festejo de Cabral con la bandera al vencer al Comandante (`src/festejo.js`).
 - [x] **Lectura bajo fuego.** Daño en los bordes, menos sangre sobre el lente y aviso de derrumbe con el centro libre.
 - [x] Medir con un bot que dispara sin cubrirse: cada jefe de misión dura entre 11 y 25 segundos y las oleadas de jefe terminan. En esta PC, la escena más cargada (El Órgano con lluvia, ráfagas y explosiones) no baja de 90 cuadros/s.
 - [ ] Jugar los siete jefes y ajustar vida, umbral para trabar la salva y tiempo de La Sombra en ambas cámaras, en las tres dificultades, con teléfono y mando.

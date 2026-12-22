@@ -74,7 +74,11 @@ let rolls=[0,0,0],rollNo=0;
 let agache=0,agacheV=0;
 let asoma=0,asomo=0,asomoV=0,sosten=0,temblor=0,boca=[800,627]; // tirar agachado (asomo.js) y dónde quedó la boca del arma
 let muerte=0,ladoMuerte=1,finEn=0; // segundos desde que cayó Cabral y hacia dónde
-const BOTIN=6; // tiempo máximo para agarrar premios con la oleada ya ganada; termina antes si no queda ninguno
+const BOTIN=9; // tiempo para agarrar premios con la oleada ya ganada; no corre mientras les estás tirando
+// Respiro entre el último tiro y el cierre: la placa nunca entra en el mismo momento en que terminás de jugar.
+const RESPIRO=[.9,2.2]; // entre oleadas · al cerrar el nivel
+let respiro=0,esperaBotin=0;
+let fondoPlaca=null; // la placa del nivel queda de fondo hasta el premio: no se vuelve a ver la partida
 let botin=-1,reserva=0; // cuenta regresiva (-1: todavía no empezó) · granadas ganadas para el nivel que viene
 let gatillado=false,gatillo=0; // último gatillazo en seco
 let vistaPrevia=null,corte=0,corteMax=1,corteFuria=false; // cámara anterior a la furia y transición entre vistas
@@ -529,6 +533,7 @@ function seg(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,t=clamp(((px-ax)*dx+(py-
 function collect(o){
  o.t=-1;SFX.pickup();let t;
  if(o.type==='botiquin'){const gain=Math.round(35*sustain());hp=Math.min(maxHp,hp+gain);t='+'+gain+' VIDA'}else if(o.type==='municion'){ammo=capacity();reload=0;charge(25);t='MUNICIÓN + FURIA'}else{bombs+=2;if(botin>0&&!hasNextRound())reserva+=2;t='+2 GRANADAS'}
+ if(botin>0)botin=Math.max(botin,4);
  say(t);
 }
 function wound(n,from){
@@ -565,6 +570,7 @@ const musica=()=>{
  SFX.music(MENUS.includes(state)||activo&&(opciones.combate||duelo),duelo?'duelo':state,duelo?boss.phase:0);
 };
 function show(s){
+ if(!['prize','perk','win'].includes(s))fondoPlaca=null;
  state=s;keys.clear();document.activeElement?.blur?.();document.body.dataset.state=s;
  const fin=s==='lost'||s==='win',guardada=campaign&&(practica?{wave}:partida());
  $('section').hidden=s==='play';$('#mode').hidden=s!=='ready';$('#cards').hidden=s!=='perk';$('#action').hidden=s==='perk';$('#stats').hidden=!fin;
@@ -640,11 +646,11 @@ function press(k){
  if(keys.has(k))return;
  if(muerte>0&&state==='play'&&k!=='Escape'){if(muerte>.9&&['Enter','Space','fire'].includes(k))muerte=9;return} // saltear la caída
  if(panelAbierto()){if(k==='Escape')cerrarPanel();return}
- if(Misiones.enCine()&&state==='play'&&!['Escape','KeyP','KeyM','KeyN'].includes(k)){if(['Enter','Space','fire'].includes(k))Misiones.saltarCine();return}
+ if(Misiones.enCine()&&state==='play'&&!['Escape','KeyP','KeyM','KeyN'].includes(k)){if(['Enter','Space','fire'].includes(k))Misiones.saltarCine(false,k==='Enter'?.4:1.3);return} // si venías tirando, la placa no se va sola
  if(cine&&state==='play'&&!['Escape','KeyP','KeyM','KeyN'].includes(k)){keys.add(k);if(cine.t>(k==='fire'?1.2:.3)&&['Enter','Space','fire'].includes(k))terminarCine();return}
  if(k==='KeyN')$('#music').click();
  if(k==='KeyM')$('#sound').click();
- if(k==='Escape'||k==='KeyP')return pause();if(k==='Enter'){if(state==='play'&&Instruccion.saltear())return;return start()}
+ if(k==='Escape'||k==='KeyP')return pause();if(k==='Enter'){if(state==='play'&&Instruccion.saltear())return;if(state==='play'&&botin>0&&drops.length){botin=.01;esperaBotin=99;return}return start()}
  if(state==='ready'&&['ArrowLeft','ArrowRight'].includes(k)){
   $('#mode').click();if(k==='ArrowLeft')$('#mode').click();return;
  }
@@ -787,8 +793,12 @@ function tick(rdt){
  else if(Misiones.perdida()){finEn=performance.now();show('lost')} // la misión se perdió aunque Cabral siga en pie
  else if(!transition&&!queue.length&&!foes.some(f=>!f.dead)&&!shots.length&&!nades.some(n=>n.foe)&&!late.length&&!strike&&!cornisas.length&&!Jefes.festeja&&Misiones.cumplida()){
   const won=wave>=total()&&!hasNextRound();
-  if(botin<0)botin=drops.length&&!won?BOTIN:0;
-  if(botin>0&&drops.length){botin=Math.max(0,botin-rdt);for(const d of drops)d.t=botin<.7?botin+.1:3;return} // titilan justo antes de irse
+  if(botin<0){botin=drops.length?BOTIN:0;respiro=esperaBotin=0}
+  if(botin>0&&drops.length){
+   esperaBotin+=rdt;if(!keys.has('fire')||esperaBotin>20)botin=Math.max(0,botin-rdt);
+   respiro=0;for(const d of drops)d.t=botin<.7?botin+.1:3;return; // titilan justo antes de irse
+  }
+  if((respiro+=rdt)<RESPIRO[hasNextRound()?0:1])return;
   botin=0;drops=[];transition=2.3;announce=null;points+=wave*250;SFX.win();medallasDeOleada(won);Misiones.cierre(round);if(won){flights=[];launch(heavy()?'alto':'cruce',3,true);nextJet=3.5}
  }else if(transition>0&&(transition-=rdt)<=0)pasarDeOleada();
 }

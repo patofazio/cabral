@@ -19,7 +19,7 @@ const encargos = new Map([
   ['amanecer',['EL-ULTIMO-BALCON','4:3',['guia_cabildo.jpg']]],
   ['cuadrilla',['PASOS-PERDIDOS','3:2',['tablero.jpg']]], ['gabinete',['PASOS-PERDIDOS','3:2']],
   ['restos', ['LUCES-EN-LA-AVENIDA', '2:3']],
-  ['retratos_mascara',['JEFES','3:2',['guia_jefes.png','retratos.jpg','guia_rosada.png']]], ['retratos',['JEFES','3:2',['guia_jefes.png','vigia.jpg']]], ['organo',['BAJO-LA-CUPULA','3:4',['columna.jpg']]], ['defensa', ['BAJO-LA-CUPULA', '1:1']], ['brecha', ['BAJO-LA-CUPULA','4:3']],
+  ['festejo',['FESTEJO','16:9',['guia_cabral.png']]], ['equipo',['EQUIPO','3:2',['cuadrilla.jpg','refuerzos.jpg']]], ['retratos_mascara',['JEFES','3:2',['guia_jefes.png','retratos.jpg','guia_rosada.png']]], ['retratos',['JEFES','3:2',['guia_jefes.png','vigia.jpg']]], ['organo',['BAJO-LA-CUPULA','3:4',['columna.jpg']]], ['defensa', ['BAJO-LA-CUPULA', '1:1']], ['brecha', ['BAJO-LA-CUPULA','4:3']],
   ['columna', ['LUCES-EN-LA-AVENIDA', '2:3']], ['cupula', ['LUCES-EN-LA-AVENIDA', '4:3']]
 ]);
 

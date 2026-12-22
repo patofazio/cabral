@@ -39,6 +39,7 @@ function entrarJefe(){
 function objetivoOleada(quedan){
  if(!campaign)return quedan+(quedan===1?' ENEMIGO':' ENEMIGOS');
  if(Instruccion.activa())return 'INSTRUCCIÓN';
+ if(botin>0&&drops.length&&!quedan)return 'TIRALE AL BOTÍN · '+Math.ceil(botin)+' s · '+boton('saltear')+' PARA SEGUIR';
  const mision=Misiones.objetivo(quedan);if(mision)return mision;
  if(boss)return boss.kind==='jefe'?'VENCÉ AL COMANDANTE':'VENCÉ AL CAPITÁN';
  if(!quedan)return transition||botin>=0?'SECTOR DESPEJADO':'RESISTÍ';

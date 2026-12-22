@@ -4,13 +4,13 @@ const Columna=(()=>{
  const tipos=[
   {y:6,piso:225,ruedas:[88,324,409],eje:187,motor:[81,115],faro:[36,141],boca:[175,75],escala:58},
   {y:236,piso:446,ruedas:[108,196,317,403],eje:407,motor:[148,348],faro:[39,344],torre:[319,281],boca:[150,282],escala:55},
-  {y:463,piso:739,ruedas:[104,314,423],eje:690,motor:[126,612],faro:[33,647],torre:[310,516],boca:[82,519],escala:51}
+  {y:463,piso:739,ruedas:[104,314,423],eje:690,motor:[126,612],faro:[33,647],torre:[310,516],boca:[82,519],troneras:[[232,612],[292,612],[352,612]],escala:51}
  ];
  let mascara;
  // Jefe de carro: aguanta un tramo de vida por asomada. Al perderlo se mete herido, así que no cae de una sola vez.
  const mando=tipo=>{const hp=[0,16,27][tipo];return {st:'dentro',sale:0,t:0,hp,max:hp,tramo:hp/(tipo+1),flash:0}};
  function crear(tipo,d){
-  const k=tipos[tipo],motor=[25,44,68][tipo],torre=[0,23,39][tipo];
+  const k=tipos[tipo],motor=[25,44,68][tipo],torre=[0,28,39][tipo];
   return {tipo,d,k,X:-d*18,Z:16.25,giro:0,angulo:d*1.4,motor,torre,vidaMotor:motor,vidaTorre:torre,
    pinchada:-1,neumaticos:k.ruedas.map(()=>tipo===2?8:5),cabina:tipo===0?5:0,
    descargo:false,rafaga:0,recarga:1.5*dif().reaccion,flash:0,fin:0,objetivo:x,
@@ -38,7 +38,8 @@ const Columna=(()=>{
   return {x,y,s,a,d,i,f:paso-i,ang:v.cab,
    bx:x+d*s*LARGO*Math.sin(a),by:y-s*(.44-.15*Math.cos(a))+d*s*LARGO*Math.sin(a)*Math.sin(v.cab)};
  }
- const rumbo=v=>Math.atan2(nearX(v.objetivo)-v.X+v.d*(v.k.torre[0]-250)/v.k.escala,v.Z-NEARZ);
+ // Mientras persigue a Sosa mira hacia adelante. Si no, le apunta a Cabral.
+ const rumbo=v=>v.caza?v.d*1.5:Math.atan2(nearX(v.objetivo)-v.X+v.d*(v.k.torre[0]-250)/v.k.escala,v.Z-NEARZ);
  const alineada=v=>Math.abs(rumbo(v)-v.angulo)<.035;
  function apuntar(v,dt){
   const a=rumbo(v);
@@ -162,8 +163,21 @@ const Columna=(()=>{
    c.drawImage(IMG.columna,(u-r-4)*2,(k.eje-r-4)*2,(r+4)*4,(r+4)*4,u-r-4,k.eje-r-4,(r+4)*2,(r+4)*2);c.restore();
    if(chata){spr(GLOW.negro,u,k.piso-6,r*2.6,r*.9,.9);add(()=>spr(GLOW.calor,u,k.piso-5,r*2.2,r*.8,Math.min(.9,.15+Math.abs(v.velocidad||0)*.3)))}
   }
+  // Troneras del Yunque sin torreta: se encienden antes de tirar.
+  if(k.troneras&&!v.torre&&v.motor)add(()=>{
+   for(const [i,[u,w]] of k.troneras.entries()){
+    const aviso=v.recarga<.8?1-v.recarga/.8:0;
+    spr(GLOW.rojo,u,w,34+46*aviso,26+30*aviso,.5+.45*aviso);
+    if(v.flash>0&&v.tronera===i)spr(GLOW.oro,u,w,120,90,1);
+   }
+  });
   c.restore();
   if(k.torre)torre(v);
+  // Punto débil: se marca cuando es lo único que queda o cuando venís pegándole a la chapa.
+  if(v.motor&&!v.abandono&&(v.senala>0||v.tipo===2&&!v.torre)){
+   const p=centro(v,k.motor),y=p.y-m*.95-(quieto?0:Math.abs(Math.sin(time*5))*7);
+   c.fillStyle='#ffca38';c.strokeStyle='#140d0b';c.lineWidth=2.5;c.beginPath();c.moveTo(p.x-13,y-13);c.lineTo(p.x+13,y-13);c.lineTo(p.x,y+3);c.closePath();c.fill();c.stroke();
+  }
  }
  // Resortes de la suspensión: frenadas, retroceso del cañón, impactos y goma en llanta.
  function mecer(v,dt){

@@ -290,6 +290,7 @@ header,footer,nav,#touch{transition:opacity .22s}
 body[data-state=play] nav.oculta{opacity:0;transition-duration:1.2s}
 .reduced-motion nav{transition:none!important}
 body[data-cine] :is(header,footer,nav,#touch,#toast){opacity:0;pointer-events:none}
+body[data-cine=festejo] .shade{opacity:.35}
 /* Furia y núcleo expuesto */
 body.furia #health{filter:drop-shadow(0 0 .5cqw #ff8a2a)}body.furia #hp{color:#ffcf70;text-shadow:0 0 .8cqw #ff5a14}
 body.furia #count{color:#ffb84d;text-shadow:0 0 .9cqw #ff5a14}
@@ -311,10 +312,25 @@ aside.urgente:before{display:none!important}
 /* Equipo del Obelisco */
 #equipoRadio{display:flex;justify-content:space-between;margin-top:1cqw;letter-spacing:0;font:bold .97cqw/1.3 system-ui,sans-serif}
 #equipoRadio>div{display:flex;align-items:center;gap:.48cqw}
-#equipoRadio svg,#radioMision svg{stroke:none;width:3.4cqw;height:3.4cqw;border:.14cqw solid #101b2a}
+#equipoRadio .cara{flex:none;width:5.6cqw;height:5.6cqw;border:.16cqw solid #101b2a;box-shadow:0 .2cqw .6cqw #0007}
 #equipoRadio small{display:block;color:#873019;font:bold .81cqw Consolas,monospace;text-transform:uppercase}
-#radioMision:has(>svg){position:relative;min-height:4.55cqw;padding-left:4.7cqw}
-#radioMision>svg{position:absolute;left:.65cqw;top:.55cqw;border-color:#bbcddb88}
+/* Tarjeta de radio: retrato, nombre con el color de cada uno y barras de señal mientras habla */
+.cara{position:relative;overflow:hidden;background:#0a1220}
+.cara canvas{display:block;width:100%;height:100%}
+#radioMision:has(>.cara){position:relative;box-sizing:border-box;width:27cqw;max-width:27cqw;min-height:6.7cqw;padding:.75cqw 2.6cqw .6cqw 7.2cqw;border-left-color:var(--voz)}
+#radioMision:has(>.cara) small{color:var(--voz);letter-spacing:.06em;text-transform:uppercase}
+#radioMision .cara{position:absolute;left:.55cqw;top:.5cqw;width:5.7cqw;height:5.7cqw;box-shadow:0 0 0 .13cqw var(--voz),0 0 1cqw -.2cqw var(--voz)}
+#radioMision .cara:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 .8cqw #0008}
+#radioMision .cara i{position:absolute;inset:0;opacity:0;animation:nieve .62s steps(7) both}
+#radioMision[data-voz^=LEGIÓN] .cara canvas{filter:grayscale(.45) contrast(1.15);animation:pierdeSenal 1.7s steps(1) infinite}
+#radioMision:has(>.cara):after{content:'';position:absolute;right:.8cqw;top:.75cqw;width:1.3cqw;height:.95cqw;background:linear-gradient(var(--voz) 0 0) 0 100%/.26cqw 35% no-repeat,linear-gradient(var(--voz) 0 0) 50% 100%/.26cqw 65% no-repeat,linear-gradient(var(--voz) 0 0) 100% 100%/.26cqw 100% no-repeat;animation:senal .5s steps(1) infinite}
+#radioMision.entra:has(>.cara):before{content:'';position:absolute;inset:0;background:var(--voz);animation:destelloRadio .45s ease-out both;pointer-events:none}
+@keyframes nieve{0%{opacity:1;background-position:0 0}20%{background-position:31px 57px}40%{opacity:.9;background-position:73px 12px}60%{opacity:.5;background-position:17px 80px}80%{opacity:.25;background-position:55px 38px}to{opacity:0}}
+@keyframes senal{0%{background-size:.26cqw 35%,.26cqw 65%,.26cqw 100%}30%{background-size:.26cqw 60%,.26cqw 30%,.26cqw 70%}60%{background-size:.26cqw 25%,.26cqw 90%,.26cqw 45%}}
+@keyframes pierdeSenal{0%,to{transform:none}52%{transform:translateX(5%) scaleX(1.06)}56%{transform:translateX(-4%)}60%{transform:none}}
+@keyframes destelloRadio{from{opacity:.5}to{opacity:0}}
+.reduced-motion #radioMision :is(.cara i,canvas),.reduced-motion #radioMision:is(:after,:before){animation:none!important}
+.reduced-motion #radioMision.entra:before{opacity:0}
 
 /* ───────── Objetivos y jefes ───────── */
 #left{display:inline-block;font-size:1.06cqw;line-height:1;margin-top:.5cqw;padding:.32cqw .8cqw .34cqw;background:#0a1220c9;letter-spacing:.06em;clip-path:polygon(.5cqw 0,100% 0,calc(100% - .5cqw) 100%,0 100%)}

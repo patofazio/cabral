@@ -620,8 +620,8 @@ inicio();return o})()`);
    backdrop=()=>{o.push(c.getTransform().isIdentity);fondoOriginal()};
    try{
     damage(f,999,true);drops=[{type:'municion',X:1,Z:8,v:0,y:0,t:9}];
-    tick(.02);draw();o.push(slow>0&&botin>5.9);for(let i=0;i<18;i++)tick(1/60);
-    draw();o.push(botin>5.6&&botin<5.8);
+    tick(.02);draw();o.push(slow>0&&botin>8.9);for(let i=0;i<18;i++)tick(1/60);
+    draw();o.push(botin>8.6&&botin<8.8);
    }finally{backdrop=fondoOriginal}
    ayudaT=.01;aim.y=400;pasoImpacto(.1);o.push($('nav').classList.contains('oculta'));
    aim.y=860;pasoImpacto(.1);o.push(!$('nav').classList.contains('oculta'));aim.y=450;
@@ -1032,6 +1032,109 @@ inicio();return o})()`);
   const r=await b.ev(`(()=>{reset();show('play');wound(50,0);const normal=100-hp;hp=100;fury=100;press('KeyQ');wound(50,0);const furia=100-hp;for(let i=0;i<40;i++){tick(1/60);draw()}const arde=ardor>.9;nextWave();const o=[normal,furia,arde,ardor];inicio();return o})()`);
   igual(r,[50,6,true,0]);
  },
+ 'Sosa cruza con un blindado persiguiéndola en su mismo sentido, y se la puede salvar':async b=>{
+  const r=await b.ev(`(()=>{
+   const o=[],limpiar=()=>{for(const f of foes)if(!f.dead)damage(f,999,true)};
+   for(const ayuda of [true,false]){
+    jugarNivel(3,2);intro=0;let mal=0,cruzo=0,hitos=new Set();
+    for(let i=0;i<3000&&(!LucesAvenida.cruce||!LucesAvenida.vehiculo);i++){hp=maxHp;tick(1/30);limpiar();if(!LucesAvenida.cruce)for(const q of Misiones.blancos())q.blanco(q.centro.x,q.centro.y)}
+    const v=LucesAvenida.vehiculo;if(v.d!==camion.d||!v.caza)mal++;
+    for(let i=0;i<900&&LucesAvenida.cruce;i++){
+     hp=maxHp;tick(1/30);limpiar();if(i%15===0){draw();hud()}cruzo++;
+     if(camion&&(camion.X-v.X)*v.d<8)mal++; // nunca se le pone adelante ni encima
+     if(ayuda&&v.caza&&Math.abs(v.X)<11)Misiones.blancos()[0].blanco(...Object.values(Columna.centro(v,v.k.motor)).slice(0,2));
+    }
+    hud();o.push([mal,cruzo>60,v.caza,Misiones.guardar().sosa]);
+   }
+   inicio();return o})()`);
+  igual(r[0],[0,true,false,3]);igual(r[1].slice(0,3),[0,true,false]);assert.ok(r[1][3]<3,'sin ayuda el perseguidor no la lastima');
+ },
+ 'ningún vehículo de la avenida queda parado sin pelear y sigue llegando tropa':async b=>{
+  const r=await b.ev(`(()=>{
+   const o=[];
+   // Sin torreta la tripulación salta y el blindado se incendia solo.
+   jugarNivel(3,2);intro=0;let v;const paso=n=>{for(let i=0;i<n;i++){hp=maxHp;if(cine)terminarCine();tick(1/30);if(i%20===0)draw()}};
+   for(let i=0;i<600&&!((v=LucesAvenida.vehiculo)&&Math.abs(v.X)<5);i++)paso(1);
+   for(let i=0;i<60&&v.torre;i++){const p=Columna.centro(v,v.k.torre);Misiones.blancos()[0].blanco(p.x,p.y)}
+   const antes=baseOleada.total;o.push(v.torre,v.motor>0,v.abandono>0,antes>9);paso(90);o.push(v.fin!==0,Misiones.guardar().chatarra.length);
+   // Insistir en la chapa marca la rejilla.
+   for(let i=0;i<900&&!((v=LucesAvenida.vehiculo)&&!v.fin&&Math.abs(v.X)<5);i++)paso(1);
+   const total=baseOleada.total;for(let i=0;i<7;i++){const p=Columna.centro(v,[250,v.k.motor[1]+4]);Misiones.blancos()[0].blanco(p.x,p.y)}
+   o.push(v.senala>0,v.papel);
+   // Con la cola vacía siguen llegando mientras quede un vehículo.
+   queue=[];for(const f of foes)if(!f.dead)damage(f,999,true);paso(240);o.push(baseOleada.total>total,foes.some(f=>!f.dead));
+   // El Yunque sin torreta tira por las troneras.
+   jugarNivel(3,3);intro=0;for(let i=0;i<900&&!((v=LucesAvenida.vehiculo)&&Math.abs(v.X)<3);i++)paso(1);
+   for(let i=0;i<120&&v.torre;i++){const p=Columna.centro(v,v.k.torre);Misiones.blancos()[0].blanco(p.x,p.y)}
+   shots=[];let tiros=0,xs=[];for(let i=0;i<200;i++){const a=new Set(shots);paso(1);tiros+=shots.filter(s=>s.vehiculo&&!a.has(s)).length;xs.push(v.X)}
+   o.push(tiros>=8,Math.max(...xs)-Math.min(...xs)>3);
+   inicio();return o})()`);
+  igual(r,[0,true,true,true,true,1,true,'tropa',true,true,true,true]);
+ },
+ 'los de las ventanas se marcan cuando son lo único que falta':async b=>{
+  const r=await b.ev(`(()=>{
+   const o=[],limpiar=()=>{for(const f of foes)if(!f.dead)damage(f,999,true);for(const q of Misiones.blancos())if(q.asaltante)q.blanco(q.centro.x,q.centro.y)};
+   jugarNivel(4,2);intro=0;for(let i=0;i<30;i++){hp=maxHp;tick(1/30)}hud();draw();o.push(Misiones.solos,$('#left').textContent);
+   const radios=new Set();for(let i=0;i<1200&&!Misiones.solos;i++){hp=maxHp;tick(1/30);limpiar()}
+   for(let i=0;i<90;i++){hp=maxHp;tick(1/30);radios.add(Misiones.radio);if(i%10===0)draw()}hud();
+   o.push(Misiones.solos,$('#left').textContent,[...radios].some(t=>t.includes('faltan los observadores')));
+   for(let i=0;i<40;i++)for(const q of Misiones.blancos().slice(0,1))q.blanco(q.centro.x,q.centro.y);
+   tick(1/30);o.push(Misiones.solos,Misiones.guardar().abatidos);
+   for(const [n,oleada] of [[2,2],[6,1]]){jugarNivel(n,oleada);intro=0;for(let i=0;i<1500&&!Misiones.solos;i++){hp=maxHp;tick(1/30);limpiar()}hud();draw();o.push($('#left').textContent.startsWith('BUSCÁ EN LAS VENTANAS'))}
+   inicio();return o})()`);
+  igual(r,[false,'OBSERVADORES EN LAS VENTANAS · 0/4',true,'FALTAN 4 OBSERVADORES · TIRALES A LAS VENTANAS',true,false,4,true,true]);
+ },
+ 'la placa espera a que termines de jugar y pasa derecho al premio, sin volver a la partida':async b=>{
+  const r=await b.ev(`(()=>{
+   const o=[],anterior=store.get(PARTIDA),cumplida=Misiones.cumplida;
+   const preparar=n=>{
+    campaign=true;challenge=practica=false;inicio();reset();wave=n;nextWave();show('play');round=2;reinforce();intro=0;Misiones.cumplida=()=>true;vaciar();drops=[];
+   },vaciar=()=>{foes=[];queue=[];shots=[];nades=[];late=[];cornisas=[];alarm=null;boss=null;strike=null;for(const k in FICHAS)vistos.add(k)};
+   const correr=(s,fin)=>{let i=0;for(;i<s*60&&!fin?.();i++){hp=maxHp;vaciar();if(cine)terminarCine();tick(1/60)}return i/60};
+   try{
+    for(let n=1;n<=7;n++){
+     // Sin premios: igual hay un respiro.
+     preparar(n);const seco=correr(9,()=>Misiones.enCine());
+     // Con un premio: mientras le tirás no corre el tiempo, y al levantarlo vuelve el respiro.
+     preparar(n);drops=[{type:'municion',X:0,Z:9,y:0,v:0,t:30}];keys.add('fire');ammo=0;reload=9;
+     correr(11);const espera=!Misiones.enCine()&&drops.length===1;hud();const cartel=$('#left').textContent.startsWith('TIRALE AL BOTÍN');
+     collect(drops[0]);keys.delete('fire');const despues=correr(9,()=>Misiones.enCine());
+     if(n===7){correr(3);draw();o.push(['festejo',Festejo.activo,fpv]);correr(9,()=>!Festejo.activo)}
+     // Un clic al entrar la placa no se la lleva puesta.
+     correr(.5);press('fire');keys.delete('fire');const sigue=Misiones.enCine();
+     draw();correr(12,()=>!Misiones.enCine());const fin=state,fondo=!!fondoPlaca;draw();
+     o.push([n,seco>=2.2&&seco<3.2,espera,cartel,despues>=2.1&&despues<3.2,sigue,fin,fondo]);
+     if(n===1){start();const perk=state+!!fondoPlaca;choose(0);o.push([perk,state,!!fondoPlaca])}
+    }
+    // Entre oleadas el respiro es corto, y Enter saltea la espera del botín.
+    preparar(3);round=1;drops=[{type:'municion',X:0,Z:9,y:0,v:0,t:30}];correr(1);press('Enter');keys.clear();const t=correr(6,()=>transition>0);o.push(t>=.85&&t<1.6);
+    // Salir en medio del festejo no lo deja prendido.
+    preparar(7);correr(9,()=>Festejo.activo);inicio();o.push(Festejo.activo);
+   }finally{Misiones.cumplida=cumplida;store.set(PARTIDA,anterior);inicio()}
+   return o})()`);
+  const bien=(n,fin)=>[n,true,true,true,true,true,fin,true];
+  igual(r,[bien(1,'prize'),['perktrue','parte',false],bien(2,'prize'),bien(3,'prize'),bien(4,'prize'),bien(5,'prize'),bien(6,'perk'),['festejo',true,false],bien(7,'win'),true,false]);
+ },
+ 'cada voz de la radio llega con su retrato, su nombre y estática':async b=>{
+  const r=await b.ev(`(()=>{
+   const vieja=[SFX.radioVoz,SFX.radioFin],son=[],o={},el=$('#radioMision');
+   SFX.radioVoz=(tono,legion)=>son.push([tono,!!legion]);SFX.radioFin=()=>son.push('fin');
+   jugarNivel(3,2);intro=0;Misiones.callar();son.length=0;
+   const pinta=()=>{const l=el.querySelector('.cara canvas'),d=l.getContext('2d').getImageData(0,0,192,192).data;let s=0;for(let i=0;i<d.length;i+=4096)s=(s*31+d[i]+d[i+1]*3+d[i+2]*7)%1e9;return s};
+   const huellas=new Set();
+   for(const q of ['CENTRAL','RÍOS','ACOSTA','SOSA','TÉCNICA','GUARDA','MAQUINISTA','LEGIÓN · INTERCEPTADA']){
+    Misiones.callar();Misiones.hablar('Prueba',q);Misiones.paso(.01);Misiones.hud();
+    o[q]=[el.hidden,el.querySelectorAll('.cara').length,el.querySelector('small').textContent];huellas.add(pinta());
+   }
+   const voces=son.length,tonos=new Set(son.map(s=>s[0])).size,enemiga=son.at(-1)[1];
+   for(let i=0;i<200;i++)Misiones.paso(.05);
+   const cierra=son.at(-1);
+   [SFX.radioVoz,SFX.radioFin]=vieja;inicio();
+   return {o,caras:huellas.size,voces,tonos,enemiga,cierra}})()`);
+  for(const [q,[oculto,caras]] of Object.entries(r.o))assert.ok(!oculto&&caras===1,'sin retrato: '+q);
+  igual(r.o.ACOSTA[2],'Cabo Bruno Acosta · Observador');
+  igual([r.caras,r.voces,r.tonos,r.enemiga,r.cierra],[7,8,7,true,'fin']); // Central y Ríos son la misma persona
+ },
  'el apoyo aéreo se pide por radio, y adentro del Congreso solo hay estática':async b=>{
   const r=await b.ev(`(()=>{const o=[];
    for(const v of[false,true]){reset();wave=4;nextWave();show('play');intro=0;pedido=null;fpv=v;air=100;keys.clear();press('KeyE');o.push(!!radio,!radio.sin,air);let max=0,avion=0;for(let i=0;i<60*6;i++){hp=100;tick(1/60);max=Math.max(max,alzaRadio());if(!avion&&strike?.jet)avion=i/60;if(i%15===0)draw()}o.push(max===1,avion>1.1&&avion<1.4,radio,strike)}
@@ -1149,9 +1252,9 @@ inicio();return o})()`);
  },
  'al ganar la oleada se pueden agarrar los premios':async b=>{
   const r=await b.ev(`(()=>{const o=[];const armar=(n,tipos)=>{reset();show('play');round=n;intro=0;queue=[];foes=[];pedido=null;drops=tipos.map((type,i)=>({X:i*2-1,Z:9,y:0,v:0,t:3,type,box:null}));tick(1/60);draw()};
-   armar(1,['granadas']);o.push(botin>5.9,transition);aim.x=drops[0].box.x+drops[0].box.w/2;aim.y=drops[0].box.y+drops[0].box.h/2;const antes=bombs;keys.add('fire');for(let i=0;i<40&&drops.length;i++)tick(1/60);keys.clear();tick(1/60);o.push(bombs-antes,drops.length,transition>0);
-   armar(1,['botiquin']);let t=0;while(!transition&&t<900){tick(1/60);t++}o.push(t>340&&t<380&&!drops.length);
-   armar(1,[]);o.push(transition>0);
+   armar(1,['granadas']);o.push(botin>8.9,transition);aim.x=drops[0].box.x+drops[0].box.w/2;aim.y=drops[0].box.y+drops[0].box.h/2;const antes=bombs;keys.add('fire');for(let i=0;i<40&&drops.length;i++)tick(1/60);keys.clear();tick(1/60);const ya=transition>0;for(let i=0;i<60;i++)tick(1/60);o.push(bombs-antes,drops.length,!ya&&transition>0);
+   armar(1,['botiquin']);let t=0;while(!transition&&t<900){tick(1/60);t++}o.push(t>560&&t<640&&!drops.length);
+   armar(1,[]);for(let i=0;i<60;i++)tick(1/60);o.push(transition>0);
    armar(3,['granadas']);collect(drops[0]);nextWave();o.push(bombs);nextWave();o.push(bombs);inicio();return o})()`);
   igual(r,[true,0,2,0,true,true,true,5,3]);
  },
@@ -1335,7 +1438,7 @@ inicio();return o})()`);
    o.push(vida-f.hp>=13,f.tarea.aturdido>2,Misiones.jefe().abierto);
    avanzar(4000,()=>Ferrocarril.progreso()>=1&&!f.tarea);
    o.push(!!f.dead,f.tarea,Misiones.objetivo(1),Misiones.jefe()?.clave);
-   damage(f,999,true);avanzar(500,()=>state!=='play'||Misiones.enCine());o.push(Misiones.enCine()||state!=='play');
+   damage(f,999,true);avanzar(800,()=>state!=='play'||Misiones.enCine());o.push(Misiones.enCine()||state!=='play');
    inicio();return o})()`);
   igual(r,[true,true,true,false,null,'VENCÉ AL DINAMITERO','dinamitero',true]);
  },

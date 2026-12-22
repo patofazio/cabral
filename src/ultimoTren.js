@@ -211,7 +211,7 @@ const UltimoTren=(()=>{
  let trama=null;
  const tramaComic=()=>trama??=mk(8,8,g=>{g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.arc(4,4,1.3,0,TAU);g.fill()});
  function dibujarVineta(t,filas){
-  const quieto=window.reducedMotion,e=quieto?clamp(t/.3,0,1):smooth(t/.45),sale=clamp((6.2-t)/.35,0,1),a=e*sale;
+  const quieto=window.reducedMotion,e=quieto?clamp(t/.3,0,1):smooth(t/.45),a=e; // no se desvanece: de acá se pasa al premio
   c.save();c.globalAlpha=a*.82;c.fillStyle='#02050b';c.fillRect(0,0,1600,900);c.restore();
   const W=1180,H=590,X0=210,Y0=150+(quieto?0:(1-e)*40);
   c.save();c.globalAlpha=a;c.translate(800,Y0+H/2);c.rotate(-.014);c.translate(-800,-(Y0+H/2));

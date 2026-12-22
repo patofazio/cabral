@@ -438,10 +438,11 @@ const UltimoBalcon=(()=>{
   const bono=Math.round((2500+izadas()*750+frenados*150+caidos*100)*dif().puntos);points+=bono;SFX.cruceLibre();
   const precision=Math.min(100,Math.round(100*(stat.hits-base.hits)/Math.max(1,stat.shots-base.shots)));
   const filas=[['BANDERAS EN PIE',izadas()+' / 2'],['GUARDIA DE ÉLITE',(caidos+frenados)+' / '+(GUARDIA+ABANDERADOS)],['BAJAS',stat.kills-base.kills],['PRECISIÓN',precision+' %'],['BONIFICACIÓN','+'+bono]];
-  Misiones.cine({T:7,dibujar:t=>Misiones.placa(t,filas,'EL ÚLTIMO BALCÓN','CAPÍTULO VII  /  CABILDO','AMANECER',
+  Festejo.empezar(()=>Misiones.cine({T:7,dibujar:t=>Misiones.placa(t,filas,'EL ÚLTIMO BALCÓN','CAPÍTULO VII  /  CABILDO','AMANECER',
    ['«Se terminó, Cabral. Mirá el río: está saliendo','el sol. Bajá, que te estamos esperando.»  — Sosa'],(t,quieto)=>{
     const w=830+(quieto?0:t*6);c.drawImage(IMG.amanecer,370-w/2,-30,w,w*.75);
-   }),fin(){pasarDeOleada()}});
+   }),fin(){pasarDeOleada()}}),
+   dt=>{t+=dt;marcado=0;brillo=damp(brillo,0,6,dt);for(const f of focos){f.caza=Math.max(0,f.caza-dt*2);f.luz=damp(f.luz||0,0,4,dt)}});
  }
  Misiones.registrar('alto',{nivel,oleada,paso,objetivo,progreso,blancos,fondo,frente,iluminacion,guardar,restaurar,cierre,
   resistencia:()=>round===2?banderas.reduce((s,b)=>s+(b.estado==='arriba'?.5*(b.u-ALTO_MIN)/(1-ALTO_MIN):0),0):null,

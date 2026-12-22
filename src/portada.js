@@ -54,7 +54,7 @@ const OBJETIVOS_MISION={
  constitucion:['Bajá a todos los que cortan los accesos al andén','Mantené libres los dos accesos hasta que suba la gente','Que ninguna bomba llegue al tren'],
  obelisco:['Despejá la esquina y bajá a los dos tiradores','Buscá el reflejo en las ventanas: son ocho','El que tiene láser es el verdadero'],
  avenida:['Frená los dos transportes antes de que descarguen','Motor, rueda o torreta: detené cuatro blindados','Rompé el blindado de mando y vencé al Capitán'],
- plaza:['Bajá primero a los que le tiran al Congreso','Eliminá a los observadores que marcan el mortero','Aguantá los tres asaltos y silenciá los cohetes'],
+ plaza:['Bajá primero a los que le tiran al Congreso','Tirales a los cuatro observadores de las ventanas','Aguantá los tres asaltos y silenciá los cohetes'],
  interior:['Limpiá el vestíbulo y buscá la caja de luz','Resistí a oscuras hasta que lleguen los nuestros','Cubrí a la técnica mientras repara la línea'],
  mayo:['Aguantá el cerco por los dos costados','Prendé las tres balizas para guiar a Sosa','Derribá el helicóptero y vencé al Capitán'],
  alto:['Apagá los dos reflectores','Protegé la bandera hasta que llegue al mástil','Terminá con el Comandante']

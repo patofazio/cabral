@@ -229,7 +229,7 @@ const LaPlaza=(()=>{
   return l;
  }
  function objetivo(quedan){
-  if(round===1)return caidos<total?'TIRADORES · '+caidos+'/'+total:'DESPEJÁ LA PLAZA · '+quedan;
+  if(round===1)return caidos<total?(Misiones.solos?'BUSCÁ EN LAS VENTANAS · TIRADORES ':'TIRADORES EN LAS VENTANAS · ')+caidos+'/'+total:'DESPEJÁ LA PLAZA · '+quedan;
   if(round===2)return senal<1?'BALIZAS '+prendidas()+'/3 · SEÑAL '+Math.floor(senal*100)+' %':'SEÑAL RECIBIDA · '+quedan;
   if(Helicoptero.vivo)return 'HELICÓPTERO · '+(Helicoptero.recalentado?'¡MOTORES AL ROJO!':'PEGALE A LOS MOTORES');
   if(llegada===1)return 'SOSA LLEGA EN '+Math.max(0,Math.ceil(cuenta))+' s';
@@ -332,7 +332,10 @@ const LaPlaza=(()=>{
     const w=830+(quieto?0:t*6);c.drawImage(IMG.refuerzos,370-w/2,-30,w,w*.75);
    }),fin(){pasarDeOleada()}});
  }
- Misiones.registrar('mayo',{nivel,oleada,paso,objetivo,progreso,blancos,onda,objetos,frente,aviso:()=>Helicoptero.aviso(),
+ Misiones.registrar('mayo',{
+  marcas:()=>round===1&&caidos<total?{nombre:'TIRADOR',frase:'La plaza está limpia. Faltan los tiradores: buscalos en las ventanas de la Casa Rosada.',
+   lista:tiradores.filter(q=>q.p&&(q.p.estado==='apuntar'||q.p.estado==='expuesto')).map(q=>({...Ventanas.pos(q.p.i),vida:1}))}:null,
+  nivel,oleada,paso,objetivo,progreso,blancos,onda,objetos,frente,aviso:()=>Helicoptero.aviso(),
   jefe:()=>round===3&&Helicoptero.vivo?{clave:'helicoptero',vida:Helicoptero.vida,cortes:[.66,.33],abierto:Helicoptero.recalentado}:null,guardar,restaurar,cierre,
   fondo:()=>Ventanas.dibujar(puestos),
   // Los controles anteriores a la Beta 5 empiezan con el Capitán: sin restos no hay cuenta final.

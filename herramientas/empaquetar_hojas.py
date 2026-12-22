@@ -4,7 +4,7 @@ Escribe assets/<hoja>.webp y src/hojas.js. Los puntos están en la hoja vista a 
 from pathlib import Path
 import json
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 from scipy import ndimage
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -149,6 +149,42 @@ def retratos():
     hoja.save(RAIZ / 'assets/retratos.webp', 'WEBP', quality=86, method=6)
 
 
+def equipo(lado=256):
+    """Los seis que hablan por la radio, recortados cerca de la cara: en pantalla miden unos 90 px."""
+    img = Image.open(RAIZ / 'arte/nano-banana/equipo.jpg').convert('RGB')
+    e, hoja = img.width / 2337, Image.new('RGB', (lado * 3, lado * 2))
+    for i, (x, y, l) in enumerate([(160, 50, 480), (912, 60, 505), (1690, 70, 510), (178, 826, 500), (920, 846, 470), (1738, 826, 500)]):
+        cara = img.crop(tuple(round(v * e) for v in (x, y, x + l, y + l))).resize((lado, lado), Image.LANCZOS)
+        cara = cara.point(lambda v: round(255 * (v / 255) ** .86)).filter(ImageFilter.UnsharpMask(1.2, 60, 2))
+        hoja.paste(cara, (i % 3 * lado, i // 3 * lado))
+    hoja.save(RAIZ / 'assets/equipo.webp', 'WEBP', quality=86, method=6)
+
+
+def festejo(alto=640):
+    """Cabral de espaldas: respira, saca el asta y la alza. El asta de la última pose la dibuja el juego, más larga y con el paño."""
+    img = Image.open(RAIZ / 'arte/nano-banana/festejo.jpg')
+    p, a = recortar(img)
+    u = img.width / 2576
+    a[:round(170 * u), round(1985 * u):round(2085 * u)] = 0
+    e, cuadros, partes, x = alto / (1250 * u), [], [], 0
+    # caja de cada pose, apoyo entre los pies y puño que lleva el asta
+    for x0, x1, pie, mano in [(60, 650, (330, 1362), (130, 790)), (690, 1280, (985, 1362), (845, 250)), (1900, 2576, (2225, 1362), (2022, 190))]:
+        zona = np.s_[:round(1385 * u), round(x0 * u):round(x1 * u)]
+        aa = limpiar(a[zona])
+        capa = np.dstack([p[zona] * aa[..., None], aa * 255]).astype(np.float32)
+        w, h = round(capa.shape[1] * e), round(capa.shape[0] * e)
+        c = np.dstack([np.asarray(Image.fromarray(capa[..., i], 'F').resize((w, h), Image.LANCZOS)) for i in range(4)])
+        al = np.clip(c[..., 3:], 0, 255)
+        partes.append(Image.fromarray(np.dstack([np.clip(c[..., :3] * 255 / np.maximum(al, 1), 0, 255), al]).astype(np.uint8), 'RGBA'))
+        cuadros.append([x, 0, w, h, *(round(v * u * e, 1) for v in (pie[0] - x0, pie[1], mano[0] - x0, mano[1]))])
+        x += w + 4
+    atlas = Image.new('RGBA', (x, max(q.height for q in partes)))
+    for q, im in zip(cuadros, partes):
+        atlas.paste(im, (q[0], 0))
+    atlas.save(RAIZ / 'assets/festejo.webp', 'WEBP', quality=90, method=6)
+    return {'k': alto, 'c': cuadros}
+
+
 def organo(ancho=860):
     """Camión lanzacohetes: sano, dañado y destruido, apilados y alineados por el paragolpes y las ruedas."""
     img = Image.open(RAIZ / 'arte/nano-banana/organo.jpg')
@@ -182,8 +218,9 @@ def organo(ancho=860):
 def main():
     congreso()
     retratos()
+    equipo()
     placa('refuerzos')
-    tabla = {'giro': giro(), 'heli': giro('heli', 'guia_helicoptero.png', 3, 3, (504, 281), 212, (585, 276), 9, .8), 'heli_restos': restos_heli(), 'organo': organo()}
+    tabla = {'giro': giro(), 'heli': giro('heli', 'guia_helicoptero.png', 3, 3, (504, 281), 212, (585, 276), 9, .8), 'heli_restos': restos_heli(), 'organo': organo(), 'festejo': festejo()}
     for nombre, (cols, filas, k, puntos) in HOJAS.items():
         img = Image.open(RAIZ / 'arte/nano-banana' / (nombre + '.jpg'))
         W, H = img.size
