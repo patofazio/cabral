@@ -136,7 +136,7 @@ Fijate cómo pasan los faroles de Constitución, el semáforo de la 9 de Julio y
 | Tirar agachado | Cubrirse + disparar | LT + RT | Cubrir + tocar la pantalla |
 | Rodar | Espacio | A | Rodar |
 | Granada, o devolver una | G | RB | Granada |
-| Recargar | R | X | Recarga |
+| Recargar | R, o disparar de nuevo tras el clic sin balas | X, o RT de nuevo tras el clic | Recarga, o tocar de nuevo tras el clic |
 | Furia (en primera persona) | Q | Y | Furia |
 | Apoyo aéreo | E | LB | Aviones |
 | Cambiar cámara | V | B o R3 | Vista |
@@ -147,9 +147,9 @@ Fijate cómo pasan los faroles de Constitución, el semáforo de la 9 de Julio y
 
 **Entrenamiento.** Elegí cualquiera de las 21 oleadas desde la portada. Empezás con el arma del nivel sin mejoras y al final podés repetir o elegir otra. No afecta la campaña, los récords ni las medallas.
 
-**Recarga perfecta.** Volvé a pulsar R, X en el mando o Recarga en pantalla cuando la marca de la mira pase por el tramo verde. Completás el cargador y enfriás el arma de inmediato. Hay un intento por recarga. Si lo dejás pasar o le errás, la recarga termina normalmente.
+**Recarga perfecta.** Volvé a pulsar R, X en el mando o Recarga en pantalla (o el disparo, si el cargador está vacío) cuando la marca de la mira pase por el tramo verde. Completás el cargador y enfriás el arma de inmediato. Hay un intento por recarga. Si lo dejás pasar o le errás, la recarga termina normalmente.
 
-La barra de teclado se desvanece durante la partida. Para volver a verla, llevá la mira al borde inferior o pausá. En las tarjetas de mejora, el segmento rojo indica el nivel que vas a obtener. Elegí con 1, 2 o 3, con clic, tocando la tarjeta o con el mando.
+La barra de teclado se desvanece durante la partida. Para volver a verla, llevá la mira al borde inferior o pausá. Hay diecisiete mejoras y las tres tarjetas que te tocan son de rubros distintos. Abajo dice cuántos niveles ya ganaste de esa mejora: las marcas llenas son los que tenés y la de borde rojo, el que sumás si la elegís. Elegí con 1, 2 o 3, con clic, tocando la tarjeta o con el mando.
 
 ### WebXR (prototipo del navegador)
 
@@ -163,7 +163,7 @@ En el navegador de Meta Quest 2 aparece **JUGAR EN VR · CONSTITUCIÓN** en la p
 | Cubrirse | Agacharte, o tocar el grip derecho (otra vez para pararte) |
 | Devolver una granada | Agarrarla de arriba de los sacos con el grip y tirarla |
 | Moverse / rodar | Stick izquierdo / grip izquierdo, o correrte con el cuerpo |
-| Recargar / granada | A / B |
+| Recargar / granada | A (o el gatillo de nuevo tras el clic sin balas) / B |
 | Furia / apoyo aéreo | X / Y |
 | Recalibrar la altura | Clic del stick izquierdo |
 

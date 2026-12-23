@@ -18,10 +18,10 @@ function reiniciarPostura(){
 }
 function pasoPostura(dt,dx,terminoRodada){
  const avance=roll>0||terminoRodada||!dt?0:dx;
- const velocidad=avance/(dt||1)/530;
+ const velocidad=avance/(dt||1)/530; // 1: corriendo sin mejoras
  walking+=avance*.029;
- zancada=damp(zancada,Math.abs(velocidad),18,dt);
- inclinacion=damp(inclinacion,velocidad,13,dt);
+ zancada=damp(zancada,Math.min(1,Math.abs(velocidad)),18,dt); // con más piernas da más pasos, no más largos
+ inclinacion=damp(inclinacion,clamp(velocidad,-1,1),13,dt);
  bajaArma=damp(bajaArma,recalentada?1:0,7,dt);
  apoyoSacos=damp(apoyoSacos,sacos[tramo(x)]/2,20,dt);
  // El brazo queda libre en el acto para tirar, usar la radio o rodar.

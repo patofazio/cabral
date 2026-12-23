@@ -11,7 +11,7 @@ function entradaSegura(){
 function guardarEncuentro(){
  if(practica)return;
  guardarPartida({
-  round,mejorRacha:Rachas.mejor,pendientes:[...queue],total:baseOleada.total,base:{...baseOleada},golpes,
+  round,mejorRacha:Rachas.mejor,pendientes:[...queue],total:baseOleada.total,base:{...baseOleada},golpes,aliento:!!alientoUsado,
   bombs,reserva,x,fpv:vistaPrevia??fpv,clima:weatherEvent,
   sacos:[...sacos],coberturas:covers.map(v=>Math.max(0,v.hp)),
   barriles:sc.drums.map((_,i)=>drums.find(b=>b.indice===i)?.hp??0),
@@ -21,7 +21,7 @@ function guardarEncuentro(){
 function restaurarEncuentro(c){
  // El nivel acaba de reconstruirse. No hay ataques, botín ni proyectiles
  // del intento descartado y no se vuelve a conceder el premio de oleada.
- round=c.round;queue=c.pendientes.slice();golpes=c.golpes;
+ round=c.round;queue=c.pendientes.slice();golpes=c.golpes;alientoUsado=c.aliento?wave:0;
  baseOleada={bajas:c.base.bajas,puntos:c.base.puntos,total:c.total};
  fpv=!!c.fpv;x=clamp(c.x,minX(),maxX());camera(1);
  bombs=Math.max(1+pk.granadas,c.bombs);reserva=c.reserva;

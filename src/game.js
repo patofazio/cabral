@@ -40,6 +40,8 @@ const KIND={
  demoledor:{row:3,hp:19,size:1.33,score:550,speed:1.65,eye:'#ffaa22',big:true},
  jefe:{row:3,hp:351,size:1.58,score:2500,speed:1.05,eye:'#70eeff',big:true}
 };
+// El texto puede ser una función del nivel que se va a obtener (1 a 3).
+const enTotal=n=>n>1?' en total':'';
 const PERKS=[
  ['perfora','Munición perforante','Tus balas atraviesan las coberturas y pegan +20%.'],
  ['cargador','Cargador ampliado','+40% de munición por cargador.'],
@@ -52,8 +54,18 @@ const PERKS=[
  ['furia','Furia prolongada','La furia dura hasta 3 s más y carga más rápido.'],
  ['combo','Instinto','La racha aguanta 1,5 s más.'],
  ['enlace','Enlace aéreo','El apoyo carga 30% más rápido y tira 2 bombas más.'],
- ['pulso','Pulso firme','Mucha menos dispersión al disparar.']
+ ['pulso','Pulso firme','Mucha menos dispersión al disparar.'],
+ ['piernas','Piernas de granadero',n=>'Caminás y corrés un '+VALOR.piernas[n]+'% más rápido'+enTotal(n)+'.'],
+ ['rodada','Rodada extra',n=>'Sumás una casilla de rodar. Quedás con '+(RODADAS+n)+'.'],
+ ['recarga','Recarga rodando',n=>'Cada rodada repone el '+VALOR.recarga[n]+'% del cargador.'],
+ ['trinchera','Paso de trinchera',n=>'A cubierto te movés al '+VALOR.trinchera[n]+'% de tu velocidad, no al '+VALOR.trinchera[n-1]+'%.'],
+ ['aliento','Segundo aliento',n=>'Un golpe mortal te deja en pie con '+VALOR.aliento[n]+' de vida. Una vez '+(campaign?'por nivel':'cada '+roundsPerStage+' oleadas')+'.']
 ];
+// Valores por nivel de la mejora; el 0 es sin la mejora.
+const RODADAS=3,VALOR={piernas:[0,15,25,35],recarga:[0,15,25,35],trinchera:[35,50,65,80],aliento:[0,25,40,55]};
+const topeMejora=id=>id==='rodada'?2:3; // rodando no te pegan las balas: con seis casillas sería demasiado
+const casillas=()=>Array(RODADAS+pk.rodada).fill(0);
+const velocidad=corre=>(corre?530:290)*(1+VALOR.piernas[pk.piernas]/100)*(1-cover*(1-VALOR.trinchera[pk.trinchera]/100));
 const keys=new Set(),aim={x:800,y:460};
 let challenge=false;
 let state='ready',campaign=true,fpv=false,time=0;
@@ -70,6 +82,7 @@ let sc=SCENES.plaza,covers=[],drums=[],foes=[],shots=[],nades=[],fx=[],drops=[],
 let air=0,strike=null; // apoyo aéreo
 let golpes=0,bombardeando=false,bajasAire=0; // para las medallas
 let rolls=[0,0,0],rollNo=0;
+let alientoUsado=0,gracia=0; // nivel en que se gastó el segundo aliento (0: disponible) · segundos sin daño al levantarse
 // agache: lo que se ve de la cobertura. Sigue a cover con un resorte, así el cuerpo tiene peso; las reglas usan cover.
 let agache=0,agacheV=0;
 let asoma=0,asomo=0,asomoV=0,sosten=0,temblor=0,boca=[800,627]; // tirar agachado (asomo.js) y dónde quedó la boca del arma
@@ -83,7 +96,7 @@ let botin=-1,reserva=0; // cuenta regresiva (-1: todavía no empezó) · granada
 let gatillado=false,gatillo=0; // último gatillazo en seco
 let vistaPrevia=null,corte=0,corteMax=1,corteFuria=false; // cámara anterior a la furia y transición entre vistas
 let camX=0,viewX=0,viewY=0,lookX=0,yaw=0,walk3=.0046;
-const ROLL=.46,ROLL_CD=10, // 3 rodadas; cada una vuelve a los 10 s de usarla
+const ROLL=.46,ROLL_CD=10, // cada rodada vuelve a los 10 s de usarla
  rollsLeft=()=>rolls.filter(t=>t<=0).length,rollSpeed=()=>fpv?1020:780,minX=()=>fpv?40:180,maxX=()=>fpv?1560:1420;
 const total=()=>campaign?routeIds.length:Infinity;
 const heavy=()=>sc===SCENES.alto;
@@ -106,10 +119,12 @@ function camera(dt){
 function reset(){
  Instruccion.cancelar();
  reserva=0;fpv=false;vistaPrevia=null;corte=0;walk3=.0008;camX=0;
- vistos.clear();wave=1;points=0;pk=Object.fromEntries(PERKS.map(p=>[p[0],0]));maxHp=hp=100;combo=bestCombo=fury=furyT=air=0;
+ vistos.clear();wave=1;points=alientoUsado=0;pk=Object.fromEntries(PERKS.map(p=>[p[0],0]));maxHp=hp=100;combo=bestCombo=fury=furyT=air=0;
  if(challenge){
   wave=32;for(const key in pk)pk[key]=3;
   for(const key of ['manos','combo','enlace','granadas','cargador'])pk[key]=2;
+  // Estas se ganan jugando: si vinieran puestas, los récords anteriores no se podrían comparar.
+  for(const key of ['piernas','rodada','recarga','trinchera','aliento'])pk[key]=0;
   hp=maxHp=175;
  }
  stat={shots:0,hits:0,heads:0,kills:0,shot:0,reintentos:0};nextWave();
@@ -124,8 +139,8 @@ function nextWave(control){
  boca=fpv?[800,655]:[858,652];
  round=1;
  dir=1;cover=roll=rest=reload=fire=hit=hurt=shake=transition=walking=slow=freeze=bloom=kick=kickV=flashT=tokens=yaw=0;
- Rachas.comenzar(true,control?.mejorRacha);if(furyT>0)fury=Math.min(100,fury+100*furyT/furyDuration());furyT=0;soltarVista();x=800;agache=agacheV=asoma=asomo=asomoV=sosten=temblor=0;rolls=[0,0,0];rollNo=0;calm=9;recent=[];boss=null;gunX=800;gunY=640;reloadStep=3;
- foes=[];shots=[];nades=[];fx=[];drops=[];decals=[];tracers=[];casings=[];late=[];flights=[];camion=null;charcos=[];lente=[];muerte=gatillo=0;strike=null;bombas=[];nextJet=rand(9,22);
+ Rachas.comenzar(true,control?.mejorRacha);if(furyT>0)fury=Math.min(100,fury+100*furyT/furyDuration());furyT=0;soltarVista();x=800;agache=agacheV=asoma=asomo=asomoV=sosten=temblor=0;rolls=casillas();rollNo=gracia=0;if(campaign||wave-alientoUsado>=roundsPerStage)alientoUsado=0;calm=9;recent=[];boss=null;gunX=800;gunY=640;reloadStep=3;
+ foes=[];shots=[];nades=[];fx=[];drops=[];decals=[];tracers=[];casings=[];late=[];flights=[];camion=null;charcos=[];lente=[];muerte=gatillo=0;clicSeco=false;strike=null;bombas=[];nextJet=rand(9,22);
  Jefes.limpiar();build();Misiones.nivel();if(automatica())c.drawImage(brasa(),0,0);ammo=capacity();bombs=3+2*pk.granadas+reserva;reserva=0;
  if(control){
   Profundidad.iniciar();restaurarEncuentro(control);cabeceraOleada();
@@ -470,14 +485,24 @@ function hurtCover(v,n){
 }
 
 // ───────── disparo del jugador ─────────
-function gatilloSeco(){ // sin balas: clic, y a recargar a mano
+// Con el cargador vacío, el primer gatillazo solo hace clic: es el costo de no haber contado las balas.
+// El siguiente vale como la R: recarga y, en el verde, es perfecta. Mantenerlo apretado no recarga. Los clics seguidos no gastan el intento de recarga perfecta, ni lo regalan.
+let ultimoGatillo=-9,clicSeco=false; // clicSeco: ya hizo clic con este cargador
+function recargarConGatillo(){
+ const seguido=time-ultimoGatillo<.3;ultimoGatillo=time;
+ if(ammo>0||furyT>0)return;
+ if(reload<=0&&!clicSeco){gatillado=false;gatilloSeco();return}
+ if(reload<=0||!seguido)startReload();
+}
+function gatilloSeco(){ // sin balas, con el disparo todavía apretado: clic
  if(gatillado)return; // un clic por gatillazo: hay que soltar y volver a apretar
- gatillado=true;gatillo=.25;kickV+=45;SFX.gatillo(timbre());
+ gatillado=clicSeco=true;gatillo=.25;kickV+=45;SFX.gatillo(timbre());
 }
 const timbre=()=>Math.min(wave,arsenal.length)-1;
 function shoot(){
  const fast=1+.18*pk.cadencia+(furyT>0?.35:0);fire+=weapon().interval/fast*pesadez();stat.shots++;
  if(furyT<=0)ammo=Math.max(0,ammo-1);
+ clicSeco=false;
  SFX.gun(timbre(),automatica()&&furyT<=0?heat:0);if(!ammo&&furyT<=0)SFX.finCarga();flashT=.045;
  kickV+=ARMAS_WEB[timbre()].retroceso;
  calentar();shake=Math.max(shake,.12);if(asomado())polvoDeSacos();
@@ -536,10 +561,22 @@ function collect(o){
  if(botin>0)botin=Math.max(botin,4);
  say(t);
 }
+// Rodar mete balas en el cargador. Si con eso se llena, corta la recarga en curso.
+function recargaRodando(){
+ if(!pk.recarga||furyT>0||ammo>=capacity())return;
+ const antes=ammo;ammo=Math.min(capacity(),ammo+Math.ceil(capacity()*VALOR.recarga[pk.recarga]/100));
+ if(ammo>=capacity())reload=0;
+ SFX.reload(1,timbre(),reload0);say('+'+(ammo-antes)+(ammo-antes===1?' BALA':' BALAS'));
+}
+function segundoAliento(){
+ alientoUsado=wave;hp=VALOR.aliento[pk.aliento];gracia=1.2;slow=.8;shake=1;
+ announce={t:'¡SEGUNDO ALIENTO!',life:2.2};SFX.heart();SFX.perk();vibrar(.8,260);
+}
 function wound(n,from){
- if(muerte>0)return;
+ if(muerte>0||gracia>0)return;
  const furioso=furyT>0;if(cine||Instruccion.activa())return;
  golpes++;n=Math.max(1,Math.round(n*(furioso?FURIA_DANO:1)*dif().dano*Math.pow(.8,pk.chaleco)));hp=Math.max(0,hp-n);hurt=furioso?.16:Math.min(.7,.26+n*.018);hurtDir=from||0;calm=0;shake=Math.max(shake,.35+n*.012);
+ if(hp<=0&&pk.aliento&&!alientoUsado)segundoAliento();
  if(furioso){latido=1;SFX.armor();return} // el golpe rebota en el fuego
  SFX.hurt();
  if(n>15)Rachas.golpeFuerte();
@@ -555,6 +592,10 @@ function hud(){
  [...$('#ammo').children].forEach((e,i)=>e.style.opacity=furyT>0||i<ammo/capacity()*15?1:.2);
  medidorCalor();
  $('#fury i').style.width=(furyT>0?furyT/furyDuration()*100:fury)+'%';$('#fury').className=furyT>0?'on':fury>=100?'full':'';
+ const casillero=$('#rolls');casillero.style.setProperty('--n',rolls.length);
+ while(casillero.children.length<=rolls.length)casillero.insertAdjacentHTML('beforeend','<div><i></i></div>');
+ while(casillero.children.length>rolls.length+1)casillero.lastChild.remove();
+ $('#aliento').setAttribute('class',pk.aliento?alientoUsado?'usado':'listo':'');
  const rs=[...rolls].sort((a,b)=>a-b);[...$('#rolls').children].slice(1).forEach((e,i)=>{e.className=rs[i]<=0?'ok':'';e.firstChild.style.width=(1-rs[i]/ROLL_CD)*100+'%'});$('#rolls').className=rollNo>0?'no':'';
  document.body.classList.toggle('furia',furyT>0);$('#air i').style.width=air+'%';$('#air').className=air>=100?'full':'';
  const quedan=queue.length+foes.filter(f=>!f.dead).length;
@@ -624,8 +665,16 @@ function jugarNivel(n,oleada=1){
  show('play');
 }
 function inicio(){practica=false;reset();show('ready')}
+// Tres cartas al azar de rubros distintos. Si no quedan tres rubros, se completa con lo que haya.
+function repartirMejoras(){
+ const mazo=PERKS.filter(([id])=>pk[id]<topeMejora(id)).map(p=>[Math.random(),p]).sort((a,b)=>a[0]-b[0]).map(p=>p[1]);
+ const mano=[],rubro=p=>estampas[p[0]][0];
+ for(const p of mazo)if(mano.length<3&&!mano.some(m=>rubro(m)===rubro(p)))mano.push(p);
+ for(const p of mazo)if(mano.length<3&&!mano.includes(p))mano.push(p);
+ return mano;
+}
 function offer(){
- cards=PERKS.filter(p=>pk[p[0]]<3).map(p=>[Math.random(),p]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(p=>p[1]);
+ cards=repartirMejoras();
  $('#cards').innerHTML=cards.map(tarjetaMejora).join('');
  $('#cards').querySelectorAll('button').forEach(b=>b.onclick=()=>choose(+b.dataset.i));
  const destino=campaign?SCENES[routeIds[wave]].name:'BALCÓN  ·  OLEADA '+(wave+1);
@@ -662,6 +711,7 @@ function press(k){
  else if(k==='Space'&&!rollsLeft()){rollNo=.45;SFX.empty()}
  if(k==='KeyS'||k==='ArrowDown')SFX.cover();
  if(k==='KeyR')startReload();
+ if(k==='fire')recargarConGatillo();
  if(k==='KeyG'&&roll<=0&&!transition)throwNade();
  if(k==='KeyE')callStrike();
  if(k==='KeyQ'&&!transition&&fury>=100&&furyT<=0){furyT=furyDuration();vistaPrevia=fpv;cambiarVista(true,true);fury=0;reload=0;ammo=capacity();slow=.35;encenderFuria();SFX.fury();announce=null}
@@ -718,7 +768,7 @@ function tick(rdt){
  Instruccion.paso(dt);advanceStage(dt);Misiones.paso(dt,rdt);camera(rdt);pasoFuria(rdt);pasoRadio(rdt);intro=Math.max(0,intro-dt);if(announce&&(announce.life-=rdt)<=0)announce=null;
  // jugador
  const terminoRodada=roll>0&&roll<=dt;
- if(roll>0&&roll<=dt&&fpv){shake=Math.max(shake,.3);kickV+=260}roll-=dt;rest-=dt;rollNo-=rdt;rolls=rolls.map(t=>{const n=Math.max(0,t-dt);if(t>0&&!n)SFX.ready();return n});fire-=dt;gatillo-=rdt;if(!keys.has('fire'))gatillado=false;hit-=rdt;hurt-=rdt;flashT-=rdt;calm+=dt;
+ if(roll>0&&roll<=dt&&fpv){shake=Math.max(shake,.3);kickV+=260}roll-=dt;rest-=dt;rollNo-=rdt;gracia-=dt;if(terminoRodada)recargaRodando();rolls=rolls.map(t=>{const n=Math.max(0,t-dt);if(t>0&&!n)SFX.ready();return n});fire-=dt;gatillo-=rdt;if(!keys.has('fire'))gatillado=false;hit-=rdt;hurt-=rdt;flashT-=rdt;calm+=dt;
  shake=damp(shake,0,7,rdt);bloom=damp(bloom,0,keys.has('fire')?1.2:7,dt);pasoCalor(dt);
  const move=direction(),running=keys.has('ShiftLeft')||keys.has('ShiftRight');if(move&&roll<=0)dir=move;
  const down=keys.has('KeyS')||keys.has('ArrowDown');cover=clamp(cover+dt*(down&&roll<=0?7:-8),0,1);
@@ -729,7 +779,7 @@ function tick(rdt){
  }
  pasoAsomo(dt);temblor=damp(temblor,0,11,rdt);
  const xAntes=x;
- x=clamp(x+dt*(roll>0?dir*rollSpeed():move*(running?530:290)*(1-cover*.65)),minX(),maxX());
+ x=clamp(x+dt*(roll>0?dir*rollSpeed():move*velocidad(running)),minX(),maxX());
  pasoPostura(dt,x-xAntes,terminoRodada);
  gunX=damp(gunX,800+(aim.x-800)*.31,18,rdt);gunY=damp(gunY,612+(aim.y-450)*.2,18,rdt);
  pasoRetroceso(rdt);

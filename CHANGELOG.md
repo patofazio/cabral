@@ -2,6 +2,16 @@
 
 ## 2.0.0-beta.7 · Siete jefes
 
+- Cinco mejoras nuevas, con las que ya son diecisiete:
+  - **Piernas de granadero:** caminás y corrés un 15, 25 o 35 % más rápido.
+  - **Rodada extra:** suma una casilla de RODAR por nivel. Tiene dos niveles, hasta cinco rodadas.
+  - **Recarga rodando:** cada rodada repone el 15, 25 o 35 % del cargador. Si lo llena, corta la recarga en curso.
+  - **Paso de trinchera:** a cubierto te movés al 50, 65 u 80 % de la velocidad. Sin la mejora es el 35 %.
+  - **Segundo aliento:** un golpe mortal te deja en pie con 25, 40 o 55 de vida y un instante sin recibir daño. Sirve una vez por nivel, o cada tres oleadas en los modos sin fin. Un corazón junto a la vida muestra si está disponible.
+- Con el cargador vacío, el primer disparo solo hace clic y el siguiente recarga igual que la R, con mouse, mando, pantalla táctil y visor. También sirve para la recarga perfecta. Mantener apretado el disparo no recarga solo.
+- Las tarjetas de mejora dicen cuántos niveles ya ganaste («TENÉS 1 DE 2»). Antes mostraban el nivel que ibas a obtener y parecía que ya lo tenías.
+- Las tres cartas de mejora son siempre de rubros distintos, mientras queden rubros.
+- Las partidas guardadas siguen sirviendo. El Desafío arranca con las mismas mejoras de antes y las nuevas se ganan jugando, para que los récords se puedan comparar.
 - Cada nivel cierra con un jefe propio. Todos comparten entrada con cámara y nombre, barra grande, aviso al cambiar de fase y un remate con cámara lenta y sello. La entrada se puede saltear.
 - **El Dinamitero** (Constitución, nuevo) entra con el tren a medio salir y va de arco en arco con cargas más rápidas. Si le pegás a la bomba, le explota encima y queda aturdido. Si el tren se le escapa, va por Cabral.
 - **El Vigía** (9 de Julio) tiene más del doble de vida y tres tácticas: un señuelo y un tiro, dos señuelos y dos tiros seguidos, y cambio rápido de ventana. Al caer, se desploma desde la ventana.

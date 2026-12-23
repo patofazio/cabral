@@ -87,7 +87,7 @@ const Instruccion=(()=>{
   paso=n;t=0;const id=actual().id;ponerBlancos(id);
   cubierto=0;espera=0;recargaAntes=0;visto=false;
   if(id==='recargar'){perfecta=false;recargas=0;reload=0;ammo=Math.max(1,Math.floor(capacity()/3))}
-  if(id==='rodar')rolls=[0,0,0];
+  if(id==='rodar')rolls=casillas();
   if(id==='granada')lanzarGranada();
   barril=id==='barril'?{X:-3.9,Z:12,hp:3,e:ART.props['explosivo_'+sc.v],box:null}:null;
   if(id==='furia')fury=100;
@@ -113,7 +113,7 @@ const Instruccion=(()=>{
   paso=-1;blancos=[];granada=null;barril=null;mostrarBoton(false);
   for(const n of nades)if(n.practica)n.dead=true;
   if(guardado){points=guardado.points;stat=guardado.stat;bombs=guardado.bombs;guardado=null}
-  hp=maxHp;ammo=capacity();reload=0;rolls=[0,0,0];fury=air=0;strike=null;bombas=[];
+  hp=maxHp;ammo=capacity();reload=0;rolls=casillas();fury=air=0;strike=null;bombas=[];
   if(furyT>0){furyT=0;apagarFuria();soltarVista()}
   if(state!=='play')return;
   intro=2.2;spawn=0;for(let i=0;i<3&&queue.length;i++)if(enlist(queue[0],true))queue.shift();

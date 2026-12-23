@@ -59,13 +59,20 @@ const estampas={
  furia:['Combate','<path d="M82 5C112 24 87 45 109 51Q118 44 116 33C142 76 98 97 79 92C40 93 31 54 53 32Q54 47 63 50C77 45 62 20 82 5Z"/><path class="sombra" d="M79 40L62 69H79L74 87L98 56H80L88 40Z"/>'],
  combo:['Puntaje','<g transform="rotate(-32 80 50)"><rect x="14" y="31" width="72" height="38" rx="19"/><rect class="sombra" x="25" y="43" width="48" height="14" rx="7"/><rect x="74" y="31" width="72" height="38" rx="19"/><rect class="sombra" x="87" y="43" width="48" height="14" rx="7"/><rect x="53" y="44" width="54" height="12" rx="6"/></g><path d="M50 26L42 12M59 22L57 8M112 78L120 89M104 81L106 95"/>'],
  enlace:['Apoyo','<g transform="rotate(-21 80 50)"><path d="M146 50L127 44L99 43L55 9H44L63 41L35 43L19 27H10L18 50L10 73H19L35 57L63 59L44 91H55L99 57L127 56Z"/><path class="sombra" d="M94 50Q108 41 121 50Q108 59 94 50Z"/><path d="M40 50H82M64 22L72 17M64 78L72 83"/></g>'],
- pulso:['Precisión','<circle cx="80" cy="50" r="37"/><circle class="sombra" cx="80" cy="50" r="28"/><path d="M80 3V37M80 63V97M33 50H67M93 50H127"/><circle cx="80" cy="50" r="5"/>']
+ pulso:['Precisión','<circle cx="80" cy="50" r="37"/><circle class="sombra" cx="80" cy="50" r="28"/><path d="M80 3V37M80 63V97M33 50H67M93 50H127"/><circle cx="80" cy="50" r="5"/>'],
+ // Bota de granadero, tres casillas con una más, cargador girando, trinchera y corazón con pulso.
+ piernas:['Movilidad','<path d="M62 8H98V52Q99 60 112 63L130 68Q138 71 138 82H62Z"/><path class="sombra" d="M62 82H138V92H86V87H80V92H62Z"/><path d="M62 21H98M98 45H86M99 54H88M107 61L101 69"/><path d="M12 30H48M22 48H50M8 66H48"/>'],
+ rodada:['Movilidad','<path d="M20 66H42L36 88H14ZM50 66H72L66 88H44ZM80 66H102L96 88H74Z"/><path class="sombra" d="M112 66H146L140 88H106Z"/><path d="M126 70V84M118 77H134"/><path d="M34 52A43 43 0 0 1 108 32L117 23L121 53L91 50L99 41A30 30 0 0 0 47 52Z"/>'],
+ recarga:['Movilidad','<path d="M30 62A51 51 0 0 1 119 24L128 15L132 45L102 42L110 33A38 38 0 0 0 43 62Z"/><g transform="rotate(-14 82 66)"><path d="M62 44H98Q99 70 110 88L78 97Q63 72 62 44Z"/><path class="sombra" d="M87 45H98Q99 70 110 88L98 91Q87 68 87 45Z"/><path d="M62 52H98M69 61L74 78"/></g>'],
+ trinchera:['Movilidad','<path d="M55 42Q55 15 82 15Q109 15 110 42L118 47H48Z"/><path class="sombra" d="M58 47H107V58H58Z"/><rect x="12" y="58" width="44" height="17" rx="8"/><rect x="59" y="58" width="44" height="17" rx="8"/><rect x="106" y="58" width="44" height="17" rx="8"/><rect x="34" y="77" width="44" height="17" rx="8"/><rect x="82" y="77" width="44" height="17" rx="8"/><path d="M124 22L143 34L124 46M17 34H40M25 22H42"/>'],
+ aliento:['Defensa','<path d="M80 92C38 65 27 47 32 29C38 8 68 6 80 28C92 6 122 8 128 29C133 47 122 65 80 92Z"/><path class="sombra" d="M34 47H61L70 29L83 67L92 47H126L122 56H98L84 84L69 47L66 56H38Z"/><path d="M80 4V14M52 3L57 10M108 3L103 10"/>']
 };
+// Las marcas llenas son los niveles ya ganados. La que suma esta tarjeta va vacía, con borde rojo.
 function tarjetaMejora([id,nombre,texto],i){
- const [tipo,arte]=estampas[id],nivel=pk[id]+1;
- const marcas=[1,2,3].map(n=>'<i class="'+(n<nivel?'previo':n===nivel?'nuevo':'')+'"></i>').join('');
+ const [tipo,arte]=estampas[id],nivel=pk[id]+1,tope=topeMejora(id);
+ const marcas=[1,2,3].slice(0,tope).map(n=>'<i class="'+(n<nivel?'previo':n===nivel?'nuevo':'')+'"></i>').join('');
  return '<button type="button" data-i="'+i+'"><span class="grabado"><kbd>'+(i+1)+'</kbd>'+
   '<svg viewBox="0 0 160 100" aria-hidden="true">'+arte+'</svg></span>'+
-  '<span class="rubro">'+tipo+'</span><b>'+nombre+'</b><small>'+texto+'</small>'+
-  '<span class="grado">NIVEL '+nivel+' / 3 <span aria-hidden="true">'+marcas+'</span></span></button>';
+  '<span class="rubro">'+tipo+'</span><b>'+nombre+'</b><small>'+(typeof texto==='function'?texto(nivel):texto)+'</small>'+
+  '<span class="grado">TENÉS '+(nivel-1)+' DE '+tope+' <span aria-hidden="true">'+marcas+'</span></span></button>';
 }

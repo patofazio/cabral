@@ -598,6 +598,24 @@ inicio();return o})()`);
    const uno=clics;keys.delete('fire');tick(1/60);keys.add('fire');tick(1/60);const o=[ammo,stat.shots,reload>0,uno===1&&clics===2,$('aside').textContent.startsWith('SIN BALAS')];keys.delete('fire');press('KeyR');for(let i=0;i<120;i++){hp=100;tick(1/60)}o.push(ammo===capacity());SFX.gatillo=g;inicio();return o})()`);
   igual(r,[0,2,false,true,true,true]);
  },
+ 'sin balas, el primer disparo hace clic y el siguiente recarga como la R, también la perfecta':async b=>{
+  for(const fps of[30,60,144])igual(await b.ev(`(()=>{
+   let clics=0;const g=SFX.gatillo;SFX.gatillo=()=>{clics++};
+   const o=[],pasar=s=>{for(let i=0;i<Math.round(s*${fps});i++){hp=100;foes=[];shots=[];tick(1/${fps})}},clic=()=>{press('fire');pasar(.05);keys.delete('fire');pasar(1/${fps})};
+   const empezar=n=>{reset();show('play');Instruccion.cancelar();intro=0;queue=['soldado'];spawn=99;ammo=n;reload=0;clics=0;pasar(.5)};
+   const seco=()=>{empezar(0);clic();pasar(.4)};
+   empezar(1);press('fire');pasar(1);o.push(ammo===0&&reload<=0&&clics===1);keys.delete('fire');pasar(.1); // mantener no recarga: hace clic
+   draw();o.push($('aside').textContent.includes(boton('disparar')+' o '));
+   clic();o.push(reload>0);pasar(1.6);o.push(ammo===capacity());
+   empezar(0);draw();o.push(!$('aside').textContent.includes(boton('disparar')));clic();o.push(clics===1&&reload<=0);clic();o.push(clics===1&&reload>0); // clic y recarga
+   empezar(1);clic();o.push(ammo===0);pasar(.5);press('fire');keys.delete('fire');o.push(clics===1&&reload<=0);press('fire');keys.delete('fire');o.push(clics===1&&reload>0); // toques más cortos que un cuadro
+   seco();clic();pasar(reload-reload0*.4);clic();o.push(reload<=0&&ammo>=capacity()-1); // perfecta
+   seco();clic();pasar(.32);clic();o.push(intento&&reload>0);pasar(reload-reload0*.4);clic();o.push(reload>0); // errada: un solo intento
+   empezar(0);for(let i=0;i<6;i++){clic();pasar(.1)}o.push(reload>0&&!intento); // clics seguidos
+   empezar(5);press('KeyR');keys.clear();pasar(.4);clic();o.push(!intento&&reload>0&&!clics); // con balas, solo la R
+   empezar(0);furyT=3;clic();clic();o.push(reload<=0&&!clics);
+   furyT=0;SFX.gatillo=g;inicio();return o})()`),Array(16).fill(true),fps+' cuadros/s');
+ },
  'recarga perfecta con los tres controles, un intento y sin penalización':async b=>{
   for(const fps of [30,60,144])igual(await b.ev(`(()=>{
    reset();show('play');const o=[];
@@ -1303,7 +1321,12 @@ inicio();return o})()`);
   igual(r,[['play',32,175,31,'cabral-record-desafio32'],'lost']);
   await b.clic('#action');igual(await b.ev(`[state,wave,hp]`),['play',32,175]);await b.ev(`while(!campaign)$('#mode').click()`);
  },
- 'las doce tarjetas muestran el nivel que se obtiene y se eligen con clic o número':async b=>{
+ 'las diecisiete tarjetas muestran los niveles ganados y se eligen con clic o número':async b=>{
+  igual(await b.ev(`(()=>{reset();const mal=[];
+   for(const p of PERKS)for(let n=0;n<topeMejora(p[0]);n++){
+    pk[p[0]]=n;$('#cards').innerHTML=tarjetaMejora(p,0);
+    if($('#cards .grado').textContent.trim()!=='TENÉS '+n+' DE '+topeMejora(p[0])||$('#cards').querySelectorAll('.previo').length!==n||$('#cards').querySelectorAll('.nuevo').length!==1)mal.push(p[0]+n);
+   }return mal})()`),[]);
   await b.ev("inicio();offer()");
   const elegir=async i=>{
    const [id,n]=await b.ev(`[cards[${i}][0],pk[cards[${i}][0]]]`);
@@ -1316,15 +1339,66 @@ inicio();return o})()`);
    const mal=await b.ev(`(()=>{
     const mal=[];show('perk');
     for(const p of PERKS){
-     pk[p[0]]=2;$('#cards').innerHTML=tarjetaMejora(p,0);
+     const tope=topeMejora(p[0]);pk[p[0]]=tope-1;$('#cards').innerHTML=tarjetaMejora(p,0);
      const e=$('#cards button');
-     if(!e.querySelector('svg path')||e.querySelectorAll('.previo').length!==2||!e.textContent.includes('NIVEL 3 / 3')||
+     if(!e.querySelector('svg path')||e.querySelectorAll('.previo').length!==tope-1||!e.textContent.includes('TENÉS '+(tope-1)+' DE '+tope)||/undefined|NaN/.test(e.textContent)||
        e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1||e.querySelector('.grabado').offsetHeight<e.offsetHeight*.31)mal.push(p[0]);
     }return mal
    })()`);
    igual(mal,[],width+' px');
   }
   await b.ev('borrarPartida();inicio()');
+ },
+ 'las piernas y el paso de trinchera cambian la velocidad, de pie y a cubierto':async b=>{
+  const r=await b.ev(`(()=>{
+   const medir=(id,n,teclas)=>{jugarNivel(1);Instruccion.cancelar();intro=0;if(id)pk[id]=n;for(const k of teclas)keys.add(k);cover=teclas.includes('KeyS')?1:0;x=400;keys.add('KeyD');
+    for(let i=0;i<30;i++){hp=maxHp;foes=[];shots=[];tick(1/60)}const d=(x-400)*2;keys.clear();return Math.round(d)};
+   const o=[0,1,2,3].map(n=>[medir('piernas',n,[]),medir('piernas',n,['ShiftLeft']),medir('trinchera',n,['KeyS'])]);
+   inicio();return o})()`);
+  [[290,530,101.5],[333.5,609.5,145],[362.5,662.5,188.5],[391.5,715.5,232]].forEach((fila,n)=>fila.forEach((v,i)=>assert.ok(Math.abs(r[n][i]-v)<=1,'nivel '+n+': '+r[n][i]+' por '+v)));
+ },
+ 'la rodada extra suma casillas que se usan, se ven y vuelven a cargarse':async b=>{
+  const r=await b.ev(`(()=>{const o=[];
+   for(const n of[0,1,2]){
+    reset();pk.rodada=n;nextWave();show('play');Instruccion.cancelar();intro=0;let usadas=0;
+    for(let i=0;i<9;i++){const antes=rollsLeft();press('Space');keys.clear();if(rollsLeft()<antes)usadas++;rest=roll=0}
+    hud();const celdas=[...$('#rolls').querySelectorAll('div')],ancho=celdas.at(-1).getBoundingClientRect().right-celdas[0].getBoundingClientRect().left;
+    const furia=$('#fury div').getBoundingClientRect().width;
+    o.push([usadas,celdas.length,$('#rolls .ok')===null,Math.abs(ancho-furia)<3]);
+    rolls=rolls.map(()=>.01);tick(1/30);o.push(rollsLeft());
+   }
+   pk.rodada=2;for(let i=0;i<200;i++)if(repartirMejoras().some(p=>p[0]==='rodada'))throw Error('Ofreció una sexta casilla');
+   inicio();return o})()`);
+  igual(r,[[3,3,true,true],3,[4,4,true,true],4,[5,5,true,true],5]);
+ },
+ 'la recarga rodando repone balas al caer y corta la recarga si llena el cargador':async b=>{
+  const r=await b.ev(`(()=>{const o=[];
+   const rodar=(n,balas,recargando)=>{reset();wave=6;pk.recarga=n;nextWave();show('play');intro=0;ammo=balas;if(recargando){startReload();reload=reload0=9}
+    press('Space');keys.clear();const enAire=ammo;for(let i=0;i<40;i++){hp=maxHp;foes=[];shots=[];tick(1/60)}return[enAire,ammo,reload>0]};
+   o.push(rodar(0,0),rodar(1,0),rodar(2,0),rodar(3,0),rodar(3,140),rodar(1,10,true),rodar(1,140,true));inicio();return o})()`);
+  igual(r,[[0,0,false],[0,23,false],[0,38,false],[0,53,false],[140,150,false],[10,33,true],[140,150,false]]);
+ },
+ 'el segundo aliento levanta una vez por nivel, da un respiro y se guarda con el punto de control':async b=>{
+  const r=await b.ev(`(()=>{const o=[];
+   for(const n of[0,1,2,3]){reset();pk.aliento=n;nextWave();show('play');Instruccion.cancelar();intro=0;hud();
+    const marca=$('#aliento').getAttribute('class');wound(9999,0);const vida=hp;wound(9999,0);const cubierto=hp;hud();
+    gracia=0;wound(9999,0);o.push([marca,vida,cubierto,$('#aliento').getAttribute('class'),hp])}
+   round=1;reinforce();o.push(!!alientoUsado);wave=2;nextWave();o.push(!!alientoUsado);
+   inicio();campaign=false;reset();pk.aliento=1;nextWave();wound(9999,0);
+   for(let i=0;i<3;i++){wave++;nextWave();o.push(!!alientoUsado)}
+   inicio();campaign=true;reset();wave=7;pk.aliento=2;pk.rodada=2;nextWave();show('play');round=3;queue=['jefe'];wound(9999,0);hp=maxHp;guardarEncuentro();
+   inicio();start();o.push([pk.aliento,rolls.length,!!alientoUsado]);
+   const p=store.get(PARTIDA);p.pk.rodada=3;store.set(PARTIDA,p);o.push(partida());
+   borrarPartida();inicio();return o})()`);
+  igual(r,[['',0,0,'',0],['listo',25,25,'usado',0],['listo',40,40,'usado',0],['listo',55,55,'usado',0],true,false,true,true,false,[2,5,true],null]);
+ },
+ 'las mejoras se reparten de a tres y de rubros distintos mientras alcancen':async b=>{
+  const r=await b.ev(`(()=>{reset();const vistas=new Set();
+   for(let i=0;i<600;i++){const m=repartirMejoras();if(m.length!==3||new Set(m.map(p=>estampas[p[0]][0])).size!==3)throw Error('Rubros repetidos');m.forEach(p=>vistas.add(p[0]))}
+   for(const [id] of PERKS)pk[id]=estampas[id][0]==='Movilidad'?0:3;const solo=repartirMejoras();
+   for(const [id] of PERKS)pk[id]=topeMejora(id);const nada=repartirMejoras().length;
+   const o=[vistas.size,solo.length,new Set(solo).size,nada];inicio();return o})()`);
+  igual(r,[17,3,3,0]);
  },
  'ningún menú se sale de la pantalla':async b=>{
   for(const [w,h] of[[1366,768],[1920,1080],[2560,1080],[1024,768],[844,390]]){

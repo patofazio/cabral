@@ -360,7 +360,7 @@ function avisoCentral(live){
   }else if(nades.some(n=>n.foe&&n.st==='fly'&&!n.dead&&Math.abs(n.gx-x)<230)){
    t='Granada';tipo='peligro';
   }else if(reload<=0&&furyT<=0&&ammo<=0){
-   t='SIN BALAS  ·  '+boton('recargar')+'  Recargar';tipo='seco';
+   t='SIN BALAS  ·  '+(!clicSeco?boton('recargar')+'  Recargar':entrada==='tactil'?'Tocá para recargar':boton('disparar')+' o '+boton('recargar')+'  Recargar');tipo='seco';
   }else if(recalentada){
    t='ARMA RECALENTADA'+(reload<=0&&ammo<capacity()*.6?'  ·  '+boton('recargar')+'  Recargar':'');tipo='seco';
   }else if(reload>0)t=!intento&&enVerde()?boton('recargar')+' · ¡Ahora!':'Recargando';

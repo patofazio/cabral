@@ -80,7 +80,7 @@ function partida(){
  if(!p||![1,2].includes(p.v)||!Number.isInteger(p.wave)||p.wave<1||p.wave>routeIds.length||
     !Object.hasOwn(DIFICULTAD,p.dificultad)||!p.pk||!p.stat||!p.maxHp||
     ![p.points,p.hp,p.maxHp,p.fury,p.air,p.bestCombo].every(cantidadValida))return null;
- if(!PERKS.every(([k])=>p.pk[k]===undefined||[0,1,2,3].includes(p.pk[k])))return null;
+ if(!PERKS.every(([k])=>p.pk[k]===undefined||Number.isInteger(p.pk[k])&&p.pk[k]>=0&&p.pk[k]<=topeMejora(k)))return null;
  if(!['kills','shots','hits','heads','shot','reintentos'].every(k=>p.stat[k]===undefined||cantidadValida(p.stat[k])))return null;
  if(p.v===1)return {...p,control:null};
  return !p.control||controlValido(p.control,p.wave)?p:null;
