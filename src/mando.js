@@ -35,6 +35,7 @@ function menuConMando(f,lx,ly){
  const dx=f[14]?-1:f[15]?1:antesMenu?0:eje,dy=f[12]?-1:f[13]?1:antesMenu?0:ejeY;antesMenu=quieto?0:1;
  const i=lista.indexOf(document.activeElement),act=lista[i];
  if(dx&&act?.type==='range'){act.value=+act.value+dx*5;act.oninput();return}
+ if((dx||dy)&&state==='perk'&&!panelAbierto()){moverMejora(dx,dx?0:dy);return}
  if(dx||dy){lista[i<0?0:(i+(dy||dx)+lista.length)%lista.length].focus();return}
  if(f[0]){if(act)act.click();else if(state==='perk'&&!panelAbierto())lista[0].focus();else if(!panelAbierto())start()}
  if(f[1]){if(panelAbierto())cerrarPanel();else if(state==='pause')start()}

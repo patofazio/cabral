@@ -271,7 +271,7 @@ const LucesAvenida=(()=>{
   if(!v||v.fin)return false;
   const z=Columna.zona(v,px,py);if(!z)return false;
   const X=worldX(px,v.Z),Y=worldY(py,v.Z);
-  const poder=weapon().power*(1+.2*pk.perfora)*(furyT>0?2:1);
+  const poder=poderBala();
   if(z.parte==='jefe'){
    const j=v.jefe;stat.hits++;bloodFx(X,Y,v.Z-.6,z.cabeza,false);hit=.13;
    const piso=Math.max(0,(Math.ceil(j.hp/j.tramo-1e-6)-1)*j.tramo);j.hp=Math.max(piso,j.hp-poder*(z.cabeza?2:1));marca=z.cabeza?'cabeza':'impacto';

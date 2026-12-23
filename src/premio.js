@@ -67,12 +67,59 @@ const estampas={
  trinchera:['Movilidad','<path d="M55 42Q55 15 82 15Q109 15 110 42L118 47H48Z"/><path class="sombra" d="M58 47H107V58H58Z"/><rect x="12" y="58" width="44" height="17" rx="8"/><rect x="59" y="58" width="44" height="17" rx="8"/><rect x="106" y="58" width="44" height="17" rx="8"/><rect x="34" y="77" width="44" height="17" rx="8"/><rect x="82" y="77" width="44" height="17" rx="8"/><path d="M124 22L143 34L124 46M17 34H40M25 22H42"/>'],
  aliento:['Defensa','<path d="M80 92C38 65 27 47 32 29C38 8 68 6 80 28C92 6 122 8 128 29C133 47 122 65 80 92Z"/><path class="sombra" d="M34 47H61L70 29L83 67L92 47H126L122 56H98L84 84L69 47L66 56H38Z"/><path d="M80 4V14M52 3L57 10M108 3L103 10"/>']
 };
-// Las marcas llenas son los niveles ya ganados. La que suma esta tarjeta va vacía, con borde rojo.
-function tarjetaMejora([id,nombre,texto],i){
- const [tipo,arte]=estampas[id],nivel=pk[id]+1,tope=topeMejora(id);
- const marcas=[1,2,3].slice(0,tope).map(n=>'<i class="'+(n<nivel?'previo':n===nivel?'nuevo':'')+'"></i>').join('');
- return '<button type="button" data-i="'+i+'"><span class="grabado"><kbd>'+(i+1)+'</kbd>'+
-  '<svg viewBox="0 0 160 100" aria-hidden="true">'+arte+'</svg></span>'+
-  '<span class="rubro">'+tipo+'</span><b>'+nombre+'</b><small>'+(typeof texto==='function'?texto(nivel):texto)+'</small>'+
-  '<span class="grado">TENÉS '+(nivel-1)+' DE '+tope+' <span aria-hidden="true">'+marcas+'</span></span></button>';
+/* Todas las mejoras a la vista, en tres columnas por tema. Cada renglón dice qué suma el nivel que sigue y cuánto tenés;
+   abajo, la señalada se explica completa. Un clic la elige. Con el dedo, el primer toque la muestra y el segundo la confirma. */
+const GRUPOS_MEJORA=[
+ ['FUEGO',['perfora','cadencia','cargador','pulso','granadas','enlace']],
+ ['DEFENSA Y FURIA',['chaleco','vida','aliento','sangre','furia','combo']],
+ ['MOVIMIENTO Y RECARGA',['piernas','rodada','trinchera','recarga','manos']]
+];
+// Lo que suma el próximo nivel, en pocas palabras.
+const EFECTO={
+ perfora:()=>'+20% de daño y atraviesa',cadencia:()=>'+18% de cadencia',cargador:()=>'+40% de balas',pulso:()=>'Menos dispersión',
+ granadas:()=>'+2 granadas por nivel',enlace:()=>'Aviones 30% más rápido',
+ chaleco:()=>'−20% de daño recibido',vida:()=>'+25 de vida máxima',aliento:n=>'Te levanta una vez, con '+VALOR.aliento[n],sangre:()=>'Vida por baja a la cabeza',
+ furia:()=>'+3 s de furia',combo:()=>'+1,5 s de racha',
+ piernas:n=>'+'+VALOR.piernas[n]+'% de velocidad'+enTotal(n),rodada:n=>RODADAS+n+' rodadas',trinchera:()=>'Más rápido a cubierto',
+ recarga:n=>'Rodar repone '+VALOR.recarga[n]+'% de balas',manos:()=>'Recargás 35% más rápido'
+};
+const textoMejora=([,,texto],nivel)=>typeof texto==='function'?texto(nivel):texto;
+// Las marcas llenas son los niveles ya ganados. El que suma esta mejora va vacío, con borde rojo.
+function tarjetaMejora(p){
+ const [id,nombre]=p,nivel=pk[id]+1,tope=topeMejora(id),lleno=nivel>tope;
+ const marcas=Array.from({length:tope},(_,n)=>'<i class="'+(n+1<nivel?'previo':n+1===nivel?'nuevo':'')+'"></i>').join('');
+ const estado=lleno?'Completa':'Tenés '+(nivel-1)+' de '+tope;
+ return '<button type="button" data-id="'+id+'"'+(lleno?' disabled':'')+' aria-label="'+nombre+'. '+(lleno?'':textoMejora(p,nivel)+' ')+estado+'">'+
+  '<svg viewBox="0 0 160 100" aria-hidden="true">'+estampas[id][1]+'</svg>'+
+  '<span class="dato"><b>'+nombre+'</b><small>'+(lleno?'Completa':EFECTO[id](nivel))+'</small></span>'+
+  '<span class="grado"><em>'+(nivel-1)+'/'+tope+'</em><span aria-hidden="true">'+marcas+'</span></span></button>';
+}
+let mejoraVista=null,mejorasDesde=0;
+function mostrarMejoras(){
+ $('#cards').innerHTML='<div class="grupos">'+GRUPOS_MEJORA.map(([titulo,ids])=>'<div class="grupo"><h3>'+titulo+'</h3>'+ids.map(id=>tarjetaMejora(PERKS.find(p=>p[0]===id))).join('')+'</div>').join('')+
+  '</div><p id="detalleMejora" aria-live="polite"></p>';
+ mejorasDesde=performance.now();mejoraVista=null;
+ for(const b of $('#cards').querySelectorAll('button')){
+  let repetida=true; // con mouse, teclado o mando alcanza con un clic
+  b.onpointerdown=e=>{repetida=e.pointerType!=='touch'||mejoraVista===b.dataset.id};
+  b.onpointermove=e=>{if(e.pointerType==='mouse'&&(e.movementX||e.movementY)&&mejoraVista!==b.dataset.id)verMejora(b)}; // un mouse quieto no le gana a las flechas
+  b.onfocus=()=>verMejora(b);
+  b.onclick=()=>{
+   if(performance.now()-mejorasDesde<350)return; // el clic que cerró la pantalla anterior no elige
+   const va=repetida;repetida=true;if(va)choose(b.dataset.id);else verMejora(b);
+  };
+ }
+}
+function verMejora(b){
+ const p=PERKS.find(p=>p[0]===b.dataset.id),nivel=pk[p[0]]+1;mejoraVista=p[0];
+ for(const o of $('#cards').querySelectorAll('button'))o.classList.toggle('vista',o===b);
+ $('#detalleMejora').innerHTML='<b>'+p[1]+'</b><span>'+textoMejora(p,nivel)+'</span><em>'+(entrada==='tactil'?'TOCÁ DE NUEVO PARA ELEGIRLA':'TENÉS '+(nivel-1)+' DE '+topeMejora(p[0]))+'</em>';
+}
+// Flechas, cruceta o stick: arriba y abajo dentro de la columna; a los costados, a la más cercana de la otra.
+function moverMejora(dx,dy){
+ const todas=[...$('#cards').querySelectorAll('button:not(:disabled)')];if(!todas.length)return;
+ const ir=b=>{b.focus({preventScroll:true});verMejora(b)},act=$('#cards .vista');if(!act)return ir(todas[0]);
+ const centro=b=>{const r=b.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]},[x0,y0]=centro(act),medio=act.getBoundingClientRect().width/2;
+ const hacia=todas.filter(b=>b!==act).map(b=>{const [x,y]=centro(b);return{b,u:dx?(x-x0)*dx:(y-y0)*dy,v:Math.abs(dx?y-y0:x-x0)}}).filter(o=>dx?o.u>medio:o.u>2&&o.v<medio);
+ const b=hacia.sort((a,b)=>a.u*(dx?2:1)+a.v-b.u*(dx?2:1)-b.v)[0]?.b;if(b)ir(b);
 }

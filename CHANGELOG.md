@@ -1,5 +1,17 @@
 # Cambios
 
+## 2.0.0 · La batalla de Buenos Aires
+
+- **Las tres dificultades se separan de verdad.** Antes cambiaban el daño, la velocidad para apuntar y cuántos te tiran a la vez. Ahora también cambian la puntería, el aguante, cuántos enemigos hay en pie, cuánto descansan, la vida que recuperás y el daño a lo que protegés. En la medición con un bot, Recluta saca entre un 10 y un 50 % de lo que saca Soldado según el nivel. Soldado casi no se movió.
+- La portada explica cada dificultad en una línea. Con una campaña empezada se puede bajar de a un paso, desde la portada o al caer.
+- **Las mejoras se eligen entre todas.** Un tablero compacto muestra las diecisiete en tres columnas, con lo que suma cada una y los niveles que ya ganaste. Se usa con clic, flechas y Enter, mando o dos toques.
+- **La Legión pelea en grupo.** Un soldado cubre al que avanza; el Capitán ordena fuego, granadas o avance sin repetir la misma orden seguida; y si caen tres casi juntos, los demás se agachan y te dan un respiro. Cada maniobra se anuncia con un grito en un globito.
+- **Plano de Buenos Aires** en el parte de cada nivel: la marcha de Cabral, los sectores recuperados y los que siguen tomados, con las calles y distancias reales.
+- **Música de combate propia**, en re menor, que suma instrumentos según la presión y cita la Marcha de San Lorenzo. Se activa en Opciones, «Música durante el combate».
+- **Epílogo y créditos** después del festejo: una página de historieta con lo que pasó con cada uno y los créditos sobre el amanecer, con la marcha en versión lenta. Cada escena se saltea.
+- La campaña guardada se borra recién al terminar los créditos.
+- Nueva herramienta `herramientas/dificultad.mjs` para comparar las dificultades, y ocho pruebas nuevas.
+
 ## 2.0.0-beta.7 · Siete jefes
 
 - Cinco mejoras nuevas, con las que ya son diecisiete:
@@ -9,8 +21,6 @@
   - **Paso de trinchera:** a cubierto te movés al 50, 65 u 80 % de la velocidad. Sin la mejora es el 35 %.
   - **Segundo aliento:** un golpe mortal te deja en pie con 25, 40 o 55 de vida y un instante sin recibir daño. Sirve una vez por nivel, o cada tres oleadas en los modos sin fin. Un corazón junto a la vida muestra si está disponible.
 - Con el cargador vacío, el primer disparo solo hace clic y el siguiente recarga igual que la R, con mouse, mando, pantalla táctil y visor. También sirve para la recarga perfecta. Mantener apretado el disparo no recarga solo.
-- Las tarjetas de mejora dicen cuántos niveles ya ganaste («TENÉS 1 DE 2»). Antes mostraban el nivel que ibas a obtener y parecía que ya lo tenías.
-- Las tres cartas de mejora son siempre de rubros distintos, mientras queden rubros.
 - Las partidas guardadas siguen sirviendo. El Desafío arranca con las mismas mejoras de antes y las nuevas se ganan jugando, para que los récords se puedan comparar.
 - Cada nivel cierra con un jefe propio. Todos comparten entrada con cámara y nombre, barra grande, aviso al cambiar de fase y un remate con cámara lenta y sello. La entrada se puede saltear.
 - **El Dinamitero** (Constitución, nuevo) entra con el tren a medio salir y va de arco en arco con cargas más rápidas. Si le pegás a la bomba, le explota encima y queda aturdido. Si el tren se le escapa, va por Cabral.

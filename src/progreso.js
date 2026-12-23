@@ -1,6 +1,6 @@
 'use strict';
 /* Todo lo que sobrevive al cerrar el juego: opciones, récords, partida guardada y medallas. */
-const VERSION='2.0.0-beta.7';
+const VERSION='2.0.0';
 let practica=false; // nivel elegido a mano: no toca partida guardada, récords ni medallas
 const store={
  get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},
@@ -34,11 +34,14 @@ function aplicarOpciones(){
 }
 
 // ───────── dificultad ─────────
-// dano: lo que te sacan · puntos: lo que valen las bajas · fichas: cuántos más te tiran a la vez · reaccion: cuánto tardan en apuntar
+/* dano: lo que te sacan · puntos: lo que valen las bajas · fichas: cuántos más te tiran a la vez · vivos: cuántos más hay en pie
+   reaccion: cuánto tardan en apuntar · punteria: cuánto se les abren los tiros · descanso: cuánto esperan entre ráfagas
+   pegada: lo que hacen tus balas · cura: vida que recuperás · defensa: lo que sufre lo que protegés.
+   Soldado es la medida del juego: todo en 1. Se compara con herramientas/dificultad.mjs. */
 const DIFICULTAD={
- recluta:{name:'RECLUTA',dano:.6,puntos:.75,fichas:-1,reaccion:1.35},
- soldado:{name:'SOLDADO',dano:1,puntos:1,fichas:0,reaccion:1},
- heroico:{name:'HEROICO',dano:1.4,puntos:1.5,fichas:1,reaccion:.8}
+ recluta:{name:'RECLUTA',texto:'Enemigos más flojos y con menos puntería.',dano:.5,puntos:.75,fichas:-2,vivos:-1,reaccion:1.45,punteria:1.7,descanso:1.4,pegada:1.35,cura:1.5,defensa:.6},
+ soldado:{name:'SOLDADO',texto:'La batalla como fue pensada.',dano:1,puntos:1,fichas:0,vivos:0,reaccion:1,punteria:1,descanso:1,pegada:1,cura:1,defensa:1},
+ heroico:{name:'HEROICO',texto:'Pegan más, apuntan antes y aguantan más.',dano:1.4,puntos:1.5,fichas:1,vivos:1,reaccion:.8,punteria:.85,descanso:.85,pegada:.9,cura:1,defensa:1.2}
 };
 if(!DIFICULTAD[opciones.dificultad])opciones.dificultad='soldado';
 const dif=()=>challenge?DIFICULTAD.soldado:DIFICULTAD[opciones.dificultad]; // el desafío 32 es igual para todos

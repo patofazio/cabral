@@ -3,7 +3,7 @@
    por dónde asomarse, cuándo esquivar y a dónde apuntar. También está acá el capitán, que los coordina. */
 let velX=0,quietud=0,escondido=0,xAntes=800,recargaba=false,ordenT=0;
 let avanceDisponible=true;
-function limpiarTactica(){velX=quietud=escondido=ordenT=0;xAntes=x;recargaba=false;avanceDisponible=true}
+function limpiarTactica(){Escuadra.limpiar();velX=quietud=escondido=ordenT=0;xAntes=x;recargaba=false;avanceDisponible=true}
 
 // Un soldado por oleada, después de su primera ráfaga. Sale por un costado
 // de su cobertura y se acerca a pie. Conserva su puesto para la retirada.
@@ -23,10 +23,12 @@ function intentarAvance(f){
  avanceDisponible=false;
  f.st='avance';f.way=[[salida,v.Z+.5],[salida,v.Z-.4],[destino,z]];
  f.vuelta=[[salida,v.Z-.4],[salida,v.Z+.5],[v.X+v.d.hide[0],v.Z+.55]];
- f.tm=.62*dif().reaccion;f.burst=3;f.next=0;
+ f.tm=.62*dif().reaccion;f.burst=3;f.next=0;f.espera=0;
+ Escuadra.cubrir(f);
  return true;
 }
 function avanzarSoldado(f,dt){
+ if(f.espera>0){f.espera-=dt;go(f,f.X,f.Z,0,dt);return{H:Math.max(.05,f.cv.d.hide[1]-.88),L:0,gun:.6}} // ya gritó: espera a que lo cubran
  const w=f.way[0];
  if(w){
   if(camionTapa(f))go(f,f.X,f.Z,0,dt);
@@ -35,7 +37,7 @@ function avanzarSoldado(f,dt){
  }
  go(f,f.X,f.Z,0,dt);
  if(!waiting()&&f.stag<=0&&take(f)&&(f.tm-=dt)<=0&&(f.next-=dt)<=0){
-  shootAt(f,x+rand(-95,95),foeDmg());f.next=.15;
+  shootAt(f,x+rand(-95,95)*dif().punteria,foeDmg());f.next=.15;
   if(!--f.burst){release(f);f.peeks=0;f.st='run';f.way=f.vuelta}
  }
  return {H:.72,L:0,gun:0};
@@ -46,7 +48,7 @@ const estaApuntado=f=>{const p=f.pose;return!!p&&keys.has('fire')&&Math.abs(aim.
 const anticipar=(tiempo=.57,fe=Math.random()*Math.min(.8,.1+wave*.09)*torpeza())=>clamp(x+clamp(velX,-560,560)*tiempo*fe,minX(),maxX());
 function pasoTactica(dt){
  if(dt<=0)return;
- velX=damp(velX,(x-xAntes)/dt,9,dt);xAntes=x;ordenT=Math.max(0,ordenT-dt);
+ Escuadra.paso(dt);velX=damp(velX,(x-xAntes)/dt,9,dt);xAntes=x;ordenT=Math.max(0,ordenT-dt);
  quietud=Math.abs(velX)<45?quietud+dt:0;escondido=protegido()&&!asomado()?escondido+dt:0;
  const rec=reload>0||recalentada;
  if(rec&&!recargaba)for(const f of foes)if(!f.dead&&f.st==='hide'&&f.tm>.4&&Math.random()<Math.min(.65,.2+wave*.06)*torpeza())f.tm=rand(.12,.5); // escucharon el cargador, o el vapor
@@ -103,7 +105,7 @@ function pensarCapitan(f,dt){
   const r=a==='esquiva',d=go(f,...f.destino,r?7.5:f.k.speed*1.35,dt);L=clamp(f.vx*.05,-.3,.3);H=r?.52:.86;
   if(d<.3||f.tm<=0){
    if(waiting())f.tm=.2;
-   else if(f.mando<=0&&tropa){f.mando=rand(7,9.5);f.did=0;orden(f,'mando',1.25)}
+   else if(f.mando<=0&&tropa){f.mando=rand(7,9.5);f.did=0;orden(f,'mando',1.25);Escuadra.elegir(f)}
    else if((protegido()||quietud>2)&&Math.random()<.45){orden(f,'arco',1);SFX.pin(panOf(f.X))}
    else{orden(f,'aviso',.75*dif().reaccion);SFX.lock(.3)}
   }
@@ -111,7 +113,7 @@ function pensarCapitan(f,dt){
   go(f,f.X,f.Z,0,dt);
   if(a==='mando'){
    const t=1.25-f.tm;f.senal=true;f.thr=Math.min(.55,t*1.3);gun=0;
-   if(t>.5&&!f.did){f.did=1;ordenDeAtaque(f)}
+   if(t>.6&&!f.did){f.did=1;Escuadra.ordenar(f)}
    if(f.tm<=0)orden(f,'aviso',.6);
   }else if(a==='arco'){
    const t=1-f.tm;if(f.thr<.63&&t>=.63)lob(f,0);if(wave>=6&&f.thr<.8&&t>=.8)lob(f,pick([-1,1])*300);
@@ -120,7 +122,7 @@ function pensarCapitan(f,dt){
    gun=0;if(f.tm<=0&&!waiting()){f.burst=11;f.next=0;f.aimX=anticipar(.57,.7*torpeza())-f.lado*170;orden(f,'rafaga',3)}
   }else if(a==='rafaga'){ // barre de un lado al otro y te sigue
    gun=0;f.aimX+=f.lado*306*dt+clamp(x-f.aimX,-1,1)*120*dt;
-   if((f.next-=dt)<=0){f.next=.1;shootAt(f,f.aimX+rand(-34,34),6+pressure()*1.7,1.75);if(!--f.burst)orden(f,'pausa',rand(1,1.5))}
+   if((f.next-=dt)<=0){f.next=.1;shootAt(f,f.aimX+rand(-34,34)*dif().punteria,6+pressure()*1.7,1.75);if(!--f.burst)orden(f,'pausa',rand(1,1.5))}
   }else{
    H=.8;gun=.5;
    if(f.tm<=0){f.lado=f.X>0?-1:1;f.destino=[clamp(f.X+f.lado*rand(2.6,5),-4.6,4.6),F/rand(60,90)];orden(f,'marcha',2.8)}

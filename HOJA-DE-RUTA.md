@@ -293,25 +293,29 @@ Con la Beta 6, los siete niveles de la campaña tienen misión propia.
 - [x] Pintar con Nano Banana Pro los mástiles sin bandera, el guardia que arría y la viñeta. El balcón partido se rechazó tres veces porque agregaba columnas: el cráter pintado se monta sobre las columnas originales. Prompts en `arte/nano-banana/EL-ULTIMO-BALCON.md`.
 - [ ] Jugar las tres oleadas y ajustar la frecuencia del haz, el tiempo para arriar cada bandera y la vida del Comandante con el balcón en llamas, en ambas cámaras, teléfono y mando.
 
-#### Beta 7 · Siete jefes (jugable)
+#### Beta 7 · Siete jefes (cerrada)
 
 - [x] **Un jefe por nivel.** Sistema común de entrada, barra, fases y remate en `src/jefes.js`. Tres jefes nuevos (El Dinamitero, El Órgano y La Sombra) y cuatro rehechos sobre lo que había (El Vigía, El Yunque, El Carancho y El Comandante).
 - [x] **Objetivos a la vista.** Cartel con nombre y objetivo al empezar cada oleada, indicador más grande y sello en cada hito. Nada de eso detiene el combate.
 - [x] **Cierre de nivel.** Respiro antes de la placa, tiempo para el botín y paso directo al arma ganada. Festejo de Cabral con la bandera al vencer al Comandante (`src/festejo.js`).
 - [x] **Lectura bajo fuego.** Daño en los bordes, menos sangre sobre el lente y aviso de derrumbe con el centro libre.
 - [x] Medir con un bot que dispara sin cubrirse: cada jefe de misión dura entre 11 y 25 segundos y las oleadas de jefe terminan. En esta PC, la escena más cargada (El Órgano con lluvia, ráfagas y explosiones) no baja de 90 cuadros/s.
-- [ ] Jugar los siete jefes y ajustar vida, umbral para trabar la salva y tiempo de La Sombra en ambas cámaras, en las tres dificultades, con teléfono y mando.
+- [x] Jugar los siete jefes de corrido. Aprobados el 23/12/2026.
+- [ ] Repetirlos con teléfono y mando.
 
 **Secuencia por nivel.** Primero escenario y mecánica principal, después segunda oleada y enemigos especializados, luego tercera oleada y guardado. Por último, arte, radio, sonido, viñeta y equilibrio. Guardar antes de los grandes encuentros y conservar cada entrega jugable.
 
-- [ ] Probar fuego de cobertura entre soldados, órdenes de los capitanes y reacciones a las bajas del grupo. Dar señales claras y tiempo para responder.
-- [ ] Equilibrar las 21 oleadas en las tres dificultades. Verificar las misiones especiales por separado en Entrenamiento y al retomarlas desde un punto de control.
+- [x] Fuego de cobertura entre soldados, órdenes de los capitanes y reacciones a las bajas del grupo, anunciadas con gritos (`src/escuadra.js`).
+- [x] Separar las tres dificultades y medirlas en las 21 oleadas con un bot (`herramientas/dificultad.mjs`).
+- [ ] Volver a jugar Recluta y Heroico completos con los valores nuevos.
 
-### Cierre de 2.0 · Campaña completa
+### Cierre de 2.0 · Campaña completa (2.0.0)
 
-- [ ] Mapa animado de Buenos Aires con la ruta y los sectores recuperados. Extender la gráfica de los jefes a los partes de radio, el equipo de Ríos, Acosta y Sosa, comunicaciones interceptadas y viñetas entre niveles.
-- [ ] Música dinámica según la presión del combate, la entrada del jefe y el avance del objetivo. Respetar las opciones de música y permitir saltear cada escena.
-- [ ] Epílogo al amanecer sobre el río, plaza en silencio, bandera en pie y arreglo orquestal de la Marcha de San Lorenzo. Cerrar con viñetas y créditos.
+- [x] Mapa animado de Buenos Aires con la ruta y los sectores recuperados (`src/mapa.js`). Extender la gráfica de los jefes a los partes de radio, el equipo de Ríos, Acosta y Sosa, comunicaciones interceptadas y viñetas entre niveles.
+- [x] Música dinámica según la presión del combate, la entrada del jefe y el avance del objetivo. Apagada por defecto, como el resto de la música en combate. Respetar las opciones de música y permitir saltear cada escena.
+- [x] Epílogo (`src/epilogo.js`) al amanecer sobre el río, plaza en silencio, bandera en pie y arreglo orquestal de la Marcha de San Lorenzo. Cerrar con viñetas y créditos.
+- [x] Elegir la mejora entre todas, en un tablero compacto por temas.
+- [ ] Validar en teléfono, mando y Quest 2 físicos. Es lo único de la 2.0 que no se pudo comprobar en esta PC.
 
 ## 2.1 · Gloria eterna
 

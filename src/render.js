@@ -440,7 +440,7 @@ function draw(enVisor=false){
   c.save();c.translate(800,450);for(let i=0;i<2;i++){c.rotate(dir*.022*spin);c.globalAlpha=.33*spin;c.drawImage(canvas,-800,-450)}c.restore();c.globalAlpha=1;tint(420,'0,0,0',.7*spin);
  }
  c.save();if(cine)c.translate(0,620*aceCine());if(Festejo.activo)Festejo.jugador();else player();c.restore();drawLente();
- drawRadio();Misiones.dibujarMarcas();
+ drawRadio();Misiones.dibujarMarcas();if(live&&!cine&&!muerte)Escuadra.dibujar();
  if(!cine){drawAlarm();drawPeligros();if(live&&!muerte&&!transition)avisoSacos()}
  // estados en pantalla
  if(live){

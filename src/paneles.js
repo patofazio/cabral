@@ -37,7 +37,7 @@ const DESLIZABLES=[['general','Volumen general'],['efectos','Efectos'],['musica'
 const LLAVES=[
  ['escenarios25','Escenarios en 2.5D','Sombras, reflejos y profundidad. Mantené B en el teclado para ver la escena clásica.'],
  ['marcha','Marcha de San Lorenzo','Activa la banda sonora de CABRAL, incluidos los temas opcionales.'],
- ['combate','Música durante el combate','La marcha sigue sonando mientras jugás.'],
+ ['combate','Música durante el combate','Crece con la pelea, los objetivos y cada jefe.'],
  ['musicaJefe','Música del comandante','Tema exclusivo durante el combate contra el Comandante.'],
  ['movimiento','Movimiento reducido','Menos sacudida, destellos y giros de cámara.'],
  ['sangre','Sangre','Salpicaduras, charcos y manchas.'],
@@ -71,8 +71,24 @@ $('#niveles').onclick=()=>abrirPanel('niveles');
 $('#inicio').onclick=inicio;
 $('#nueva').onclick=e=>confirmar(e.currentTarget,()=>{borrarPartida();inicio()});
 $('#homeButton').onclick=e=>confirmar(e.currentTarget,inicio);
-$('#dificultad').onclick=()=>{
- const ids=Object.keys(DIFICULTAD);opciones.dificultad=ids[(ids.indexOf(opciones.dificultad)+1)%ids.length];
+// Con una campaña en curso la dificultad solo se puede bajar, de a un paso y confirmando:
+// así los récords y la medalla de Heroico siguen valiendo lo que dicen.
+const campanaEnCurso=()=>campaign&&!practica&&['ready','lost'].includes(state)?partida():null;
+function pintarDificultad(){
+ const b=$('#dificultad'),enCurso=campanaEnCurso(),ids=Object.keys(DIFICULTAD),d=enCurso?enCurso.dificultad:opciones.dificultad,menor=ids[ids.indexOf(d)-1];
+ b.hidden=challenge||state!=='ready'&&!(state==='lost'&&enCurso&&menor);b.disabled=!!enCurso&&!menor;delete b.dataset.seguro;
+ b.innerHTML=enCurso?(state==='ready'?DIFICULTAD[d].name+(menor?'  ·  ':''):'')+(menor?'BAJAR A '+DIFICULTAD[menor].name:''):'DIFICULTAD  ·  '+DIFICULTAD[d].name;
+ b.title=DIFICULTAD[d].texto;$('#dificultadTexto').textContent=DIFICULTAD[d].texto;
+ $('#dificultadTexto').hidden=b.hidden||state!=='ready'||!!enCurso;
+}
+$('#dificultad').onclick=e=>{
+ const ids=Object.keys(DIFICULTAD),enCurso=campanaEnCurso();
+ if(enCurso){
+  const menor=ids[ids.indexOf(enCurso.dificultad)-1];
+  if(menor)confirmar(e.currentTarget,()=>{store.set(PARTIDA,{...store.get(PARTIDA),dificultad:menor});opciones.dificultad=menor;aplicarOpciones();pintarDificultad()});
+  return;
+ }
+ opciones.dificultad=ids[(ids.indexOf(opciones.dificultad)+1)%ids.length];
  aplicarOpciones();show('ready');
 };
 $('#version').textContent='v'+VERSION;$('#epilogo').textContent=EPILOGO;

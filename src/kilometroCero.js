@@ -120,7 +120,7 @@ const KilometroCero=(()=>{
   if(!cabeza&&(Math.abs(dx)>1.48*r||dy<-.9*r||dy>2.15*r))return false;
   if(!p.roto){p.roto=true;Ventanas.romper(p.i);SFX.vidrio(p.i<4?-.5:.5,.8)}
   stat.hits++;hit=.14;marca=cabeza?'cabeza':'impacto';
-  const fuerza=weapon().power*(1+.2*pk.perfora)*(furyT>0?2:1);
+  const fuerza=poderBala();
   t.hp=Math.max(0,t.hp-fuerza*(cabeza?2:1));p.hp=t.hp;
   if(t.hp>0){
    cabeza?SFX.head():SFX.hit();

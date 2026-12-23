@@ -149,7 +149,7 @@ const Helicoptero=(()=>{
  }
  function impacto(px,py){
   const z=zona(px,py);if(!z)return false;
-  const X=worldX(px,h.Z),Y=worldY(py,h.Z),poder=weapon().power*(1+.2*pk.perfora)*(furyT>0?2:1);
+  const X=worldX(px,h.Z),Y=worldY(py,h.Z),poder=poderBala();
   hitFx('metal',X,Y,h.Z-.5);SFX.impact('metal',panOf(X));stat.hits++;hit=.12;marca='impacto';
   if(z!=='faro'){danar(poder*(z==='motor'?h.abierto>0?1.5:1:.35));return true}
   h.faro-=poder;

@@ -71,7 +71,7 @@ const BajoCupula=(()=>{
  }
  function lastimar(n){
   if(brecha)return;
-  integridad=Math.max(0,integridad-n);
+  integridad=Math.max(0,integridad-n*dif().defensa);
   for(const [t,m] of [[70,'La fachada está cediendo. ¡Sacalos de la plaza!'],[45,'El Congreso arde. No aguanta mucho más.'],[20,'¡Se viene abajo, Cabral!']])
    if(integridad<=t&&avisado>t){avisado=t;Misiones.hablar(m,'SOSA',true);break}
  }
@@ -231,7 +231,7 @@ const BajoCupula=(()=>{
   const p=balcon(o),dx=x-p.x,dy=y-p.y;
   const cabeza=Math.hypot(dx,dy)<9;
   if(!cabeza&&(Math.abs(dx)>19||dy<-19||dy>26))return false;
-  o.hp=Math.max(0,o.hp-weapon().power*(1+.2*pk.perfora)*(furyT>0?2:1)*(cabeza?2:1));
+  o.hp=Math.max(0,o.hp-poderBala()*(cabeza?2:1));
   o.impacto=tiempo+.1;stat.hits++;hit=.13;marca=cabeza?'cabeza':'impacto';
   if(o.hp){SFX.hit();return true}
   Ventanas.estallar('c'+o.i);
@@ -277,7 +277,7 @@ const BajoCupula=(()=>{
   if(!cabeza&&(Math.abs(dx-4)>52+m||dy<-228-m||dy>6+m))return false;
   stat.hits++;hit=.13;marca=cabeza?'cabeza':'impacto';
   bloodFx(worldX(px,a.Z),worldY(py,a.Z),a.Z-.2,cabeza,false);
-  if(!herir(a,weapon().power*(1+.2*pk.perfora)*(furyT>0?2:1)*(cabeza?4:1),cabeza))SFX.hit();
+  if(!herir(a,poderBala()*(cabeza?4:1),cabeza))SFX.hit();
   return true;
  }
  function onda(X,Y,Z,r){

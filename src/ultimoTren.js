@@ -134,7 +134,7 @@ const UltimoTren=(()=>{
    const lado=t.lado||0,ancla=escudo?f.paves.ancla??f.X:f.X,X=ancla+(escudo?lado*.66:0),listo=Math.abs(f.X-X)<.12;
    go(f,X,t.Z,2.6,dt);gun=0;H=escudo?(lado?.8:.74):.6;L=lado*.12;
    f.st=f.next>.12||!listo?'plant':'bloqueo';
-   if(listo&&(f.next-=dt)<=0&&!waiting()){f.next=.15;t.rafaga--;shootAt(f,anticipar(.57,f.fe)+rand(-110,110),foeDmg()*.85);if(!t.rafaga){release(f);t.lado=0;f.tm=rand(1.4,2.2)*dif().reaccion}}
+   if(listo&&(f.next-=dt)<=0&&!waiting()){f.next=.15;t.rafaga--;shootAt(f,anticipar(.57,f.fe)+rand(-110,110)*dif().punteria,foeDmg()*.85);if(!t.rafaga){release(f);t.lado=0;f.tm=rand(1.4,2.2)*dif().reaccion}}
   }else{
    if(escudo){
     // Pasos cortos con el escudo plantado: no se queda clavado en el mismo lugar.

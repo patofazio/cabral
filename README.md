@@ -8,7 +8,15 @@ Cloná o descargá el repositorio y abrí `index.html` con doble clic. No se ins
 
 Para compartirlo como un solo archivo, corré `npm run build` y pasá `dist/CABRAL.html`.
 
-### 2.0 Beta 7 · Siete jefes
+### 2.0 · La batalla de Buenos Aires
+
+- **Siete niveles con misión propia** y tres oleadas distintas en cada uno.
+- **Un jefe por nivel**, con entrada, fases y remate.
+- **Un plano de la ciudad** antes de cada nivel, con la marcha y los sectores recuperados.
+- **La Legión pelea en grupo**: se cubren entre ellos, el Capitán da órdenes y se repliegan si caen varios juntos. Lo gritan antes de hacerlo.
+- **Epílogo y créditos** al vencer al Comandante.
+
+### Los siete jefes
 
 Cada nivel cierra con un jefe. Podés ir directo desde **Entrenamiento**, eligiendo la oleada 3 de cada escenario. La entrada se saltea con Enter, Espacio, clic o el mando.
 
@@ -143,13 +151,23 @@ Fijate cómo pasan los faroles de Constitución, el semáforo de la 9 de Julio y
 | Pausa | Esc | Start | Botón de pausa |
 
 **Modos:** Campaña (7 niveles, 21 oleadas y 3 puntos de control antes de los jefes), Modo infinito (oleadas sin fin, cada vez más difíciles) y Desafío (desde la oleada 32, con la mejor arma y casi todas las mejoras).
-**Dificultades:** Recluta, Soldado y Heroico. Cada una tiene su propio récord.
+**Dificultades:** cada una tiene su propio récord. Con una campaña empezada se puede bajar, desde la portada o al caer, pero no subir.
+
+| | Daño que recibís | Puntería enemiga | Aguante enemigo | Te tiran a la vez | Lo que protegés |
+|---|---|---|---|---|---|
+| Recluta | La mitad | Mucho peor | 26 % menos | Dos menos | Sufre 40 % menos |
+| Soldado | Normal | Normal | Normal | Normal | Normal |
+| Heroico | 40 % más | Mejor | 11 % más | Uno más | Sufre 20 % más |
+
+En Recluta además recuperás un 50 % más de vida entre oleadas y niveles, y los enemigos descansan más entre ráfagas.
 
 **Entrenamiento.** Elegí cualquiera de las 21 oleadas desde la portada. Empezás con el arma del nivel sin mejoras y al final podés repetir o elegir otra. No afecta la campaña, los récords ni las medallas.
 
 **Recarga perfecta.** Volvé a pulsar R, X en el mando o Recarga en pantalla (o el disparo, si el cargador está vacío) cuando la marca de la mira pase por el tramo verde. Completás el cargador y enfriás el arma de inmediato. Hay un intento por recarga. Si lo dejás pasar o le errás, la recarga termina normalmente.
 
-La barra de teclado se desvanece durante la partida. Para volver a verla, llevá la mira al borde inferior o pausá. Hay diecisiete mejoras y las tres tarjetas que te tocan son de rubros distintos. Abajo dice cuántos niveles ya ganaste de esa mejora: las marcas llenas son los que tenés y la de borde rojo, el que sumás si la elegís. Elegí con 1, 2 o 3, con clic, tocando la tarjeta o con el mando.
+La barra de teclado se desvanece durante la partida. Para volver a verla, llevá la mira al borde inferior o pausá.
+
+**Mejoras.** Entre niveles elegís una entre las diecisiete, agrupadas en fuego, defensa y furia, y movimiento y recarga. Cada renglón dice qué suma el próximo nivel y cuántos ya ganaste. Se elige con clic, con las flechas y Enter o con el mando. En pantalla táctil, el primer toque la explica y el segundo la confirma.
 
 ### WebXR (prototipo del navegador)
 
@@ -179,6 +197,7 @@ npm run dev      # http://127.0.0.1:8123, sobre el código
 npm run build    # arma dist/CABRAL.html
 npm test         # arma y juega el juego entero en Chrome, sobre el código y sobre el archivo final
 npm run medir    # mide el ritmo de cuadros en Chrome sin interfaz, en ambas cámaras
+node herramientas/dificultad.mjs 3 45   # compara las tres dificultades en el nivel 3 con un bot
 ```
 
 Para medir el último HTML generado, usá `npm run medir -- --portatil`. Cada pasada incluye un jefe, lluvia, ráfagas y explosiones. Después de 600 ms de calentamiento, se miden unos 3,5 segundos. El resultado muestra cuadros por segundo y el percentil 95 del intervalo entre cuadros en milisegundos. Es una referencia local para comparar cambios. El rendimiento sostenido en teléfonos y visores se comprueba en esos dispositivos.
@@ -227,6 +246,9 @@ Son scripts clásicos que comparten ámbito y se cargan en el orden de `index.ht
 | `orquesta.js`, `muestras.js` | Instrumentos grabados y ambiente |
 | `asedio.js` | Demoledor, pulsos y estado de los sacos |
 | `tactica.js` | Lo que los enemigos entienden de vos, y el capitán |
+| `escuadra.js` | Fuego de cobertura, órdenes, repliegue y los gritos que los anuncian |
+| `mapa.js` | El plano de Buenos Aires del parte de misión |
+| `festejo.js`, `epilogo.js` | El festejo con la bandera, la página final y los créditos |
 | `comandante.js`, `maniobras.js`, `duelo.js` | El jefe: decisiones, ataques que cruzan la calle y armadura |
 | `presentacion.js` | Presentaciones salteables de los jefes y sus fichas (nombre, consejo, color, retrato) |
 | `jefes.js` | Lo común a todos los jefes: barra, fases, remate y sello |
@@ -244,4 +266,4 @@ Son scripts clásicos que comparten ámbito y se cargan en el orden de `index.ht
 ## Música
 La «Marcha de San Lorenzo» de Cayetano Alberto Silva tiene un arreglo con instrumentos grabados. Consultá los [créditos de audio](CREDITOS-AUDIO.md).
 
-Por defecto, las oleadas se juegan sin música. En Opciones podés activar «Música del comandante» para escuchar el tema del duelo sin activar «Música durante el combate». La tecla N controla toda la música.
+Por defecto, las oleadas se juegan sin música. En Opciones podés activar «Música del comandante» para escuchar el tema del duelo sin activar «Música durante el combate». La de combate es una pieza propia en re menor que suma instrumentos según la presión: respiro, tanteo, combate abierto, y jefe u objetivo por cerrarse. Los bronces citan la Marcha de San Lorenzo en menor. La tecla N controla toda la música.

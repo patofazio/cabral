@@ -67,7 +67,7 @@ const Misiones=(()=>{
  function saltarCine(fin,minimo=.4){
   if(!escena||!fin&&escena.t<Math.max(minimo,escena.minimo||0))return;
   const e=escena;escena=null;if(!cine)delete document.body.dataset.cine;
-  if(!e.festejo)fondoPlaca=mk(120,68,g=>{g.imageSmoothingQuality='high';g.drawImage(canvas,0,0,120,68)}); // chica: al ampliarla queda desenfocada
+  if(!e.festejo&&!e.sigue)fondoPlaca=mk(120,68,g=>{g.imageSmoothingQuality='high';g.drawImage(canvas,0,0,120,68)}); // chica: al ampliarla queda desenfocada
   e.fin?.();
  }
  const dibujarCine=()=>escena?.dibujar(escena.t);

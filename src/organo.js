@@ -115,7 +115,7 @@ const Organo=(()=>{
  }
  function impacto(px,py){
   const z=zona(px,py);if(!z)return false;
-  const p=enMundo({x:px,y:py}),poder=weapon().power*(1+.2*pk.perfora)*(furyT>0?2:1);
+  const p=enMundo({x:px,y:py}),poder=poderBala();
   hitFx('metal',p.X,p.Y,p.Z);SFX.impact('metal',panOf(p.X));stat.hits++;hit=.12;marca='impacto';
   const n=poder*(o.abierto>0?1.6:1)*(z==='tubos'?o.st==='apunta'?1.35:1:.65);
   if(z==='tubos'&&o.st==='apunta')o.castigo+=n;

@@ -60,7 +60,7 @@ const pruebas={
     }
     ruta.push([sc.img,weapon().name,state,[...tipos],[...vistas]]);
     if(state==='prize'){premios.push($('#prizeTitle').textContent);start()}
-    if(state==='perk'){choose(0);if(combo||comboT||round!==1)throw Error('Estado heredado')}
+    if(state==='perk'){choose(PERKS.find(p=>mejorable(p[0]))[0]);if(combo||comboT||round!==1)throw Error('Estado heredado')}
    }
    return{ruta,premios,controles,guardada:partida(),medallas:[...ganadas],grado:$('#stats em').textContent,epilogo:$('#epilogo').hidden}})()`);
   igual(r.controles,[3,6,7]);
@@ -559,7 +559,7 @@ inicio();return o})()`);
  },
  'la dificultad cambia el daño y separa los récords':async b=>{
   const r=await b.ev(`(()=>{const o=[];for(const d of['recluta','soldado','heroico']){opciones.dificultad=d;reset();show('play');wound(20,0);o.push([100-hp,recordKey()])}opciones.dificultad='soldado';reset();show('ready');return o})()`);
-  igual(r,[[12,'cabral-record-campana-recluta'],[20,'cabral-record-campana'],[28,'cabral-record-campana-heroico']]);
+  igual(r,[[10,'cabral-record-campana-recluta'],[20,'cabral-record-campana'],[28,'cabral-record-campana-heroico']]);
  },
  'con mouse la bala va a la mira; con táctil ayuda':async b=>{
   const r=await b.ev(`(()=>{reset();show('play');for(let i=0;i<60;i++)tick(1/30);const f=foes[0];foes=[f];f.st='peek';aim.x=f.pose.hx+30;aim.y=f.pose.hy;
@@ -874,7 +874,7 @@ inicio();return o})()`);
   igual(await b.ev(`(()=>{
    reset();show('play');intro=0;const f=foes[0];f.peeks=1;
    const o=[!intentarAvance(f)];round=2;covers=[f.cv];f.cv.X=2;f.cv.Z=10;f.X=2;f.Z=10.5;
-   o.push(intentarAvance(f),!intentarAvance(foes[1]));let cerca=20;
+   o.push(intentarAvance(f),!intentarAvance(foes[1]));for(const g of foes.slice(1))release(g);let cerca=20; // acá solo se mueve el que avanza
    for(let i=0;i<360&&f.st!=='hide';i++){think(f,1/60);poseFoe(f);cerca=Math.min(cerca,f.Z)}
    o.push(cerca<6.3,shots.length===3,f.st==='hide'&&!f.tok&&!tokens);
    const h=f.h;sacudir(f,f.pose.px-3,true,false);o.push(f.h<h&&f.stag>0&&f.leanV<0);
@@ -1120,9 +1120,13 @@ inicio();return o})()`);
      if(n===7){correr(3);draw();o.push(['festejo',Festejo.activo,fpv]);correr(9,()=>!Festejo.activo)}
      // Un clic al entrar la placa no se la lleva puesta.
      correr(.5);press('fire');keys.delete('fire');const sigue=Misiones.enCine();
-     draw();correr(12,()=>!Misiones.enCine());const fin=state,fondo=!!fondoPlaca;draw();
+     draw();correr(12,()=>!Misiones.enCine()||n===7&&!fondoPlaca&&document.body.dataset.epilogo);const fin=state,fondo=!!fondoPlaca;draw();
+     if(n===7){ // la página del final y los créditos, cada uno salteable
+      o.push(['epílogo',fin,!fondo]);correr(1.2);Misiones.saltarCine();draw();correr(.5);Misiones.saltarCine();const creditos=Misiones.enCine();correr(1);Misiones.saltarCine();draw();
+      o.push([n,seco>=2.2&&seco<3.2,espera,cartel,despues>=2.1&&despues<3.2,sigue,creditos&&state,!!fondoPlaca]);continue;
+     }
      o.push([n,seco>=2.2&&seco<3.2,espera,cartel,despues>=2.1&&despues<3.2,sigue,fin,fondo]);
-     if(n===1){start();const perk=state+!!fondoPlaca;choose(0);o.push([perk,state,!!fondoPlaca])}
+     if(n===1){start();const perk=state+!!fondoPlaca;choose('manos');o.push([perk,state,!!fondoPlaca])}
     }
     // Entre oleadas el respiro es corto, y Enter saltea la espera del botín.
     preparar(3);round=1;drops=[{type:'municion',X:0,Z:9,y:0,v:0,t:30}];correr(1);press('Enter');keys.clear();const t=correr(6,()=>transition>0);o.push(t>=.85&&t<1.6);
@@ -1131,7 +1135,7 @@ inicio();return o})()`);
    }finally{Misiones.cumplida=cumplida;store.set(PARTIDA,anterior);inicio()}
    return o})()`);
   const bien=(n,fin)=>[n,true,true,true,true,true,fin,true];
-  igual(r,[bien(1,'prize'),['perktrue','parte',false],bien(2,'prize'),bien(3,'prize'),bien(4,'prize'),bien(5,'prize'),bien(6,'perk'),['festejo',true,false],bien(7,'win'),true,false]);
+  igual(r,[bien(1,'prize'),['perktrue','parte',false],bien(2,'prize'),bien(3,'prize'),bien(4,'prize'),bien(5,'prize'),bien(6,'perk'),['festejo',true,false],['epílogo','play',true],bien(7,'win'),true,false]);
  },
  'cada voz de la radio llega con su retrato, su nombre y estática':async b=>{
   const r=await b.ev(`(()=>{
@@ -1321,33 +1325,52 @@ inicio();return o})()`);
   igual(r,[['play',32,175,31,'cabral-record-desafio32'],'lost']);
   await b.clic('#action');igual(await b.ev(`[state,wave,hp]`),['play',32,175]);await b.ev(`while(!campaign)$('#mode').click()`);
  },
- 'las diecisiete tarjetas muestran los niveles ganados y se eligen con clic o número':async b=>{
-  igual(await b.ev(`(()=>{reset();const mal=[];
-   for(const p of PERKS)for(let n=0;n<topeMejora(p[0]);n++){
-    pk[p[0]]=n;$('#cards').innerHTML=tarjetaMejora(p,0);
-    if($('#cards .grado').textContent.trim()!=='TENÉS '+n+' DE '+topeMejora(p[0])||$('#cards').querySelectorAll('.previo').length!==n||$('#cards').querySelectorAll('.nuevo').length!==1)mal.push(p[0]+n);
+ 'entre niveles se ven las diecisiete mejoras, con lo que ya tenés y lo que suma cada una':async b=>{
+  igual(await b.ev(`(()=>{reset();const mal=[],ids=GRUPOS_MEJORA.flatMap(f=>f[1]);
+   if(ids.length!==17||new Set(ids).size!==17||PERKS.some(p=>!ids.includes(p[0])||!EFECTO[p[0]]))mal.push('faltan');
+   for(const p of PERKS)for(let n=0;n<=topeMejora(p[0]);n++){
+    pk[p[0]]=n;$('#cards').innerHTML=tarjetaMejora(p);const b=$('#cards button'),lleno=n===topeMejora(p[0]);
+    if($('#cards .grado').textContent.trim()!==n+'/'+topeMejora(p[0])||$('#cards small').textContent==='Completa'!==lleno||b.disabled!==lleno||b.querySelectorAll('.previo').length!==n||b.querySelectorAll('.nuevo').length!==(lleno?0:1)||/undefined|NaN/.test(b.outerHTML))mal.push(p[0]+n);
    }return mal})()`),[]);
-  await b.ev("inicio();offer()");
-  const elegir=async i=>{
-   const [id,n]=await b.ev(`[cards[${i}][0],pk[cards[${i}][0]]]`);
-   if(i===0)await b.clic('#cards button[data-i="0"]');else await b.tecla('Digit'+(i+1));
-   igual(await b.ev(`[state,pk['${id}']]`),['parte',n+1]);
-  };
-  await elegir(0);await b.ev('offer()');await elegir(2);
-  for(const [width,height] of [[1280,720],[844,390],[640,360]]){
+  for(const [width,height] of [[1600,900],[1280,720],[844,390],[640,360],[1024,768]]){
    await b.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<900});
-   const mal=await b.ev(`(()=>{
-    const mal=[];show('perk');
-    for(const p of PERKS){
-     const tope=topeMejora(p[0]);pk[p[0]]=tope-1;$('#cards').innerHTML=tarjetaMejora(p,0);
-     const e=$('#cards button');
-     if(!e.querySelector('svg path')||e.querySelectorAll('.previo').length!==tope-1||!e.textContent.includes('TENÉS '+(tope-1)+' DE '+tope)||/undefined|NaN/.test(e.textContent)||
-       e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1||e.querySelector('.grabado').offsetHeight<e.offsetHeight*.31)mal.push(p[0]);
-    }return mal
-   })()`);
-   igual(mal,[],width+' px');
+   igual(await b.ev(`(()=>{
+    const mal=[],m=$('main').getBoundingClientRect(),raiz=document.documentElement;raiz.classList.add('reduced-motion'); // sin la animación de entrada
+    for(const n of [0,1,2]){
+     reset();for(const [id] of PERKS)pk[id]=Math.min(n,topeMejora(id)-1);offer();
+     const cajas=[...$('#cards').querySelectorAll('button')];
+     if(cajas.length!==17)mal.push('cantidad');
+     for(const e of cajas){
+      const r=e.getBoundingClientRect(),dato=e.querySelector('.dato').getBoundingClientRect(),g=e.querySelector('.grado').getBoundingClientRect(),ancho=n=>{const q=document.createRange();q.selectNodeContents(n);return q.getBoundingClientRect()};
+      verMejora(e);const d=$('#detalleMejora'),q=d.getBoundingClientRect(),tope=topeMejora(e.dataset.id);
+      if([...e.querySelectorAll('b,small')].some(t=>ancho(t).right>g.left)||dato.top<r.top||dato.bottom>r.bottom||g.right>r.right||r.left<m.left||r.right>m.right||
+        d.scrollWidth>d.clientWidth+1||ancho(d.querySelector('span')).height>q.height||q.bottom>m.bottom+1||q.top<r.bottom||!d.textContent.includes('TENÉS '+Math.min(n,tope-1)+' DE '+tope))mal.push(e.dataset.id+n);
+     }
+    }raiz.classList.remove('reduced-motion');return mal})()`),[],width+' px');
   }
-  await b.ev('borrarPartida();inicio()');
+  await b.send('Emulation.setDeviceMetricsOverride',{width:1600,height:900,deviceScaleFactor:1,mobile:false});await b.ev('borrarPartida();inicio()');
+ },
+ 'la mejora se elige con clic, flechas, mando y dos toques, y ninguna pasa del tope':async b=>{
+  const abrir='reset();wave=2;nextWave();offer();mejorasDesde=-1e9;';
+  await b.ev(abrir);await b.sleep(500);await b.clic('#cards [data-id=trinchera]');igual(await b.ev(`[state,pk.trinchera,Object.values(pk).reduce((a,b)=>a+b)]`),['parte',1,1]);
+  // El clic que cierra la pantalla anterior no elige; Enter sostenido tampoco.
+  igual(await b.ev(`(()=>{reset();wave=2;nextWave();offer();$('#cards button').click();const o=[state];
+   const e=new KeyboardEvent('keydown',{code:'Enter',repeat:true,cancelable:true,bubbles:true});$('#cards button').dispatchEvent(e);return[...o,e.defaultPrevented]})()`),['perk',true]);
+  // Flechas: la primera ya viene señalada. A la derecha, abajo y Enter.
+  await b.ev(abrir);await b.tecla('KeyD');await b.tecla('KeyS');igual(await b.ev(`[mejoraVista,document.activeElement.dataset.id,$('#detalleMejora b').textContent]`),['vida','vida','Botiquín de campaña']);
+  await b.tecla('Enter');igual(await b.ev(`[state,pk.vida,maxHp]`),['parte',1,125]);
+  // Con las flechas se llega a todas, y las completas se saltean.
+  igual(await b.ev(`(()=>{${abrir}pk.cargador=3;offer();const vistas=new Set([mejoraVista]),cola=[mejoraVista];
+   while(cola.length){const id=cola.shift();for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){verMejora($('#cards [data-id='+id+']'));moverMejora(...d);if(!vistas.has(mejoraVista)){vistas.add(mejoraVista);cola.push(mejoraVista)}}}
+   return[vistas.size,vistas.has('cargador')]})()`),[16,false]);
+  igual(await b.ev(`(()=>{${abrir}const o=[],bot=$('#cards [data-id=furia]'),tocar=()=>{bot.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',bubbles:true}));bot.onfocus();bot.click()};
+   tocar();o.push(state,mejoraVista,$('#detalleMejora').textContent.includes('TOCÁ DE NUEVO'));tocar();o.push(state,pk.furia);
+   ${abrir}const p={connected:true,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};navigator.getGamepads=()=>[p];
+   const pulso=i=>{p.buttons[i]={pressed:true,value:1};leerMando(.016);p.buttons[i]={pressed:false,value:0};leerMando(.016)};
+   pulso(15);pulso(15);pulso(13);o.push(mejoraVista);pulso(0);o.push(state,pk.rodada);navigator.getGamepads=()=>[];entrada='teclado';document.body.classList.remove('con-mando');
+   ${abrir}pk.rodada=2;choose('rodada');choose('nada');o.push(state,pk.rodada);
+   for(const [id] of PERKS)pk[id]=topeMejora(id);offer();o.push(state,wave);borrarPartida();inicio();return o})()`),
+   ['perk','furia',true,'parte',1,'rodada','parte',1,'perk',2,'parte',3]);
  },
  'las piernas y el paso de trinchera cambian la velocidad, de pie y a cubierto':async b=>{
   const r=await b.ev(`(()=>{
@@ -1367,7 +1390,7 @@ inicio();return o})()`);
     o.push([usadas,celdas.length,$('#rolls .ok')===null,Math.abs(ancho-furia)<3]);
     rolls=rolls.map(()=>.01);tick(1/30);o.push(rollsLeft());
    }
-   pk.rodada=2;for(let i=0;i<200;i++)if(repartirMejoras().some(p=>p[0]==='rodada'))throw Error('Ofreció una sexta casilla');
+   pk.rodada=2;offer();if(!$('#cards [data-id=rodada]').disabled)throw Error('Ofreció una sexta casilla');
    inicio();return o})()`);
   igual(r,[[3,3,true,true],3,[4,4,true,true],4,[5,5,true,true],5]);
  },
@@ -1392,13 +1415,83 @@ inicio();return o})()`);
    borrarPartida();inicio();return o})()`);
   igual(r,[['',0,0,'',0],['listo',25,25,'usado',0],['listo',40,40,'usado',0],['listo',55,55,'usado',0],true,false,true,true,false,[2,5,true],null]);
  },
- 'las mejoras se reparten de a tres y de rubros distintos mientras alcancen':async b=>{
-  const r=await b.ev(`(()=>{reset();const vistas=new Set();
-   for(let i=0;i<600;i++){const m=repartirMejoras();if(m.length!==3||new Set(m.map(p=>estampas[p[0]][0])).size!==3)throw Error('Rubros repetidos');m.forEach(p=>vistas.add(p[0]))}
-   for(const [id] of PERKS)pk[id]=estampas[id][0]==='Movilidad'?0:3;const solo=repartirMejoras();
-   for(const [id] of PERKS)pk[id]=topeMejora(id);const nada=repartirMejoras().length;
-   const o=[vistas.size,solo.length,new Set(solo).size,nada];inicio();return o})()`);
-  igual(r,[17,3,3,0]);
+ 'Recluta, Soldado y Heroico cambian daño, puntería, resistencia, ritmo y defensa':async b=>{
+  const r=await b.ev(`(()=>{const o={},azar=Math.random;
+   for(const d of ['recluta','soldado','heroico']){
+    opciones.dificultad=d;reset();wave=5;nextWave();show('play');Instruccion.cancelar();intro=0;
+    const f={hp:20};o[d]=[poderBala(),maxAlive(),maxAttack(),recovery(),dif().punteria,dif().descanso,dif().defensa,dif().dano];
+   }
+   opciones.dificultad='recluta';challenge=true;const parejo=dif().name;challenge=false;opciones.dificultad='soldado';inicio();return[o.recluta,o.soldado,o.heroico,parejo]})()`);
+  const [a,s,h]=r;
+  for(const i of [0,3])assert.ok(a[i]>s[i],'recluta '+i);for(const i of [1,2,6,7])assert.ok(a[i]<s[i]&&s[i]<h[i],'orden '+i);
+  for(const i of [4,5])assert.ok(a[i]>s[i]&&s[i]>h[i],'ritmo '+i);assert.ok(h[0]<s[0]);
+  igual([Math.round(s[0]*100),...s.slice(3)],[155,25,1,1,1,1]);igual(r[3],'SOLDADO');
+ },
+ 'la dificultad se explica en la portada y en campaña solo se puede bajar':async b=>{
+  await b.ev(`borrarPartida();opciones.dificultad='soldado';inicio()`);
+  igual(await b.ev(`(()=>{const o=[];for(let i=0;i<3;i++){$('#dificultad').click();o.push($('#dificultad').textContent,!$('#dificultadTexto').hidden&&$('#dificultadTexto').textContent===dif().texto)}return o})()`),
+   ['DIFICULTAD  ·  HEROICO',true,'DIFICULTAD  ·  RECLUTA',true,'DIFICULTAD  ·  SOLDADO',true]);
+  igual(await b.ev(`(()=>{const o=[],d=$('#dificultad');opciones.dificultad='heroico';reset();wave=3;nextWave();guardarPartida();inicio();
+   o.push(d.textContent);d.click();o.push(partida().dificultad,d.textContent);d.click();o.push(partida().dificultad,d.textContent,partida().wave);
+   start();show('play');show('lost');o.push(d.hidden,d.textContent);d.click();d.click();o.push(partida().dificultad,d.hidden);
+   inicio();o.push(d.textContent,d.disabled);start();o.push(opciones.dificultad,wave);
+   borrarPartida();opciones.dificultad='soldado';aplicarOpciones();inicio();return o})()`),
+   ['HEROICO  ·  BAJAR A SOLDADO','heroico','¿SEGURO? TOCÁ OTRA VEZ','soldado','SOLDADO  ·  BAJAR A RECLUTA',3,false,'BAJAR A RECLUTA','recluta',true,'RECLUTA',true,'recluta',3]);
+ },
+ 'la música de combate sigue la presión y respeta las opciones':async b=>{
+  const r=await b.ev(`(()=>{const original=SFX.music,previo=opciones.combate,o=[];let pista;SFX.music=(play,id)=>{pista=play?id:'silencio'};
+   for(const si of [false,true]){opciones.combate=si;jugarNivel(3,1);Instruccion.cancelar();musica();o.push(pista);show('pause');o.push(pista)}
+   show('play');intro=2;o.push(tensionCombate());intro=0;foes.length=1;foes[0].dead=0;o.push(tensionCombate());hp=20;o.push(tensionCombate());hp=100;
+   enlist('capitan',true);terminarCine();o.push(tensionCombate());
+   SFX.music=original;opciones.combate=previo;inicio();return o})()`);
+  igual(r,['silencio','silencio','batalla','silencio',0,1,2,3]);
+ },
+ 'la Legión se cubre, obedece órdenes distintas y se repliega al perder gente':async b=>{
+  const r=await b.ev(`(()=>{const o=[],azar=Math.random;opciones.dificultad='soldado';
+   const armar=(...tipos)=>{jugarNivel(4,2);Instruccion.cancelar();intro=0;queue=[];spawn=99;camion=null;foes=[];nades=[];for(const v of covers)v.foe=null;for(const k of tipos)enlist(k,true);for(const f of foes){f.tm=9;f.nadeCd=9}tokens=0;time+=20;return foes};
+   const correr=s=>{for(let i=0;i<s*60;i++){hp=maxHp;gracia=9;tick(1/60)}};
+   // Fuego de cobertura: grito, espera y ráfaga larga del compañero antes de que el otro salga.
+   Math.random=()=>.5;let [a,z]=armar('soldado','soldado');a.st='avance';a.way=[[a.X,a.Z]];a.tm=1;a.burst=3;Escuadra.cubrir(a);
+   o.push(Escuadra.gritos.join(),z.st,z.cubre,z.burst,a.espera>.5);const zeta=a.Z;correr(.4);o.push(a.Z===zeta||Math.abs(a.Z-zeta)<.2);draw();Math.random=azar;
+   // Capitán: la orden se grita antes de cumplirse y no se repite seguida.
+   armar('soldado','soldado','granadero');enlist('capitan',true);terminarCine();const cap=boss,vistas=[];ordenT=0;
+   for(let i=0;i<8;i++){Escuadra.elegir(cap);vistas.push(cap.orden)}o.push(new Set(vistas).size,vistas.every((v,i)=>!i||v!==vistas[i-1]));
+   armar('granadero','soldado');foes.push({...cap,dead:0});cap.orden='granadas';Escuadra.ordenar(cap);o.push(foes.filter(f=>f.nadeCd===0).length);
+   armar('soldado','soldado');cap.orden='avancen';Escuadra.ordenar(cap);o.push(foes.some(f=>f.st==='run'));
+   cap.orden='fuego';ordenT=0;Escuadra.ordenar(cap);o.push(ordenT>3);
+   // Tres bajas casi seguidas: repliegue, y no vuelve a pasar enseguida.
+   armar('soldado','soldado');boss=null;asomarse(foes[0]);for(let i=0;i<3;i++)Escuadra.baja({kind:'soldado'});
+   o.push(Escuadra.gritos.join(),foes.every(f=>f.st==='hide'&&f.tm>=1.5));asomarse(foes[0]);for(let i=0;i<3;i++)Escuadra.baja({kind:'soldado'});o.push(foes[0].st);
+   correr(2);o.push(Escuadra.gritos.length);
+   // En combate real, con avances, órdenes y bajas, ningún turno de ataque queda colgado.
+   for(const n of [2,3,4,6]){jugarNivel(n,2);Instruccion.cancelar();intro=0;if(n>2)enlist('capitan',true);let mal=0;
+    for(let i=0;i<30*60&&state==='play'&&!Misiones.enCine();i++){if(cine)terminarCine();hp=maxHp;tick(1/60);if(i%90===0){const f=foes.find(f=>!f.dead&&!f.k.big);if(f)damage(f,999,true)}if(foes.filter(f=>f.tok&&!f.dead).length!==tokens)mal++}
+    o.push(mal)}
+   inicio();return o})()`);
+  igual(r,['¡CUBRIME!','peek',true,9,true,true,3,true,2,true,true,'¡A CUBIERTO!',true,'peek',0,0,0,0,0]);
+ },
+ 'el plano marca lo recuperado, el sector actual y la marcha, sin tapar el parte':async b=>{
+  for(const [width,height] of [[1600,900],[1024,768],[844,390]]){
+   await b.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+   const r=await b.ev(`(()=>{const o=[];for(let n=1;n<=7;n++){
+    reset();wave=n;nextWave();presentarParte();const m=$('#mapa'),q=m.getBoundingClientRect(),p=$('#parte').getBoundingClientRect(),v=$('main').getBoundingClientRect(),svg=m.querySelector('svg').getBoundingClientRect();
+    const fuera=[...m.querySelectorAll('.nombre')].some(t=>{const r=t.getBoundingClientRect();return r.left<svg.left-6||r.right>svg.right+6});
+    o.push([m.querySelectorAll('.lugar.libre').length===n-1,m.querySelector('.lugar.actual .numero').textContent===''+n,m.querySelectorAll('.marcha').length===(n>1?1:0),q.left>=p.right-8,q.right<=v.right&&q.bottom<=v.bottom&&q.top>=v.top,!fuera].every(Boolean))
+   }show('play');o.push($('#mapa').offsetParent===null);inicio();return o})()`);
+   igual(r,Array(8).fill(true),width+' px');
+  }
+  await b.send('Emulation.setDeviceMetricsOverride',{width:1600,height:900,deviceScaleFactor:1,mobile:false});
+ },
+ 'el epílogo dibuja la página y los créditos completos, también con movimiento reducido':async b=>{
+  const r=await b.ev(`(()=>{const o=[],texto=c.fillText;const antes=window.reducedMotion;
+   for(const quieto of [false,true]){
+    window.reducedMotion=quieto;const vistos=new Set();c.fillText=function(s,...a){if(c.globalAlpha>.5)vistos.add(s);return texto.call(c,s,...a)};
+    reset();wave=7;nextWave();show('play');let fin=0;Epilogo.empezar(()=>{fin++;show('win')});
+    for(let i=0;i<60*20&&state==='play';i++){Misiones.pasoCine(.05);if(i%4===0&&state==='play')draw()}
+    o.push(fin,state,['El último tren llegó','y la bandera siguió arriba.','CABRAL','Tte. Vera Ríos','Cayetano Alberto Silva','Generadas con Nano Banana','GRACIAS POR JUGAR'].filter(s=>!vistos.has(s)));
+   }
+   c.fillText=texto;window.reducedMotion=antes;inicio();return o})()`);
+  igual(r,[1,'win',[],1,'win',[]]);
  },
  'ningún menú se sale de la pantalla':async b=>{
   for(const [w,h] of[[1366,768],[1920,1080],[2560,1080],[1024,768],[844,390]]){

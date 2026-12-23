@@ -5,7 +5,17 @@ function iniciarImpacto(){
  if(round===1)ayudaT=wave===1?9:4;
  else if(practica)ayudaT=4;
 }
+// Presión del combate para la música: 0 respiro · 1 tanteo · 2 combate abierto · 3 jefe u objetivo por cerrarse.
+let tensionT=0;
+function tensionCombate(){
+ if(transition>0||botin>0||intro>.9)return 0;
+ if(Jefes.actual())return 3;
+ const vivos=foes.filter(f=>!f.dead).length;
+ if(!vivos&&!queue.length)return Misiones.cumplida()?0:1;
+ return Math.min(3,(vivos>=Math.max(3,maxAlive()*.6)||hp<maxHp*.35?2:1)+((Misiones.progreso()??0)>.8?1:0));
+}
 function pasoImpacto(dt){
+ if((tensionT-=dt)<=0){tensionT=.4;SFX.tension(tensionCombate())}
  ayudaT=Math.max(0,ayudaT-dt);capituloT=Math.max(0,capituloT-dt);
  $('nav').classList.toggle('oculta',!ayudaT&&aim.y<846);
 }

@@ -22,7 +22,7 @@ const PARTES=[
  ['El último balcón','Desde el Cabildo se ve todo: la plaza, las fogatas y al Comandante juntando lo que le queda. Es la última noche de la Legión. O la tuya.',
   'El Comandante aprende de vos: no te quedes quieto. Cuando se agote, marcale los F-16 con {apoyo}.']
 ];
-const EPILOGO='Amanece sobre el río. La plaza quedó en silencio y la bandera sigue arriba. Cuando le preguntaron el nombre, dio uno solo, que ya estaba en la historia: Cabral.';
+const EPILOGO='Cuando le preguntaron el nombre, dio uno solo, que ya estaba en la historia: Cabral.';
 // Cada acción se nombra con el control que tenés en la mano.
 const BOTONES={
  teclado:{cubrir:'S',rodar:'ESPACIO',granada:'G',apoyo:'E',recargar:'R',disparar:'CLIC',apuntar:'MOUSE',mover:'A D',correr:'SHIFT',camara:'V',furia:'Q',saltear:'ENTER'},
@@ -37,7 +37,7 @@ function presentarParte(){
  $('#parteObjetivo').hidden=!objetivo;$('#parteObjetivo').textContent=objetivo||'';
  $('#parteCap').textContent='CAPÍTULO '+ROMANOS[wave-1]+'  ·  '+sc.name;
  $('#parteTitulo').textContent=titulo;$('#parteTexto').textContent=texto;$('#parteDato').textContent=dato.replace(/\{(\w+)\}/g,(_,a)=>boton(a));
- show('parte');
+ Mapa.dibujar(wave);show('parte');
 }
 // Grado con el que termina la partida: pesa hasta dónde llegaste y cómo tiraste.
 const GRADOS=['RECLUTA','SOLDADO','CABO','SARGENTO','GRANADERO','SOLDADO HEROICO'];

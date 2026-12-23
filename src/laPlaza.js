@@ -14,7 +14,7 @@ const LaPlaza=(()=>{
  const SITIOS=[[-7.4,13],[1.5,12.4],[9,13]];
  let t,base,tiradores,total,caidos,demora,puestos,grupos,enAltura;
  let balizas,senal,zapadores,proximo,avisado,restos,cuenta,llegada,frenados;
- const poder=()=>weapon().power*(1+.2*pk.perfora)*(furyT>0?2:1);
+ const poder=poderBala;
  function nivel(){
   Ventanas.usar(ventanas);Ventanas.reiniciar();
   puestos=ventanas.map((_,i)=>({i,estado:'vacio',u:0,roto:false}));

@@ -9,6 +9,7 @@ const arsenal=[
  {name:'MG · PESADA',mag:150,interval:.082,power:1.65}
 ];
 const weapon=(n=wave)=>arsenal[Math.min(n,6)-1];
+const poderBala=()=>weapon().power*(1+.2*pk.perfora)*(furyT>0?2:1)*dif().pegada; // daño de una bala al cuerpo
 const routeIds=['constitucion','obelisco','avenida','plaza','interior','mayo','alto'];
 const placesAR=[
  ['ESTACIÓN CONSTITUCIÓN',535,600,[[130,507,60]],['cajas','bolsas','barrera','columna','tambores','barrera','bolsas']],
@@ -27,7 +28,7 @@ const inside=()=>sc.id==='interior';
 const pressure=()=>campaign?0:Math.max(0,Math.log2(Math.max(1,wave/4)));
 const sustain=()=>1/(1+.58*pressure());
 const furyDuration=()=>(7+3*pk.furia)/(1+.28*pressure());
-const recovery=()=>Math.round(25*sustain());
+const recovery=()=>Math.round(25*sustain()*dif().cura);
 const sector=()=>campaign?routeIds[wave-1]:'alto';
 let healDelay=0,weatherEvent,alarm,stageTime,damageSites=[];
 function setupStage(){

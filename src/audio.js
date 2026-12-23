@@ -117,11 +117,44 @@ const SFX=(()=>{
   if(fase>=2&&(k===4||k===7))tocar('caja',56,t,.23,.23);
   if(fase>=3&&k===3)tocar('trompeta',raiz+31,t,b*3,.24);
  }
+ // La marcha al amanecer: lenta, con corno y cuerdas. La trompeta y el timbal entran recién en la segunda vuelta.
+ function aurora(bar,k,t,b){
+  const nota=midi[melody[bar][k]],acorde=chords[harmony[bar]],plena=step>=64;
+  if(nota){
+   let l=1;while(l<16&&melody[Math.floor((step+l)/8)%melody.length][(step+l)%8]==='-')l++;
+   tocar('corno',nota,t,l*b,.62);if(plena)tocar('trompeta',nota+12,t,l*b*.97,.2);
+  }
+  if(!k){tocar('cuerdas',acorde[2]+12,t,8*b,.2);tocar('cuerdas',acorde[1]+12,t,8*b,.15);if(plena&&bar%4===0)tocar('timbal',43,t,1.2,.3)}
+  if(k%4===0)tocar('cello',acorde[k?1:0],t,b*3.8,.5);
+ }
+ /* Música de batalla: una sola pieza en re menor que suma y resta instrumentos según la presión.
+    0 respiro · 1 tanteo · 2 combate abierto · 3 jefe u objetivo a punto de cerrarse. El cambio entra con el compás.
+    Los bronces citan la marcha en menor, para que se la reconozca. */
+ let tension=0,pide=0;
+ const BAJO=[38,38,34,36,38,41,43,33],TERCERA=[3,3,4,4,3,4,3,4];
+ const CITA=['a-------','--f-g-b-','a-------','f---d---','D-------','--h-D-b-','a-------','x---e---'],MENOR={d:62,e:64,f:65,g:67,x:61,a:69,b:70,h:72,D:74};
+ function batalla(bar,k,t,b){
+  if(!k)tension=pide;
+  const n=tension,c=bar%8,raiz=BAJO[c],alto=raiz+TERCERA[c]+24;
+  if(!k){
+   tocar('cuerdas',alto,t,b*8,n?.17:.22);tocar('cuerdas',raiz+19,t,b*8,.13);
+   if(!n)tocar('cello',raiz,t,b*7.5,.36);
+   if(n===1&&c%2===0||n>1)tocar('timbal',raiz<36?raiz+12:raiz,t,1,n>2?.6:.42);
+  }
+  if(n&&(k%2===0||n===3))tocar('cello',raiz+(k===6?7:k===3||k===7?12:0),t,b*(n===3?.95:1.6),k?.34:.5);
+  if(n>1){
+   if(k===2||k===6)tocar('caja',58,t,.24,.2);
+   if(n>2&&(k===3||k===7)||c===7&&k>3)tocar('caja',60,t,.18,.12);
+   if(n>2&&k===4)tocar('timbal',raiz<36?raiz+12:raiz,t,.8,.4);
+   const nota=MENOR[CITA[c][k]];
+   if(nota){let l=1;while(k+l<8&&CITA[c][k+l]==='-')l++;tocar('corno',nota-12,t,l*b*.96,.34);if(n>2)tocar('trompeta',nota,t,l*b*.9,.2)}
+  }
+ }
  function tick(){
   if(ac.currentTime>nextNote+.15)nextNote=ac.currentTime+.04;
-  const bpm=tema==='duelo'?94+fase*13:tema==='lost'?69:tema==='parte'?92:tema==='win'?123:116,b=15/bpm;
+  const bpm=tema==='duelo'?94+fase*13:tema==='lost'?69:tema==='parte'?92:tema==='win'?123:tema==='epilogo'?80:tema==='batalla'?98+tension*7:116,b=15/bpm;
   while(nextNote<ac.currentTime+.15){
-   if(!muted)(tema==='duelo'||tema==='lost'?sombra:marcha)(Math.floor(step/8)%melody.length,step%8,nextNote,b);
+   if(!muted)(tema==='batalla'?batalla:tema==='epilogo'?aurora:tema==='duelo'||tema==='lost'?sombra:marcha)(Math.floor(step/8)%melody.length,step%8,nextNote,b);
    nextNote+=b;step++;
   }
  }
@@ -130,7 +163,7 @@ const SFX=(()=>{
   const active=wanted&&enabled;
   if(active&&!mt){nextNote=ac.currentTime+.04;mt=setInterval(tick,32);tick()}
   if(!active&&mt){clearInterval(mt);mt=null}
-  musicBus.gain.setTargetAtTime(active?(tema==='duelo'?.31:.52)*vol[2]:0,ac.currentTime,.045);
+  musicBus.gain.setTargetAtTime(active?(tema==='duelo'?.31:tema==='batalla'?.34:.52)*vol[2]:0,ac.currentTime,.045);
  }
  return{
   resume(){init();ac?.resume();transport()},
@@ -312,6 +345,7 @@ const SFX=(()=>{
    for(let i=0;i<15;i++){const at=.06+Math.random()*1.25;nz(o,{f:R(350,1900),f2:R(120,400),type:'bandpass',q:2.2,v:R(.08,.34)*k*(1-at*.55),d:R(.03,.1),at})}}),
   roca:on((pan,k=1)=>{const o=out(pan,.25);tn(o,{f:R(95,140),f2:38,v:.42*k,d:.15});nz(o,{f:R(700,1300),f2:170,v:.4*k,d:.13})}),
   // ── capitán y comandante ──
+  grito:on(pan=>{const o=out(pan,.3);for(const [at,f,d] of [[0,205,.1],[.13,250,.2]])for(const q of [720,1250])nz(o,{f:q,f2:q*.85,type:'bandpass',q:5,v:.16,d,at,a:.012}),tn(o,{f,f2:f*.86,type:'sawtooth',v:.05,d,at,a:.012})}),
   silbato:on(pan=>{const o=out(pan,.5);for(const [at,d] of [[0,.13],[.19,.42]])for(const f of [2350,2480])tn(o,{f,f2:f*1.03,type:'triangle',v:.17,d,at,a:.012});nz(o,{f:2600,type:'bandpass',q:4,v:.12,d:.5})}),
   propulsor:on(pan=>{const o=out(pan,.45);nz(o,{f:300,f2:3400,type:'bandpass',q:.8,v:.5,d:.5,a:.05});tn(o,{f:70,f2:240,type:'sawtooth',v:.12,d:.42})}),
   aterriza:on((pan,k=1)=>{const o=out(pan*.6,.7);tn(o,{f:120,f2:21,v:1.2*k,d:1});nz(o,{f:2600,f2:90,v:.8*k,d:.5});tn(o,{f:410,f2:150,type:'triangle',v:.16,d:.7})}),
@@ -345,6 +379,7 @@ const SFX=(()=>{
   lose:on(()=>{const o=out(0,.6);[220,185,147,110].forEach((f,i)=>tn(o,{f,f2:f*.97,type:'sawtooth',v:.14,d:.5,at:i*.22}))}),
   heart:on(()=>{const o=out(0);tn(o,{f:62,f2:38,v:.7,d:.12});tn(o,{f:55,f2:34,v:.5,d:.14,at:.17})}),
   thunder:on(()=>{const o=out(R(-.6,.6),.8);nz(o,{f:900,f2:60,v:.35,d:1.6,a:.02});nz(o,{f:160,f2:40,v:.6,d:2.6,a:.25})}),
+  tension(n){pide=n},get compas(){return tension},
   scene(activo,interior){clima?.(activo,interior)},
   music(play,id,phase){
    if(tema!==id){

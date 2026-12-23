@@ -18,7 +18,7 @@ const UltimoBalcon=(()=>{
  let t,base,focos,puestos,tiradores,caidos,demora,marcado,brillo,vistos;
  let banderas,proximo,enviados,frenados,despedida,arriadas;
  let fase,colapso,amanecer,trozos,ardiendo,vencido;
- const poder=()=>weapon().power*(1+.2*pk.perfora)*(furyT>0?2:1);
+ const poder=poderBala;
  const balcon=()=>Profundidad.escena('alto');
  function nivel(){
   Ventanas.usar(ventanas);Ventanas.reiniciar();
