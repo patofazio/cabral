@@ -151,7 +151,7 @@ Fijate cómo pasan los faroles de Constitución, el semáforo de la 9 de Julio y
 | Pausa | Esc | Start | Botón de pausa |
 
 **Modos:** Campaña (7 niveles, 21 oleadas y 3 puntos de control antes de los jefes), Modo infinito (oleadas sin fin, cada vez más difíciles) y Desafío (desde la oleada 32, con la mejor arma y casi todas las mejoras).
-**Dificultades:** cada una tiene su propio récord. Con una campaña empezada se puede bajar, desde la portada o al caer, pero no subir.
+**Dificultades:** cada una tiene su propio récord. Con una campaña empezada queda fija. Si perdés más de tres veces en el mismo nivel, aparece la opción de bajarla un paso. No se puede subir.
 
 | | Daño que recibís | Puntería enemiga | Aguante enemigo | Te tiran a la vez | Lo que protegés |
 |---|---|---|---|---|---|

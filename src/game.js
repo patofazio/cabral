@@ -119,7 +119,7 @@ function camera(dt){
 function reset(){
  Instruccion.cancelar();
  reserva=0;fpv=false;vistaPrevia=null;corte=0;walk3=.0008;camX=0;
- vistos.clear();wave=1;points=alientoUsado=0;pk=Object.fromEntries(PERKS.map(p=>[p[0],0]));maxHp=hp=100;combo=bestCombo=fury=furyT=air=0;
+ vistos.clear();wave=1;derrotas={nivel:0,n:0};points=alientoUsado=0;pk=Object.fromEntries(PERKS.map(p=>[p[0],0]));maxHp=hp=100;combo=bestCombo=fury=furyT=air=0;
  if(challenge){
   wave=32;for(const key in pk)pk[key]=3;
   for(const key of ['manos','combo','enlace','granadas','cargador'])pk[key]=2;
@@ -845,9 +845,9 @@ function tick(rdt){
  hud();
  if(hp<=0){
   if(!muerte)caer();
-  if((muerte+=rdt)>2.15){finEn=performance.now();show('lost')}
+  if((muerte+=rdt)>2.15)perder();
  }
- else if(Misiones.perdida()){finEn=performance.now();show('lost')} // la misión se perdió aunque Cabral siga en pie
+ else if(Misiones.perdida())perder(); // la misión se perdió aunque Cabral siga en pie
  else if(!transition&&!queue.length&&!foes.some(f=>!f.dead)&&!shots.length&&!nades.some(n=>n.foe)&&!late.length&&!strike&&!cornisas.length&&!Jefes.festeja&&Misiones.cumplida()){
   const won=wave>=total()&&!hasNextRound();
   if(botin<0){botin=drops.length?BOTIN:0;respiro=esperaBotin=0}
@@ -869,6 +869,7 @@ function pasarDeOleada(){
  else if(wave<arsenal.length)presentPrize();
  else offer();
 }
+function perder(){finEn=performance.now();anotarDerrota();show('lost')}
 function caer(){
  muerte=.0001;musica();ladoMuerte=hurtDir?-Math.sign(hurtDir):pick([-1,1]);keys.clear();reload=roll=furyT=corte=0;vistaPrevia=null;announce=null;alarm=null;
  SFX.lose();shake=.8;salpicarLente(5);vibrar(1,500);late.push({t:.27,fn:()=>{SFX.step(0,true);shake=Math.max(shake,.45)}}); // el golpe contra el piso

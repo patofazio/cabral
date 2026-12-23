@@ -71,24 +71,27 @@ $('#niveles').onclick=()=>abrirPanel('niveles');
 $('#inicio').onclick=inicio;
 $('#nueva').onclick=e=>confirmar(e.currentTarget,()=>{borrarPartida();inicio()});
 $('#homeButton').onclick=e=>confirmar(e.currentTarget,inicio);
-// Con una campaña en curso la dificultad solo se puede bajar, de a un paso y confirmando:
-// así los récords y la medalla de Heroico siguen valiendo lo que dicen.
+// Con una campaña en curso la dificultad queda fija. Recién después de perder más de tres veces en el mismo nivel
+// se ofrece bajarla, de a un paso y confirmando. No se puede subir: así los récords valen lo que dicen.
 const campanaEnCurso=()=>campaign&&!practica&&['ready','lost'].includes(state)?partida():null;
+const menorDificultad=p=>{const ids=Object.keys(DIFICULTAD);return p&&trabado(p)?ids[ids.indexOf(p.dificultad)-1]:undefined};
 function pintarDificultad(){
- const b=$('#dificultad'),enCurso=campanaEnCurso(),ids=Object.keys(DIFICULTAD),d=enCurso?enCurso.dificultad:opciones.dificultad,menor=ids[ids.indexOf(d)-1];
- b.hidden=challenge||state!=='ready'&&!(state==='lost'&&enCurso&&menor);b.disabled=!!enCurso&&!menor;delete b.dataset.seguro;
- b.innerHTML=enCurso?(state==='ready'?DIFICULTAD[d].name+(menor?'  ·  ':''):'')+(menor?'BAJAR A '+DIFICULTAD[menor].name:''):'DIFICULTAD  ·  '+DIFICULTAD[d].name;
- b.title=DIFICULTAD[d].texto;$('#dificultadTexto').textContent=DIFICULTAD[d].texto;
- $('#dificultadTexto').hidden=b.hidden||state!=='ready'||!!enCurso;
+ const b=$('#dificultad'),nota=$('#dificultadTexto'),enCurso=campanaEnCurso(),menor=menorDificultad(enCurso),d=enCurso?.dificultad||opciones.dificultad;
+ b.hidden=challenge||state!=='ready'&&!(state==='lost'&&menor);b.disabled=!!enCurso&&!menor;delete b.dataset.seguro;
+ b.textContent=menor?'BAJAR LA DIFICULTAD A '+DIFICULTAD[menor].name:'DIFICULTAD  ·  '+DIFICULTAD[d].name;
+ nota.textContent=menor?'Te sacan menos vida y los enemigos son más flojos.':DIFICULTAD[d].texto;
+ nota.hidden=b.hidden||!!enCurso&&state==='ready';
 }
 $('#dificultad').onclick=e=>{
- const ids=Object.keys(DIFICULTAD),enCurso=campanaEnCurso();
+ const enCurso=campanaEnCurso(),menor=menorDificultad(enCurso);
  if(enCurso){
-  const menor=ids[ids.indexOf(enCurso.dificultad)-1];
-  if(menor)confirmar(e.currentTarget,()=>{store.set(PARTIDA,{...store.get(PARTIDA),dificultad:menor});opciones.dificultad=menor;aplicarOpciones();pintarDificultad()});
+  if(menor)confirmar(e.currentTarget,()=>{
+   derrotas={nivel:0,n:0};store.set(PARTIDA,{...store.get(PARTIDA),dificultad:menor,derrotas});
+   opciones.dificultad=menor;aplicarOpciones();pintarDificultad();
+  });
   return;
  }
- opciones.dificultad=ids[(ids.indexOf(opciones.dificultad)+1)%ids.length];
+ const ids=Object.keys(DIFICULTAD);opciones.dificultad=ids[(ids.indexOf(opciones.dificultad)+1)%ids.length];
  aplicarOpciones();show('ready');
 };
 $('#version').textContent='v'+VERSION;$('#epilogo').textContent=EPILOGO;

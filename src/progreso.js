@@ -88,10 +88,20 @@ function partida(){
  if(p.v===1)return {...p,control:null};
  return !p.control||controlValido(p.control,p.wave)?p:null;
 }
+// Derrotas seguidas en el mismo nivel. Se guardan con la campaña y se olvidan al pasar de nivel.
+const DERROTAS_PARA_BAJAR=3;
+let derrotas={nivel:0,n:0};
+const contarDerrotas=d=>Number.isInteger(d?.nivel)&&Number.isInteger(d?.n)&&d.n>0?{nivel:d.nivel,n:d.n}:{nivel:0,n:0};
+function anotarDerrota(){
+ if(!campaign||practica||!partida())return;
+ derrotas={nivel:wave,n:(derrotas.nivel===wave?derrotas.n:0)+1};
+ store.set(PARTIDA,{...store.get(PARTIDA),derrotas});
+}
+const trabado=p=>{const d=contarDerrotas(p.derrotas);return d.nivel===p.wave&&d.n>DERROTAS_PARA_BAJAR};
 function guardarPartida(control=null){
  if(!campaign||practica)return;
  const carga=furyT>0?Math.min(100,fury+100*furyT/furyDuration()):fury;
- store.set(PARTIDA,{v:2,wave,points,hp,maxHp,fury:carga,air,bestCombo,pk,stat,dificultad:opciones.dificultad,control});
+ store.set(PARTIDA,{v:2,wave,points,hp,maxHp,fury:carga,air,bestCombo,pk,stat,dificultad:opciones.dificultad,control,derrotas});
 }
 function cargarPartida(reintento){
  const p=partida();if(!p)return null;
@@ -100,6 +110,7 @@ function cargarPartida(reintento){
  for(const k in pk)pk[k]=p.pk[k]||0;
  for(const k in stat)stat[k]=p.stat[k]||0;
  if(reintento)stat.reintentos++;
+ derrotas=contarDerrotas(p.derrotas);
  hp=Math.max(p.hp,Math.round(maxHp*.6));
  nextWave(p.control);guardarPartida(p.control);return p;
 }

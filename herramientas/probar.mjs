@@ -1427,16 +1427,26 @@ inicio();return o})()`);
   for(const i of [4,5])assert.ok(a[i]>s[i]&&s[i]>h[i],'ritmo '+i);assert.ok(h[0]<s[0]);
   igual([Math.round(s[0]*100),...s.slice(3)],[155,25,1,1,1,1]);igual(r[3],'SOLDADO');
  },
- 'la dificultad se explica en la portada y en campaña solo se puede bajar':async b=>{
+ 'la dificultad se explica en la portada y en campaña solo se puede bajar tras más de tres derrotas en el nivel':async b=>{
   await b.ev(`borrarPartida();opciones.dificultad='soldado';inicio()`);
   igual(await b.ev(`(()=>{const o=[];for(let i=0;i<3;i++){$('#dificultad').click();o.push($('#dificultad').textContent,!$('#dificultadTexto').hidden&&$('#dificultadTexto').textContent===dif().texto)}return o})()`),
    ['DIFICULTAD  ·  HEROICO',true,'DIFICULTAD  ·  RECLUTA',true,'DIFICULTAD  ·  SOLDADO',true]);
-  igual(await b.ev(`(()=>{const o=[],d=$('#dificultad');opciones.dificultad='heroico';reset();wave=3;nextWave();guardarPartida();inicio();
-   o.push(d.textContent);d.click();o.push(partida().dificultad,d.textContent);d.click();o.push(partida().dificultad,d.textContent,partida().wave);
-   start();show('play');show('lost');o.push(d.hidden,d.textContent);d.click();d.click();o.push(partida().dificultad,d.hidden);
-   inicio();o.push(d.textContent,d.disabled);start();o.push(opciones.dificultad,wave);
+  igual(await b.ev(`(()=>{const o=[],d=$('#dificultad'),nota=$('#dificultadTexto'),ver=()=>[d.hidden,d.disabled,d.textContent];
+   const morir=()=>{start();if(state==='parte')start();intro=calm=hp=0;for(let i=0;i<200&&state==='play';i++)tick(1/30)};
+   opciones.dificultad='heroico';reset();wave=3;nextWave();guardarPartida();inicio();o.push(ver());
+   for(let i=0;i<3;i++){morir();o.push([state,d.hidden,nota.hidden])}
+   inicio();o.push(ver()); // salir al inicio no borra la cuenta
+   morir();o.push([...ver(),nota.textContent,d.title]);inicio();o.push(ver());
+   start();show('play');show('lost');d.click();o.push(partida().dificultad,d.textContent);d.click();o.push(partida().dificultad,d.hidden,partida().wave);
+   // Bajar arranca la cuenta de nuevo, y pasar de nivel también.
+   for(let i=0;i<4;i++)morir();o.push(d.textContent);start();wave=4;nextWave();guardarPartida();show('lost');o.push(d.hidden);morir();o.push(d.hidden,partida().derrotas);
+   opciones.dificultad='recluta';guardarPartida();for(let i=0;i<5;i++)morir();o.push(d.hidden,partida().dificultad);
+   jugarNivel(2);const antes=JSON.stringify(partida());intro=calm=hp=0;for(let i=0;i<200&&state==='play';i++)tick(1/30);o.push(state,d.hidden,JSON.stringify(partida())===antes);
+   store.set(PARTIDA,{...store.get(PARTIDA),derrotas:'x'});practica=false;inicio();o.push(ver());
    borrarPartida();opciones.dificultad='soldado';aplicarOpciones();inicio();return o})()`),
-   ['HEROICO  ·  BAJAR A SOLDADO','heroico','¿SEGURO? TOCÁ OTRA VEZ','soldado','SOLDADO  ·  BAJAR A RECLUTA',3,false,'BAJAR A RECLUTA','recluta',true,'RECLUTA',true,'recluta',3]);
+   [[false,true,'DIFICULTAD  ·  HEROICO'],['lost',true,true],['lost',true,true],['lost',true,true],[false,true,'DIFICULTAD  ·  HEROICO'],
+    [false,false,'BAJAR LA DIFICULTAD A SOLDADO','Te sacan menos vida y los enemigos son más flojos.',''],[false,false,'BAJAR LA DIFICULTAD A SOLDADO'],
+    'heroico','¿SEGURO? TOCÁ OTRA VEZ','soldado',true,3,'BAJAR LA DIFICULTAD A RECLUTA',true,true,{nivel:4,n:1},true,'recluta','lost',true,true,[false,true,'DIFICULTAD  ·  RECLUTA']]);
  },
  'la música de combate sigue la presión y respeta las opciones':async b=>{
   const r=await b.ev(`(()=>{const original=SFX.music,previo=opciones.combate,o=[];let pista;SFX.music=(play,id)=>{pista=play?id:'silencio'};
