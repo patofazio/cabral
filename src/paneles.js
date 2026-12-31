@@ -4,7 +4,7 @@ const panelAbierto=()=>!$('#panel').hidden;
 let volverA=null;
 function abrirPanel(tipo){
  volverA=document.activeElement;
- const [titulo,html]={medallas:['MEDALLAS',htmlMedallas],opciones:['OPCIONES',htmlOpciones],niveles:['ENTRENAMIENTO',htmlNiveles]}[tipo];
+ const [titulo,html]={medallas:['MEDALLAS',htmlMedallas],opciones:['OPCIONES',htmlOpciones],niveles:['ENTRENAMIENTO',htmlNiveles],nombre:['¿QUIÉN JUEGA?',Registro.htmlNombre],ranking:['RANKING',Registro.htmlRanking]}[tipo];
  $('#panelTitulo').textContent=titulo;$('#panelCuerpo').innerHTML=html();
  $('#panel').className=tipo;$('#panel').hidden=false;
  if(tipo==='opciones')conectarOpciones();
@@ -17,8 +17,10 @@ function abrirPanel(tipo){
   };
  }
  $('#panelCerrar').focus();
+ if(tipo==='nombre')Registro.conectarNombre();
+ if(tipo==='ranking')Registro.conectarRanking();
 }
-function cerrarPanel(){$('#panel').hidden=true;if(volverA?.isConnected)volverA.focus()}
+function cerrarPanel(){$('#panel').hidden=true;$('#panelCuerpo').replaceChildren();Registro.cerrado();if(volverA?.isConnected)volverA.focus()}
 const htmlMedallas=()=>'<ul>'+MEDALLAS.map(([id,n,d])=>'<li class="'+(ganadas.has(id)?'si':'')+'"><i aria-hidden="true">'+(ganadas.has(id)?'★':'')+'</i><div><b>'+n+'</b><small>'+d+(ganadas.has(id)?'':' <span class="oculto">Sin ganar.</span>')+'</small></div></li>').join('')+'</ul>';
 const htmlNiveles=()=>'<p>Elegí una oleada para practicar con el arma del nivel, sin mejoras. Tu partida, récords y medallas quedan intactos.</p>'
  +'<div class="nivel"><span>INSTRUCCIÓN<small>Lo básico, paso a paso</small></span><button type="button" aria-controls="guia" aria-expanded="false">GUÍA DE COMBATE</button><button type="button" data-instruccion="1" aria-label="Instrucción básica en Constitución">EMPEZAR</button></div>'

@@ -1,5 +1,13 @@
 # Cambios
 
+## 2.1.0 · Ranking
+
+- **Ranking en línea**, separado por modo y dificultad. El juego pide un nombre antes de la primera partida; también se puede jugar sin nombre.
+- **Registro de jugadores**: quién entró, cuándo y qué puntajes hizo, en una página privada con clave. Los pasos para conectarlo están en `servidor/PASOS.md`.
+- Sin conexión el juego sigue igual y el puntaje se manda la próxima vez. Cada jugador puede cambiar su nombre o borrar sus datos.
+- **Google Analytics opcional**, solo con permiso de quien juega y sin mandarle el nombre.
+- Mientras `src/servicios.js` esté vacío, o si el juego se abre con doble clic, no se conecta a nada.
+
 ## 2.0.1
 
 - Ningún enemigo te tira desde donde no lo podés ver. Los que se quedaban sin cobertura fuera de la pantalla se arrodillaban ahí y disparaban sin parar; ahora entran caminando. En primera persona, los que quedan afuera al correrte a un costado cortan el ataque y cambian de lugar.

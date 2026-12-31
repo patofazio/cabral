@@ -385,3 +385,25 @@ body[data-state=parte] #mapa{display:block;position:absolute;right:4%;top:7%;wid
 #mapa .barrio{font:13px Consolas,monospace;letter-spacing:.16em;fill:#8a6a33}#mapa .agua{font:italic 19px Georgia,serif;letter-spacing:.1em;fill:#1f4f6c;text-anchor:middle}
 #mapa .bandera path{fill:none;stroke:#101723;stroke-width:2.5}#mapa .bandera .a{fill:#74b9e6;stroke-width:1.5}#mapa .bandera .b{fill:#fffdf4;stroke:none}
 .reduced-motion #mapa .marcha{animation:none;stroke-dashoffset:0}.reduced-motion #mapa .pulso{animation:none}
+
+/* Nombre, ranking y aviso de visitas */
+#extras:has(#ranking:not([hidden])) .linea{font-size:max(9px,.86cqw);letter-spacing:0}
+#puesto{width:auto;min-width:21cqw;padding:0 1.4cqw;height:2.9cqw;color:var(--gold)}
+#panel.nombre #panelCaja{width:min(44cqw,40rem)}
+#formNombre{display:grid;gap:.9cqw;font:max(12px,1.1cqw)/1.4 system-ui,sans-serif;letter-spacing:0}#formNombre p{margin:0;color:#d5e3ea}
+#formNombre input{box-sizing:border-box;width:100%;padding:.8cqw 1cqw;background:#071421;border:1px solid #79c5d6a1;color:var(--paper);font:bold max(16px,1.7cqw) Consolas,monospace}
+#panelCuerpo #nombreAviso{min-height:1.4em;color:#ff9d7d}#formNombre small{color:#a9c4d1;font-size:max(11px,.92cqw)}
+#panelCuerpo #formNombre button{justify-content:center;border:1px solid #79c5d6a1}
+#panelCuerpo #formNombre .fuerte{background:var(--gold);color:#101723;border:0;font:italic 1.6cqw Impact,sans-serif;letter-spacing:.05em}#panelCuerpo #formNombre .fuerte:disabled{opacity:.6}
+#filtros{display:grid;gap:.5cqw;margin:.3cqw 0 .8cqw}#filtros>div{display:flex;gap:.5cqw}
+#panelCuerpo #filtros button{flex:1;justify-content:center;min-height:2.7cqw;border:1px solid #79c5d6a1;font-size:max(11px,1cqw)}
+#panelCuerpo #filtros [aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#101723}
+#tabla{min-height:27cqw;font:max(12px,1.15cqw) Consolas,monospace;letter-spacing:0;color:#f3ead4}#tabla p{padding:1.5cqw 0;color:#a9c4d1}
+#tabla table{width:100%;border-collapse:collapse}#tabla :is(td,th){padding:.36cqw .7cqw;text-align:right;border-bottom:1px solid #ffffff17;font-weight:400}#tabla tr>:nth-child(2){text-align:left;width:50%}#tabla tr>:first-child{text-align:center;width:4em}
+#tabla thead th{color:#a9c4d1;font-size:.85em}#tabla tbody tr:nth-child(-n+3)>:first-child{color:var(--gold);font-weight:700}#tabla tbody th{font-weight:700}
+#tabla .yo{background:#3a2a10}#tabla .yo>*{color:#ffe0a0}
+#miCuenta{display:flex;gap:1cqw;margin-top:.6cqw}#panelCuerpo #miCuenta button{border:0;min-height:2.6cqw;font-size:max(11px,.95cqw);color:#a9c4d1}#panelCuerpo #miCuenta button:last-child:not(:first-child){justify-content:flex-end}#panelCuerpo #miCuenta button:hover{color:#ffbf57}
+#avisoVisitas{position:absolute;z-index:4;right:2%;bottom:6%;display:flex;align-items:center;gap:.8cqw;max-width:44cqw;padding:.7cqw 1cqw;background:#0b1a28f2;border:1px solid #79c5d6a1;font:max(11px,.95cqw)/1.35 system-ui,sans-serif;color:#f3ead4}
+#avisoVisitas button{flex:none;justify-content:center;min-width:3.6cqw;height:auto;padding:.5cqw .8cqw;background:#0b2233;border:1px solid #79c5d6a1;color:inherit;font:inherit;font-weight:700}#avisoVisitas button:hover{color:#ffbf57}
+body:not([data-state=ready]) #avisoVisitas,#avisoVisitas[hidden]{display:none}
+@media(pointer:coarse){#avisoVisitas button{min-width:44px;min-height:40px}#puesto{height:40px}#panel:is(.nombre,.ranking) #panelCaja{width:80cqw}}

@@ -1,6 +1,6 @@
 {
   "name": "cabral",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "private": true,
   "description": "CABRAL: shooter arcade de coberturas en una Buenos Aires tomada",
   "type": "module",
@@ -8,7 +8,7 @@
     "dev": "python -m http.server 8123 --bind 127.0.0.1",
     "build": "node herramientas/armar.mjs",
     "medir": "node herramientas/medir.mjs",
-    "test": "node herramientas/armar.mjs && node herramientas/probar.mjs"
+    "test": "node herramientas/armar.mjs && node herramientas/probar.mjs && node herramientas/probar-registro.mjs"
   },
   "engines": { "node": ">=22" }
 }

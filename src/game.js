@@ -620,7 +620,7 @@ function show(s){
  if(!['prize','perk','win'].includes(s))fondoPlaca=null;
  state=s;keys.clear();document.activeElement?.blur?.();document.body.dataset.state=s;
  const fin=s==='lost'||s==='win',guardada=campaign&&(practica?{wave}:partida());
- $('section').hidden=s==='play';$('#mode').hidden=s!=='ready';$('#cards').hidden=s!=='perk';$('#action').hidden=s==='perk';$('#stats').hidden=!fin;
+ $('section').hidden=s==='play';$('#mode').hidden=s!=='ready';$('#cards').hidden=s!=='perk';$('#action').hidden=s==='perk';$('#stats').hidden=!fin;$('#puesto').hidden=true;
  const old=store.get(recordKey());
  $('#message').hidden=s==='ready'||s==='prize'||s==='parte';$('#message').textContent={pause:'PAUSA',perk:'ELEGÍ UNA MEJORA',win:'REPÚBLICA DEFENDIDA',lost:'CAÍSTE EN COMBATE'}[s]||'';
  $('#epilogo').hidden=s!=='win'||practica;
@@ -632,6 +632,7 @@ function show(s){
   const ac=stat.shots?Math.round(Math.min(1,stat.hits/stat.shots)*100):0,u=(v,l)=>'<u>'+v+'<small>'+l+'</small></u>';
   const titulo=practica?'ENTRENAMIENTO  ·  '+sc.name+'  /  OLEADA '+round:'GRADO  <em>'+grado(s==='win')+'</em>  ·  '+(rec?'<em>★ NUEVO RÉCORD ★</em>':'RÉCORD '+(old?.p||0));
   $('#stats').innerHTML='<p>'+titulo+'</p><div>'+u(points,'PUNTOS')+u(stat.kills,'BAJAS')+u(stat.heads,'CABEZAS')+u(ac+'%','PUNTERÍA')+u(bestCombo,'MEJOR RACHA')+u(stat.shot,'GRANADAS DERRIBADAS')+'</div>';
+  Registro.fin(s);
  }
  $('#action').textContent='▶  '+({ready:guardada?'CONTINUAR · NIVEL '+guardada.wave:'INICIAR MISIÓN',prize:'EQUIPAR',parte:'A LA CARGA',pause:'CONTINUAR',win:'VOLVER A JUGAR',lost:guardada?'REINTENTAR NIVEL '+guardada.wave:'REVANCHA'}[s]||'');
  pintarDificultad();
@@ -656,8 +657,10 @@ function start(){
  if(state==='pause'){ayudaT=4;return show('play')}
  if(state==='parte'){SFX.wave();show('play');return}
  if(practica)return jugarNivel(wave,round);
+ if(state==='ready'&&Registro.antesDeJugar(start))return;
  const guardada=campaign&&state!=='win'&&cargarPartida(state==='lost');
  if(!guardada){reset();guardarPartida()}
+ Visitas.evento(guardada?'partida_retomada':'partida_empezada');
  if(guardada?.control){show('play');if(esJefe(guardada.control.pendientes[0]))entrarJefe();else arrancarOleada();hud();return}
  entrar();
 }
@@ -669,7 +672,7 @@ function jugarNivel(n,oleada=1){
  if(oleada>1){round=oleada-1;reinforce()}else SFX.wave();
  show('play');
 }
-function inicio(){practica=false;reset();show('ready')}
+function inicio(){Registro.dejo();practica=false;reset();show('ready')}
 // Entre niveles se elige una mejora entre todas las que todavía pueden subir.
 const mejorable=id=>pk[id]<topeMejora(id);
 function offer(){
@@ -687,7 +690,7 @@ function choose(id){
 }
 function advance(){
  const quedan=!campaign&&weapon(wave)===weapon(wave+1)?ammo:null; // solo un arma nueva viene llena
- hp=Math.min(maxHp,hp+recovery());wave++;nextWave();if(quedan!==null)ammo=Math.min(quedan,capacity());guardarPartida();entrar()}
+ hp=Math.min(maxHp,hp+recovery());Visitas.evento('nivel_superado');wave++;nextWave();if(quedan!==null)ammo=Math.min(quedan,capacity());guardarPartida();entrar()}
 function pause(){if(state==='play')show('pause');else if(state==='pause')start()}
 const direction=()=>Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));
 function press(k){

@@ -38,17 +38,19 @@
  <div id="parte"><div id="parteCap"></div><h2 id="parteTitulo"></h2><p id="parteTexto"></p><p id="parteObjetivo" hidden></p><p id="parteDato"></p></div>
  <div id="message" hidden></div><div id="epilogo" hidden></div><div id="stats" hidden></div><div id="reward"></div><div id="cards" hidden></div>
  <button id="action" disabled>CARGANDO…</button>
+ <button id="puesto" class="linea" type="button" aria-live="polite" hidden></button>
  <button id="inicio" class="linea" type="button" hidden>VOLVER AL INICIO</button>
  <button id="mode"></button>
  <p id="modoTexto" aria-live="polite"></p>
  <button id="dificultad" class="linea" type="button" hidden></button>
  <p id="dificultadTexto" aria-live="polite" hidden></p>
  <button id="nueva" class="linea" type="button" hidden>EMPEZAR DE NUEVO</button>
- <div id="extras" hidden><button id="opciones" class="linea" type="button">OPCIONES</button><button id="medallas" class="linea" type="button">MEDALLAS</button></div>
+ <div id="extras" hidden><button id="opciones" class="linea" type="button">OPCIONES</button><button id="medallas" class="linea" type="button">MEDALLAS</button><button id="ranking" class="linea" type="button" hidden>RANKING</button></div>
  <button id="niveles" class="linea" type="button" hidden>ENTRENAMIENTO</button>
  <div id="pauseTools"><button id="opcionesPausa" type="button">OPCIONES</button><button id="homeButton" type="button">VOLVER AL INICIO</button><div id="help">A/D o ←/→ mover · Shift correr · S o clic derecho cubrirse · Espacio rodar · Clic disparar<br>G granada · R recargar · Q furia · E apoyo · V cámara · N música · M sonido · Esc pausa</div></div>
  <small id="best"></small>
 </section>
+<div id="avisoVisitas" role="region" aria-label="Medición de visitas" hidden><span>¿Nos dejás contar tu visita con Google Analytics? Usa cookies.</span><button id="visitasSi" type="button">SÍ</button><button id="visitasNo" type="button">NO</button></div>
 <div id="toast" role="status"><i aria-hidden="true">★</i><div><small>MEDALLA GANADA</small><b></b></div></div>
 <div id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitulo" hidden><div id="panelCaja"><header><h2 id="panelTitulo"></h2><button id="panelCerrar" type="button">CERRAR</button></header><div id="panelCuerpo"></div></div></div>
 </main>
@@ -124,5 +126,8 @@
 <script src="src/portada.js"></script>
 <script src="src/mando.js"></script>
 <script src="src/paneles.js"></script>
+<script src="src/servicios.js"></script>
+<script src="src/visitas.js"></script>
+<script src="src/registro.js"></script>
 <script src="src/vr.js"></script>
 </html>
