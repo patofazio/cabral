@@ -1,5 +1,10 @@
 # Cambios
 
+## 2.0.1
+
+- Ningún enemigo te tira desde donde no lo podés ver. Los que se quedaban sin cobertura fuera de la pantalla se arrodillaban ahí y disparaban sin parar; ahora entran caminando. En primera persona, los que quedan afuera al correrte a un costado cortan el ataque y cambian de lugar.
+- Al elegir cobertura, los enemigos prefieren las que están a la vista.
+
 ## 2.0.0 · La batalla de Buenos Aires
 
 - **Las tres dificultades se separan de verdad.** Antes cambiaban el daño, la velocidad para apuntar y cuántos te tiran a la vez. Ahora también cambian la puntería, el aguante, cuántos enemigos hay en pie, cuánto descansan, la vida que recuperás y el daño a lo que protegés. En la medición con un bot, Recluta saca entre un 10 y un 50 % de lo que saca Soldado según el nivel. Soldado casi no se movió.

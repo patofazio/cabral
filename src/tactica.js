@@ -42,6 +42,29 @@ function avanzarSoldado(f,dt){
  }
  return {H:.72,L:0,gun:0};
 }
+// ───────── nadie ataca desde donde no lo podés ver ─────────
+// La pantalla va de 0 a 1600. En primera persona el cuadro se corre con vos, así que un costado puede quedar afuera.
+const BORDE=48;
+const enCuadro=(X,Z,margen=BORDE)=>{const px=proj(X,1,Z).x;return px>margen&&px<1600-margen};
+const aLaVista=f=>f.pose?f.pose.px>BORDE&&f.pose.px<1600-BORDE:enCuadro(f.X,f.Z);
+const coberturaALaVista=v=>v.d.peek.some(p=>enCuadro(v.X+p[0],v.Z,BORDE+22));
+// Deja la cobertura y entra caminando hasta un lugar donde se le puede tirar.
+function entrarEnCuadro(f){
+ release(f);leave(f);f.thr=-1;f.lock=0;f.burst=0;f.cubre=false;f.st='run';f.ciego=0;f.apuro=1.2;
+ f.way=[[worldX(clamp(proj(f.X,1,f.Z).x,rand(170,330),1600-rand(170,330)),f.Z),f.Z]];
+}
+function vigilarCuadro(f,dt){
+ if(f.k.big||f.tarea||!['hide','peek','throw','open'].includes(f.st)||aLaVista(f)){f.ciego=0;return}
+ f.ciego=(f.ciego||0)+dt;
+ if(f.st==='open')return entrarEnCuadro(f);
+ // La granada que ya salió de la mano sigue su curso; el resto del ataque se corta.
+ if(f.st!=='hide'){release(f);f.thr=-1;f.lock=0;f.burst=0;f.st='hide'}
+ f.tm=Math.max(f.tm,.3);
+ if(f.ciego>1.2){
+  if(freeCovers().some(v=>v!==f.cv&&coberturaALaVista(v))&&relocate(f)&&coberturaALaVista(f.cv))f.ciego=0;
+  else entrarEnCuadro(f);
+ }
+}
 const torpeza=()=>dif().reaccion>1?.5:1; // en Recluta piensan la mitad de rápido
 const estaApuntado=f=>{const p=f.pose;return!!p&&keys.has('fire')&&Math.abs(aim.x-p.px)<p.r*1.25&&aim.y>p.hy-p.hr*1.4&&aim.y<p.gy};
 // Adónde vas a estar cuando llegue la bala. Cada ráfaga adivina solo una parte del recorrido.
@@ -78,6 +101,7 @@ function mejorCobertura(f,libres,avanzar){
   for(const o of foes)if(o!==f&&!o.dead&&o.cv&&Math.sign(o.cv.X)===Math.sign(v.X))k+=.75;
   if(Math.abs(proj(v.X,1,v.Z).x-aim.x)<150)k+=1.5;
   if(drums.some(b=>b.hp<3&&Math.hypot(b.X-v.X,b.Z-v.Z)<2.6))k+=5;
+  if(!coberturaALaVista(v))k+=9; // de nada sirve cubrirse donde el jugador no llega a ver
   return k+(avanzar?v.Z*.42:herido?-v.Z*.22:0);
  };
  return libres.map(v=>[costo(v),v]).sort((a,b)=>a[0]-b[0])[0][1];

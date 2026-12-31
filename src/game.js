@@ -200,7 +200,7 @@ const fondo=()=>sc.camH*F/(sc.suelo-sc.hor);
 const freeCovers=()=>covers.filter(v=>v.hp>0&&!v.foe);
 function enlist(kind,placed){
  const k=KIND[kind];let cv=null;
- if(!k.big){const fr=freeCovers();if(fr.length)cv=pick(fr);else if(covers.filter(v=>v.hp>0).length>=3)return false} // sin coberturas en pie, avanzan a pecho descubierto
+ if(!k.big){const fr=freeCovers();const vis=fr.filter(coberturaALaVista);if(fr.length)cv=pick(vis.length?vis:fr);else if(covers.filter(v=>v.hp>0).length>=3)return false} // sin coberturas en pie, avanzan a pecho descubierto
  const life=Math.round(k.hp*(1+.125*Math.min(wave-1,12)+.52*pressure()));
  const f={kind,k,cv,size:k.size,hp:life,max:life,X:0,Z:0,vx:0,vz:0,h:.85,lean:0,leanV:0,yaw:0,st:'run',tm:0,age:0,flash:0,muzzle:0,recoil:0,gun:.35,thr:-1,
   peeks:0,burst:0,next:0,stag:0,nadeCd:kind==='granadero'?rand(.2,1.2):rand(5,11),feet:[],ph:rand(0,9),dead:0,aimX:800,lock:0,tok:false,way:[],vis:0,bar:0,up:0};
@@ -254,6 +254,7 @@ function asomarse(f){
 const waiting=()=>cine||intro>.9||muerte>0||state==='ready';
 function think(f,dt){
  f.age+=dt;f.vis=Math.min(1,f.vis+dt*1.8);f.flash-=dt;f.muzzle-=dt;f.stag-=dt;f.nadeCd-=dt;f.bar-=dt;f.apuro=Math.max(0,(f.apuro||0)-dt);f.recoil=damp(f.recoil,0,16,dt);
+ if(state==='play'&&!cine)vigilarCuadro(f,dt);
  const big=f.k.big;let H=.86,L=0,gun=.35;
  if(f.kind==='jefe')({H,L,gun}=thinkCommander(f,dt));
  else if(f.kind==='capitan')({H,L,gun}=pensarCapitan(f,dt));

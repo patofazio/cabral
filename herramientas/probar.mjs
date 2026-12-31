@@ -1503,6 +1503,23 @@ inicio();return o})()`);
    c.fillText=texto;window.reducedMotion=antes;inicio();return o})()`);
   igual(r,[1,'win',[],1,'win',[]]);
  },
+ 'nadie ataca desde afuera de la pantalla, en ninguna de las dos cámaras':async b=>{
+  igual(await b.ev(`(()=>{const o=[],correr=(s,fin)=>{let i=0;for(;i<s*60&&!fin?.();i++){hp=maxHp;tick(1/60)}return i/60};
+   const armar=(n,vista,tipo)=>{jugarNivel(n,1);Instruccion.cancelar();intro=0;fpv=vista;queue=[];spawn=99;camion=null;foes=[];shots=[];tokens=0;for(const v of covers)v.foe=null;enlist(tipo,true);return foes[0]};
+   // Sin cobertura y afuera: entra caminando antes de tirar.
+   for(const lado of [-1,1]){const f=armar(6,false,'soldado');leave(f);f.X=lado*13;f.Z=12;f.st='open';f.tm=0;for(const v of covers)v.hp=0;correr(8,()=>shots.length>0);o.push(aLaVista(f),shots.length>0)}
+   // En primera persona, corrido a una punta: el del otro costado corta el ataque y se muda.
+   for(const [px,cual] of [[1520,5],[90,6]]){const f=armar(4,true,'soldado');x=800;leave(f);f.cv=covers[cual];f.cv.foe=f;f.X=f.cv.X;f.Z=f.cv.Z+.55;x=px;for(let i=0;i<90;i++)camera(1/60);poseFoe(f);
+    asomarse(f);f.up=9;f.tm=0;f.pose.px=px>800?-40:1640;f.X=worldX(px>800?-90:1690,f.Z);poseFoe(f);const afuera=!aLaVista(f),antes=shots.length;think(f,1/60);o.push(afuera,f.st==='hide',shots.length===antes,!f.tok);
+    correr(7,()=>f.st!=='run'&&aLaVista(f));o.push(aLaVista(f))}
+   // Combate entero con coberturas que se rompen y el jugador de punta a punta.
+   for(const [n,vista] of [[6,false],[6,true],[5,true],[3,true]]){jugarNivel(n,1);Instruccion.cancelar();intro=0;fpv=vista;let mal=0,meta=800;const tirar=shootAt;
+    shootAt=(f,...a)=>{if(!(f.pose.px>20&&f.pose.px<1580))mal++;return tirar(f,...a)};
+    try{for(let i=0;i<25*60&&state==='play'&&!Misiones.enCine();i++){if(cine)terminarCine();hp=maxHp;if(i%180===0)meta=[90,1510,800][i/180%3];x+=clamp(meta-x,-9,9);x=clamp(x,minX(),maxX());
+     if(i%240===100){const v=covers.find(v=>v.hp>0);if(v)hurtCover(v,9999)}tick(1/60)}}finally{shootAt=tirar}
+    o.push(mal)}
+   inicio();return o})()`),[true,true,true,true,...Array(10).fill(true),0,0,0,0]);
+ },
  'ningún menú se sale de la pantalla':async b=>{
   for(const [w,h] of[[1366,768],[1920,1080],[2560,1080],[1024,768],[844,390]]){
    await b.send('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:false});
